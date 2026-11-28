@@ -77,7 +77,7 @@ function ActionButton_HideGrid(button)
 end
 function zBar_SetAllGrids(showGrid)
 	for id in zBar.Bars do
-		if id < 11 then zBar_UpdateButtons(getglobal(ZBARS[id]),nil,nil,showGrid) end
+		if ZBARS[id] then zBar_UpdateButtons(getglobal(ZBARS[id]),nil,nil,showGrid) end
 	end
 end
 local zOld_MultiActionBar_ShowAllGrids = MultiActionBar_ShowAllGrids
@@ -94,7 +94,7 @@ end
 --~ hotkeys
 local zOld_GetBindingKey = GetBindingKey
 function GetBindingKey(action)
-	if (this.isZButton) then action = "ACTIONBUTTON"..ActionButton_GetPagedID(this) end
+	if (this and this.isZButton) then action = "ACTIONBUTTON"..ActionButton_GetPagedID(this) end
 	return zOld_GetBindingKey(action)
 end
 

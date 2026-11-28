@@ -130,7 +130,7 @@ zBarOptionSliders[2].setFunc = function()
 
     
     tmp = zBarOption.bar:GetID()
-    value = zBar.Bars[tmp]
+    local value = zBar.Bars[tmp]
     
     -- linenum can't greater than num
 	local num = this:GetValue()
@@ -207,7 +207,7 @@ local function zBarOption_OpenForBar(self,bar)
 		end
 	end
     zBarOptionAttr10:SetChecked(LOCK_ACTIONBAR == "1")
-    zBarOptionAttr11:SetChecked(ALWAYS_SHOW_MULTIBARS == "0" and ALWAYS_SHOW_MULTIBARS == nil)
+    zBarOptionAttr11:SetChecked(ALWAYS_SHOW_MULTIBARS == nil or ALWAYS_SHOW_MULTIBARS == "0")
     
 	-- sliders
 	zBarOptionSlider3:SetValue(bar:GetScale())
@@ -341,7 +341,7 @@ function zBarCheckButton_OnClick()
 	end
 
     -- save the option value
-    value = zBarOptionCheckButtons[this:GetID()]
+    local value = zBarOptionCheckButtons[this:GetID()]
 	if value.var then
         if this:GetChecked() then
             if value.value then

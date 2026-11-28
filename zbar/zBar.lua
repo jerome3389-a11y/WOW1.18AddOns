@@ -6,8 +6,6 @@
 	 You may not use this work for commercial purposes.
 	 CopyRight © 2005-2006 炽火 Zero ℃ (Zero Fire). Some rights reserved.
 --]]
--- 在 zBar.lua 文件第一行加入
-ZBAR_IS_WARRIOR = (UnitClass("player") == "战士" or UnitClass("player") == "Warrior");
 -- 补齐缺失的空函数防止报错中断
 function zBar_UpdateMinimize() end
 function zBar_UpdateHotkeys() end
@@ -39,6 +37,7 @@ function zBar_UpdateButtons(bar,from,to,showGrid)
 	if (not bar or not bar:IsShown()) then return end
 	local button
 	local value = zBar.Bars[bar:GetID()]
+	if (not value) then return end
 	from = from or value.from or 1
 	to = to or value.max or NUM_ACTIONBAR_BUTTONS
 	local num = value.num or 1
@@ -69,6 +68,7 @@ function zBar_UpdateButtons(bar,from,to,showGrid)
 end
 -- [[ arrangement ]] --
 function zBar_UpdateArrangement(bar)
+	 if (not bar or not zBar.Bars[bar:GetID()]) then return end
 	 -- get the button spacing
 	 if not zBar.Bars[bar:GetID()].inset then
 		  zBar.Bars[bar:GetID()].inset = 6
@@ -98,7 +98,7 @@ function zBar_UpdateArrangement(bar)
 end
 -- [[ minimize ]] --
 function zBar_UpdateMinimize(bar,show,condition)
-	if bar and zBar.Bars[bar:GetID()].minimized == show and not condition then
+	if bar and zBar.Bars[bar:GetID()] and zBar.Bars[bar:GetID()].minimized == show and not condition then
 		zBar.Bars[bar:GetID()].minimized = not show or nil
 		zBar_UpdateButtons(bar)
 	end
@@ -119,17 +119,19 @@ function zBar_UpdateHotkeys(bar)
 			hotkey = getglobal(ZBARS[bar:GetID()].."Button"..i.."HotKey")
 			Macroname = getglobal(ZBARS[bar:GetID()].."Button"..i.."Name")
 		end
-		if bar.isZBar then
+		if bar.isZBar and hotkey then
 			hotkey:SetText(GetBindingText(GetBindingKey("ACTIONBUTTON"..
 			ActionButton_GetPagedID(getglobal(bar:GetName().."Button"..i))), "KEY_", 1))
 		end
-		hotkey:Show()
+		if hotkey then hotkey:Show() end
 		
-		if zBar.Bars[bar:GetID()].hideMacroname then
-			Macroname:Hide()
-		else
-			Macroname:Show()
-		end			
+		if Macroname then
+			if zBar.Bars[bar:GetID()] and zBar.Bars[bar:GetID()].hideMacroname then
+				Macroname:Hide()
+			else
+				Macroname:Show()
+			end
+		end
 	 end
 end
 -- [[ alpha ]] --
@@ -149,12 +151,11 @@ local function zBar_Init()
 		if not zBar.Bars[key] then
 			zBar.Bars[key] = zGetDefaultBar()
 			zBar.Bars[key].hide = true
-		
-		--新增的默认设置
-			zBar.Bars[1].hide = true     	--zbar1默认隐藏
-			zBar.Bars[12].hide = true
 		end
 	end
+	-- zbar1默认隐藏 (bar 12 does not exist in this version; the old
+	-- zBar.Bars[12].hide line indexed a nil entry and errored on fresh installs)
+	if zBar.Bars[1] then zBar.Bars[1].hide = true end
 	-- the great loop
 	for key,value in zBar.Bars do
 		-- locals
@@ -165,12 +166,8 @@ local function zBar_Init()
 		end
 
 		if ( not bar or not tab ) then
-			if bar and key == 15 then
-				if (value.hide) then bar:Hide() end
-			else
-				-- continue if this bar no longer exist
-				zBar.Bars[key] = nil
-			end
+			-- continue if this bar no longer exist
+			zBar.Bars[key] = nil
 		else
 			-- read options
 			if (value.scale) then bar:SetScale(value.scale) end
@@ -278,7 +275,7 @@ end
 function zBarTab_OnClick()
 	local bar = this:GetParent()
 	if arg1 == "LeftButton" then
-		if ( zBar.Bars[bar:GetID()].minimized ) then
+		if ( zBar.Bars[bar:GetID()] and zBar.Bars[bar:GetID()].minimized ) then
 			zBar_UpdateMinimize(bar,true)
 		else
 			zBar_UpdateMinimize(bar)
@@ -315,6 +312,7 @@ end
 --]]
 local function SetButtonPoint(bar,index,point,referIndex,relativePoint,offx,offy)
 	local value = zBar.Bars[bar:GetID()]
+	if (not value) then return end
 	if(value.from) then
 		index = index + value.from - 1
 		referIndex = referIndex + value.from - 1
@@ -332,6 +330,7 @@ function zBar_SetLineNum(bar, inset)
 	end
 
 	local value = zBar.Bars[bar:GetID()]
+	if (not value) then return end
 
 	if not value.linenum then
 		zBar.Bars[bar:GetID()].linenum = 1
@@ -373,6 +372,7 @@ function zBar_SetFunny(bar, inset)
 	end
 
 	local haf = inset/2
+	if (not zBar.Bars[bar:GetID()]) then return end
 	local num = zBar.Bars[bar:GetID()].num
 	if ( num == 1 ) then
 		return
@@ -462,6 +462,7 @@ function zBar_SetFunny2(bar, inset)
 	end
 
 	local haf = inset/2
+	if (not zBar.Bars[bar:GetID()]) then return end
 	local num = zBar.Bars[bar:GetID()].num
 	if ( num == 1 ) then
 		return
