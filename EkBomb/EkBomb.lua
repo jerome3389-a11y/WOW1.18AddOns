@@ -567,10 +567,31 @@ function EkBomb_WarningFrame_Match(event, msg)
 	local found, show;
 	local pos1, pos2, name;
 
+	-- DLL first: the debuff names come from the game (spell IDs), not the chat text.
+	-- Built once per event; the text match below stays as the fallback.
+	local playerDebuffs
+	if event == "CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE" and SpellInfo then
+		playerDebuffs = {}
+		local i = 1
+		while true do
+			local _, _, _, spellID = UnitDebuff("player", i)
+			if not spellID then break end
+			local debuffName = SpellInfo(spellID)
+			if debuffName then playerDebuffs[debuffName] = true end
+			i = i + 1
+		end
+	end
+
 	for k, v in EkBomb_BombsTable do
 		if (event == v.event) then
 			if (v.player) then
 				pos1, pos2, name = string.find(msg, v.player);
+			elseif (playerDebuffs) then
+				if playerDebuffs[v.name] then
+					pos1 = 1
+				else
+					pos1, pos2 = string.find(msg, v.text);
+				end
 			else
 				pos1, pos2 = string.find(msg, v.text);
 			end

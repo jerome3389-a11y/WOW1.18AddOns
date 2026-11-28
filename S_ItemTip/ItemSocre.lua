@@ -19,10 +19,17 @@ ItemSocre:SetScript("OnShow", function()
 		local _, _, itemLink = string.find(GameTooltip.itemLink, "(item:%d+:%d+:%d+:%d+)")
 
 		local n = tonumber(itemID)
-		local itemLevel = n and LIDL and LIDL.Item_Level and LIDL.Item_Level[n] or 0
 		local query = itemLink or n
+		-- Game API gives the item level directly (4th return of GetItemInfo);
+		-- the hardcoded table is only the fallback for uncached items.
+		local _, _, itemRarity, itemLevel
+		if query then
+			_, _, itemRarity, itemLevel = GetItemInfo(query)
+		end
+		if not itemLevel or itemLevel == 0 then
+			itemLevel = n and LIDL and LIDL.Item_Level and LIDL.Item_Level[n] or 0
+		end
 		if query and itemLevel > 0 then
-			local _, _, itemRarity = GetItemInfo(query)
 			if itemRarity then
 				local score = ItemSocre:Calculate(itemRarity, itemLevel)
 				if score and score > 0 then
@@ -89,11 +96,18 @@ function ItemSocre:ScanUnit(unit)
 			local _, _, itemID = string.find(link, "item:(%d+)")
 			local _, _, itemLink = string.find(link, "(item:%d+:%d+:%d+:%d+)")
 			local n = tonumber(itemID)
-			local itemLevel = n and itemTbl[n] or 0
 			local query = itemLink or n
+			-- Game API gives the item level directly (4th return of GetItemInfo);
+			-- the hardcoded table is only the fallback for uncached items.
+			local itemName, _, itemRarity, itemLevel
+			if query then
+				itemName, _, itemRarity, itemLevel = GetItemInfo(query)
+			end
+			if not itemLevel or itemLevel == 0 then
+				itemLevel = n and itemTbl[n] or 0
+			end
 
 			if query and itemLevel > 0 then
-				local itemName, _, itemRarity = GetItemInfo(query)
 				if itemName and itemRarity then
 					score = score + ItemSocre:Calculate(itemRarity, itemLevel)
 					count = count + 1

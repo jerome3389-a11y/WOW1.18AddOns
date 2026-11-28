@@ -1104,6 +1104,17 @@ function BCS:SetMeleeAttackSpeed(statFrame)
 end
 
 function BCS:GetDruidForm()
+	-- Game API gives the shapeshift form directly; texture matching is the fallback.
+	if GetShapeshiftForm then
+		local form = GetShapeshiftForm()
+		if form then
+			if form == 0 then return L_FORM.OTHER end
+			local _, name = GetShapeshiftFormInfo(form)
+			if name == L_FORM.BEAR then return L_FORM.BEAR end
+			if name == L_FORM.CAT then return L_FORM.CAT end
+			return L_FORM.OTHER
+		end
+	end
 	local forms = {
 		["Interface\\Icons\\Ability_Racial_BearForm"] = L_FORM.BEAR,
 		["Interface\\Icons\\Ability_Druid_CatForm"] = L_FORM.CAT,
