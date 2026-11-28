@@ -14,6 +14,7 @@ settings:SetScript("OnEvent", function()
     for k, v in pairs(ShaguDPS_Config) do
       config[k] = v
     end
+    if type(config.view) ~= "number" or config.view < 1 or config.view > 4 then config.view = 1 end
   end
 
   ShaguDPS_Config = config
@@ -45,6 +46,7 @@ SlashCmdList["SHAGUMETER"] = function(msg, editbox)
   end
 
   local _, _, cmd, args = string.find(msg, "%s?(%w+)%s?(.*)")
+  if not cmd then return end
 
   if strlower(cmd) == "visible" then
     if tonumber(args) and (tonumber(args) == 1 or tonumber(args) == 0) then

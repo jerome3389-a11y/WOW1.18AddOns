@@ -197,7 +197,7 @@ local function UnitXP_SP3_combatTextSP3_debugText()
         return false;
     end
 
-    UnitXP_SP3_Print("UnitXP_SP3 floating combat text debug: " .. result);
+    UnitXP_SP3_Print("UnitXP_SP3 floating combat text debug: " .. tostring(result));
 end
 
 local function UnitXP_SP3_combatTextSP3(enable)
@@ -860,7 +860,7 @@ function UnitXP_SP3_OnEvent(event)
         if UnitXP_SP3_Addon == nil or UnitXP_SP3_Addon["dataVersion"] ~= dataVersion then
             UnitXP_SP3_Addon = {};
             UnitXP_SP3_Addon["dataVersion"] = dataVersion;
-            UnitXP_SP3_Addon["targetRangeConeFactor"] = 2.2;
+            UnitXP_SP3_Addon["targetingRangeConeFactor"] = 2.2;
             UnitXP_SP3_Addon["cameraHeight"] = 0.0;
             UnitXP_SP3_Addon["cameraPitch"] = 0.0;
             UnitXP_SP3_Addon["cameraHorizontalDisplacement"] = 0.0;
@@ -922,7 +922,7 @@ function UnitXP_SP3_OnEvent(event)
 
             local message = "UnitXP Service Pack 3 is loaded.";
             local hasCOFFtimestamp, coffTimestamp = pcall(UnitXP, "version", "coffTimeDateStamp");
-            if hasCOFFtimestamp then
+            if hasCOFFtimestamp and coffTimestamp then
                 message = message .. " It was built on " .. date("%d %b %Y", coffTimestamp) .. ".";
             end
             UnitXP_SP3_Print(message);

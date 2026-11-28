@@ -19,7 +19,7 @@ local findTalentPos = function(talentName)
   for tab = 1, 3 do
     local i = 1
     while (1) do
-      local name, texture, _, _, points, maxPoints = GetTalentInfo(i)
+      local name, texture, _, _, points, maxPoints = GetTalentInfo(tab, i)
 
       if name == talentName then
         return tab, i

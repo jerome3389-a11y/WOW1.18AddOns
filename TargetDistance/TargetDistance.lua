@@ -514,9 +514,9 @@ local function OnEvent()
           addonmsg("已设置y为距离屏幕中心" .. option)
         end
       elseif command == "show" then
-        toggleHidden(true)
-      elseif command == "hide" then
         toggleHidden(false)
+      elseif command == "hide" then
+        toggleHidden(true)
       else
         -- 这里是TargetDistance特有的，需要unitxp模组
         if command == "desc" then
@@ -585,7 +585,7 @@ TargetDistance.setProp = function(name, value)
   TargetDistanceCharDB[name] = value
   if triggers[name] then
     for _, f in ipairs(triggers[name]) do
-      triggers[name](value)
+      f(value)
     end
   end
 end

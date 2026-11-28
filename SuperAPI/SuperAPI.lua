@@ -22,13 +22,13 @@ function SuperAPI:OnEnable()
 	OPTION_TOOLTIP_PARTY_CHAT_BUBBLES = "Shows whisper, party, raid, and battleground chat text in speech bubbles above characters' heads.";
 	PARTY_CHAT_BUBBLES_TEXT = "Show Whisper and Group Chat Bubbles";
 
-	SuperAPI.SetItemRefOriginal = SetItemRef
-	SuperAPI.SpellButton_OnClickOriginal = SpellButton_OnClick
-	SuperAPI.SetItemButtonCountOriginal = SetItemButtonCount
-	SuperAPI.SetActionOriginal = GameTooltip.SetAction
-	SuperAPI.UnitFrame_OnEnterOriginal = UnitFrame_OnEnter
-	SuperAPI.UnitFrame_OnLeaveOriginal = UnitFrame_OnLeave
-	SuperAPI.CombatText_AddMessageOriginal = CombatText_AddMessage
+	SuperAPI.SetItemRefOriginal = SuperAPI.SetItemRefOriginal or SetItemRef
+	SuperAPI.SpellButton_OnClickOriginal = SuperAPI.SpellButton_OnClickOriginal or SpellButton_OnClick
+	SuperAPI.SetItemButtonCountOriginal = SuperAPI.SetItemButtonCountOriginal or SetItemButtonCount
+	SuperAPI.SetActionOriginal = SuperAPI.SetActionOriginal or GameTooltip.SetAction
+	SuperAPI.UnitFrame_OnEnterOriginal = SuperAPI.UnitFrame_OnEnterOriginal or UnitFrame_OnEnter
+	SuperAPI.UnitFrame_OnLeaveOriginal = SuperAPI.UnitFrame_OnLeaveOriginal or UnitFrame_OnLeave
+	SuperAPI.CombatText_AddMessageOriginal = SuperAPI.CombatText_AddMessageOriginal or CombatText_AddMessage
 
 	-- activate hooks
 	SetItemRef = SuperAPI.SetItemRef

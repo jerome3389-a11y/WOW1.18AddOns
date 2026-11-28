@@ -1,5 +1,7 @@
-local S_CastBar_Tooltip = AceLibrary("Gratuity-2.0")
+local _ok, S_CastBar_Tooltip = pcall(AceLibrary, "Gratuity-2.0")
 local S_CastBar_SpellName, InCasting_SpellName, S_icon = nil, nil, false
+-- Lua 5.0 has no select(); 3rd-return helper for GetSpellInfo/GetNetStats
+local function third(a, b, c) return c end
 local dir = "Interface\\Icons\\"
 CastingBarFrame:RegisterEvent("VARIABLES_LOADED")
 
@@ -106,13 +108,13 @@ hooksecurefunc("CastSpellByName", function(spell)
 	local _,_,spellrank = string.find(spell,"(%d+)")
 
 	if spellrank then
-		S_icon = select(3,GetSpellInfo(spell))
+		S_icon = third(GetSpellInfo(spellName))
 	else
-		S_icon = select(3,GetSpellInfo(spellName))
+		S_icon = third(GetSpellInfo(spellName))
 	end
 
-	if spellname then
-		S_CastBar_SpellName = spellname
+	if spellName then
+		S_CastBar_SpellName = spellName
 	end
 end)
 
@@ -132,8 +134,8 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 			end
 		end
 
-		if (spellBookFrame and string.find(GetFocus_Frame, "SpellButton")) or arg1 == ATTACK then
-			S_icon = select(3,GetSpellInfo(arg1))
+		if (SpellBookFrame and string.find(GetFocus_Frame, "SpellButton")) or arg1 == ATTACK then
+			S_icon = third(GetSpellInfo(arg1))
 		end
 
 		CastingBarFrameTicksSet(0)
@@ -141,12 +143,12 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		InCasting_SpellName = arg2
 
 		if arg2 ~= CHANNELING then
-			S_icon = select(3,GetSpellInfo(arg2))
+			S_icon = third(GetSpellInfo(arg2))
 		end
 		
 		--引导法术增加跳数
-		if SpellToTicks[S_CastBar_SpellName] then
-			CastingBarFrameTicksSet(SpellToTicks[S_CastBar_SpellName])
+		if SpellToTicks[arg2] then
+			CastingBarFrameTicksSet(SpellToTicks[arg2])
 		else
 			CastingBarFrameTicksSet(0)
 		end
@@ -206,7 +208,7 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 			end
 		end
 
-		local lag = select(3,GetNetStats())
+		local lag = third(GetNetStats())
 		local min, max = CastingBarFrame:GetMinMaxValues()
 		local lagvalue = ( lag / 1000 ) / ( max - min )		
 
@@ -238,6 +240,7 @@ end
 
 --施法条变色
 local gradient = function(v, f, min, max)
+	local r, g, b
 	if v < min or v > max then return end
 	if (max - min) > 0 then
 		v = (v - min)/(max - min)
@@ -263,16 +266,16 @@ end
 
 hooksecurefunc("CastingBarFrame_OnUpdate", function()
 	local v = CastingBarFrameStatusBar:GetValue()
-	local min, max = this:GetMinMaxValues()	
-	gradient(v, this, min, max)
+	local min, max = CastingBarFrameStatusBar:GetMinMaxValues()	
+	gradient(v, CastingBarFrameStatusBar, min, max)
 	if  CastingBarText:GetText() == INTERRUPTED or CastingBarText:GetText() == FAILED then
-		this:SetStatusBarColor(1, 0, 0)
+		CastingBarFrameStatusBar:SetStatusBarColor(1, 0, 0)
 	end
 		
 	--施法条计时
 	if ( CastingBarFrame.casting ) then
-		CastingBarText:SetText(InCasting_SpellName.." "..CastingBarTime_toString(CastingBarFrame.maxValue))
+		CastingBarText:SetText((InCasting_SpellName or "").." "..CastingBarTime_toString(CastingBarFrame.maxValue))
 	elseif ( CastingBarFrame.channeling ) then
-		CastingBarText:SetText(InCasting_SpellName.." "..CastingBarTime_toString(CastingBarFrame.endTime))
+		CastingBarText:SetText((InCasting_SpellName or "").." "..CastingBarTime_toString(CastingBarFrame.endTime))
 	end
 end)

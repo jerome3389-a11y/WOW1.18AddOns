@@ -397,7 +397,7 @@ window.btnSegment:SetScript("OnClick", function()
   end
 end)
 
-window.btnMode = CreateFrame("Button", "ShaguDPSDamage", window)
+window.btnMode = CreateFrame("Button", "ShaguDPSMode", window)
 window.btnMode:SetPoint("CENTER", window.title, "CENTER", 25.5, 0)
 window.btnMode:SetFrameStrata("MEDIUM")
 window.btnMode:SetHeight(16)
@@ -522,7 +522,7 @@ local function announce(text)
   end
 end
 
-window.btnAnnounce = CreateFrame("Button", "ShaguDPSReset", window)
+window.btnAnnounce = CreateFrame("Button", "ShaguDPSAnnounce", window)
 window.btnAnnounce:SetPoint("LEFT", window.title, "LEFT", 4, 0)
 window.btnAnnounce:SetFrameStrata("MEDIUM")
 window.btnAnnounce:SetHeight(16)
@@ -603,8 +603,8 @@ window.GetCaps = function(view, values)
     -- calculate effective values
     if data["_esum"] and data["_ctime"] then
       values.effective_all = values.effective_all + data["_esum"]
-      if data["_esum"] > values.effective_all then
-        values.persecond_best = data["_esum"]
+      if data["_esum"] > values.effective_best then
+        values.effective_best = data["_esum"]
       end
 
       values.effective_persecond_all = values.effective_persecond_all + data["_esum"] / data["_ctime"]
@@ -760,7 +760,7 @@ window.Refresh = function(force, report)
   local view_per_second = (config.view == 2 or config.view == 4) and true or nil
   local view_effective  = (config.view == 3 or config.view == 4) and true or nil
 
-  local template = view_templates[config.view]
+  local template = view_templates[config.view] or view_templates[1]
   local sort = sort_algorithms[template.sort]
 
   -- report to chat if flag is set
