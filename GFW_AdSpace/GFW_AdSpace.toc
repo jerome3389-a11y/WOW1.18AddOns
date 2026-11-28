@@ -1,11 +1,12 @@
 ## Interface: 11800
 ## Title: GFW_AdSpace
-## Notes: 鼠标悬停物品时，在提示里显示配方出处、商人售价和声望物品信息，帮你避开拍卖行高价配方；命令 /adspace、/ads。依赖：无。
+## Notes: 鼠标悬停物品时，在提示里显示配方出处、商人售价和声望物品信息，帮你避开拍卖行高价配方；命令 /adspace、/ads。依赖（可选）：ItemsMatrix、AllInOneInventory、MyInventory、LootLink。
 ## Author: Gazmik Fizzwidget
 ## Version: 11200.4
+## OptionalDeps: ItemsMatrix, AllInOneInventory, MyInventory, LootLink
 ## SavedVariables: FAS_Config
 ## Title-zhCN: |CFF33AAFF[辅助]|RGFW_AdSpace配方声望物品信息提示
-## Notes-zhCN: 鼠标悬停物品时，在提示里显示配方出处、商人售价和声望物品信息，帮你避开拍卖行高价配方；命令 /adspace、/ads。依赖：无。
+## Notes-zhCN: 鼠标悬停物品时，在提示里显示配方出处、商人售价和声望物品信息，帮你避开拍卖行高价配方；命令 /adspace、/ads。依赖（可选）：ItemsMatrix、AllInOneInventory、MyInventory、LootLink。
 ## X-Repple: 辅助
 ## X-Credits: Roadblock (LightsHope changes)
 GFWUtils.lua

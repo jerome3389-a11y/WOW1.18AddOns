@@ -1,11 +1,12 @@
 ## Interface: 11800
 ## Title: S_ItemTip
-## Notes: 鼠标移到物品上显示物品评分和拥有数量，评分按稀有度和物品等级算；查看别人装备时也能算出对方装备评分，在背包、银行和拍卖行里都生效。依赖：!Libs
+## Notes: 鼠标移到物品上显示物品评分和拥有数量，评分按稀有度和物品等级算；查看别人装备时也能算出对方装备评分，在背包、银行和拍卖行里都生效。依赖：!Libs；可选依赖：StatCompare
 ## Author: Shagu, MoonWolf, 狗血编剧男
 ## SavedVariablesPerCharacter: S_CountDB
 ## Dependencies: !Libs
+## OptionalDeps: StatCompare
 ## Title-zhCN: S_ItemTip 简单物品信息提示
-## Notes-zhCN: 鼠标移到物品上显示物品评分和拥有数量，评分按稀有度和物品等级算；查看别人装备时也能算出对方装备评分，在背包、银行和拍卖行里都生效。依赖：!Libs
+## Notes-zhCN: 鼠标移到物品上显示物品评分和拥有数量，评分按稀有度和物品等级算；查看别人装备时也能算出对方装备评分，在背包、银行和拍卖行里都生效。依赖：!Libs；可选依赖：StatCompare
 ## X-Repple: 辅助
 ItemSocre.lua
 ItemCount.lua

@@ -1,10 +1,11 @@
 ## Interface: 11800
 ## Title: S_CastBar
-## Notes: 简单施法条：鼠标可拖动，位置跟随玩家和目标头像，显示法术图标、读条进度和网络延迟，带边框装饰，施法快慢一眼看清。依赖：!Libs
+## Notes: 简单施法条：鼠标可拖动，位置跟随玩家和目标头像，显示法术图标、读条进度和网络延迟，带边框装饰，施法快慢一眼看清。依赖：!Libs；可选依赖：Clique
 ## Author: 1.12 modify by 狗血编剧男
 ## Dependencies: !Libs
+## OptionalDeps: Clique
 ## Title-zhCN: S_CastBar 简单施法条
-## Notes-zhCN: 简单施法条：鼠标可拖动，位置跟随玩家和目标头像，显示法术图标、读条进度和网络延迟，带边框装饰，施法快慢一眼看清。依赖：!Libs
+## Notes-zhCN: 简单施法条：鼠标可拖动，位置跟随玩家和目标头像，显示法术图标、读条进度和网络延迟，带边框装饰，施法快慢一眼看清。依赖：!Libs；可选依赖：Clique
 S_Border.lua
 S_CastBar.lua
 

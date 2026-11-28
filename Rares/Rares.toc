@@ -1,12 +1,12 @@
 ## Interface: 11800
 ## Title: |cFF00CCFFRares|r v0.6.0 |cFF1EFF00 -Ace2-|r
-## Notes: 扫描并提示附近的稀有精英怪，带雷达、音效和地图标记，发现后在地图上记下位置，路过稀有不再错过。命令：/rares。可选依赖：Ace2、FuBar、Tablet-2.0
+## Notes: 扫描并提示附近的稀有精英怪，带雷达、音效和地图标记，发现后在地图上记下位置，路过稀有不再错过。命令：/rares。可选依赖：FuBar
 ## Author: nulajedan
 ## Version: 0.6.3
 ## SavedVariables: RaresDB
-## OptionalDeps: Ace2, FuBar, Tablet-2.0
+## OptionalDeps: FuBar
 ## Title-zhCN: |CFF33AAFF[辅助]|RRare精英侦测[红龙]
-## Notes-zhCN: 扫描并提示附近的稀有精英怪，带雷达、音效和地图标记，发现后在地图上记下位置，路过稀有不再错过。命令：/rares。可选依赖：Ace2、FuBar、Tablet-2.0
+## Notes-zhCN: 扫描并提示附近的稀有精英怪，带雷达、音效和地图标记，发现后在地图上记下位置，路过稀有不再错过。命令：/rares。可选依赖：FuBar
 libs\AceLibrary\AceLibrary.lua
 libs\AceOO-2.0\AceOO-2.0.lua
 libs\AceConsole-2.0\AceConsole-2.0.lua

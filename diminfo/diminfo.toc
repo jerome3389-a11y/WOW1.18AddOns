@@ -1,10 +1,11 @@
 ## Interface: 11800
 ## Title: |cff777777dim|rinfo
-## Notes: 屏幕底部信息条：显示金币、耐久、背包、好友、时间、帧数、团队技能冷却等多个模块，鼠标悬停可查看 UnitXP 与 Nampower 加载状态。依赖：!Libs。
+## Notes: 屏幕底部信息条：显示金币、耐久、背包、好友、时间、帧数、团队技能冷却等多个模块，鼠标悬停可查看 UnitXP 与 Nampower 加载状态。依赖：!Libs（可选 Accountant、Atlas）。
 ## Author: Loshine, EK, 1.12 modify by 狗血编剧男, Sunelegy
 ## Version: 1.5
 ## Dependencies: !Libs
+## OptionalDeps: Accountant, Atlas
 ## Title-zhCN: |CFF00FF00[|r|CFFDD66DD界面|r|CFF00FF00] diminfo信息条
-## Notes-zhCN: 屏幕底部信息条：显示金币、耐久、背包、好友、时间、帧数、团队技能冷却等多个模块，鼠标悬停可查看 UnitXP 与 Nampower 加载状态。依赖：!Libs。
+## Notes-zhCN: 屏幕底部信息条：显示金币、耐久、背包、好友、时间、帧数、团队技能冷却等多个模块，鼠标悬停可查看 UnitXP 与 Nampower 加载状态。依赖：!Libs（可选 Accountant、Atlas）。
 panel.lua
 Modules\Modules.xml

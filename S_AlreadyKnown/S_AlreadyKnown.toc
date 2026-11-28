@@ -1,11 +1,9 @@
 ## Interface: 11800
 ## Title: S_AlreadyKnown
-## Notes: 拍卖行浏览和商人货物里，已学会的配方会变成绿色显示，未学的保持原色，所有专业的配方都生效，不会重复买已经学过的图纸和配方。依赖：!Libs
+## Notes: 拍卖行浏览和商人货物里，已学会的配方会变成绿色显示，未学的保持原色，所有专业的配方都生效，不会重复买已经学过的图纸和配方。依赖：无
 ## Author: 1.12 modify by 狗血编剧男
-## Dependencies: !Libs
-## OptionalDeps: !Libs
 ## Title-zhCN: |CFF33AAFF[辅助]|RS_AlreadyKnown已学配方变色
-## Notes-zhCN: 拍卖行浏览和商人货物里，已学会的配方会变成绿色显示，未学的保持原色，所有专业的配方都生效，不会重复买已经学过的图纸和配方。依赖：!Libs
+## Notes-zhCN: 拍卖行浏览和商人货物里，已学会的配方会变成绿色显示，未学的保持原色，所有专业的配方都生效，不会重复买已经学过的图纸和配方。依赖：无
 ## X-Repple: 辅助
 S_AlreadyKnown.lua
 

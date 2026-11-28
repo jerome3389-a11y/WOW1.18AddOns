@@ -1,13 +1,13 @@
 ## Interface: 11800
 ## Title: Mendeleev |cff7fff7f -Ace2-|r
-## Notes: 物品提示里显示出处和用途：哪里掉、哪个专业用、能做哪个配方，学会配方后才显示具体用途；提供 Mendeleev:FindItemID("瑟银锭") 查物品链接。依赖（可选）：!!!Libs、Ace2、Babble-2.2、PeriodicTable、KC_Items。
+## Notes: 物品提示里显示出处和用途：哪里掉、哪个专业用、能做哪个配方，学会配方后才显示具体用途；提供 Mendeleev:FindItemID("瑟银锭") 查物品链接。依赖（可选）：!!!Libs、Ace2、Babble-2.2、PeriodicTable、KC_Items、!Libs。
 ## Author: MoonWolf
 ## Version: 1.1
 ## SavedVariables: MendeleevDB
-## OptionalDeps: !!!Libs, Ace2, Babble-2.2, PeriodicTable, KC_Items
+## OptionalDeps: !!!Libs, Ace2, Babble-2.2, PeriodicTable, KC_Items, !Libs
 ## DefaultState: enabled
 ## Title-zhCN: |CFFDD66DD[界面]|RMendeleev物品出处数据库
-## Notes-zhCN: 物品提示里显示出处和用途：哪里掉、哪个专业用、能做哪个配方，学会配方后才显示具体用途；提供 Mendeleev:FindItemID("瑟银锭") 查物品链接。依赖（可选）：!!!Libs、Ace2、Babble-2.2、PeriodicTable、KC_Items。
+## Notes-zhCN: 物品提示里显示出处和用途：哪里掉、哪个专业用、能做哪个配方，学会配方后才显示具体用途；提供 Mendeleev:FindItemID("瑟银锭") 查物品链接。依赖（可选）：!!!Libs、Ace2、Babble-2.2、PeriodicTable、KC_Items、!Libs。
 ## X-Repple: 界面
 ## X-Category: Inventory
 MendeleevGlobals.lua

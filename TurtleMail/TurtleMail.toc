@@ -1,10 +1,11 @@
 ## Interface: 11800
 ## Title: |cffabd473Turtle|cffffffffMail
-## Notes: 邮箱增强：记录收发邮件日志，收件人自动补全，命令 /tm log 开关日志，/tm clear sent 清空已发记录，/tm clear names 清空自动补全。依赖：无。
+## Notes: 邮箱增强：记录收发邮件日志，收件人自动补全，命令 /tm log 开关日志，/tm clear sent 清空已发记录，/tm clear names 清空自动补全。依赖：无（可选 pfUI）。
 ## Author: shirsig/sica 游侠汉化修改
 ## Version: 1.4.5
+## OptionalDeps: pfUI
 ## SavedVariables: TurtleMail_AutoCompleteNames
 ## SavedVariablesPerCharacter: TurtleMail_To TurtleMail_Point TurtleMail_Log S_MailTo_List
 ## Title-zhCN: |CFF00FF00[|r|CFFDD66DD界面|r|CFF00FF00] TurtleMail乌龟服邮箱增强
-## Notes-zhCN: 邮箱增强：记录收发邮件日志，收件人自动补全，命令 /tm log 开关日志，/tm clear sent 清空已发记录，/tm clear names 清空自动补全。依赖：无。
+## Notes-zhCN: 邮箱增强：记录收发邮件日志，收件人自动补全，命令 /tm log 开关日志，/tm clear sent 清空已发记录，/tm clear names 清空自动补全。依赖：无（可选 pfUI）。
 TurtleMail.xml

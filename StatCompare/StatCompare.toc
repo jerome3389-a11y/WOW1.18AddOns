@@ -1,13 +1,13 @@
 ## Interface: 11800
 ## Title: |CFF00FF00[|r|CFFDD66DD界面|r|CFF00FF00] StatCompare属性统计
-## Notes: 显示角色装备提供的各属性加成，可与他人对比属性；左键小地图图标开配置，右键开装备集，命令 /statc。依赖：无（可选 BetterCharacterStats）。
+## Notes: 显示角色装备提供的各属性加成，可与他人对比属性；左键小地图图标开配置，右键开装备集，命令 /statc。依赖：无（可选 BetterCharacterStats、S_ItemTip）。
 ## Author: slashboy, 九藜方舟, Dreamland, yyslash@gmail.com, lasthime, 幻物梵天, 艾森纳, 狗血编剧男, Sunelegy, 薄言织虹
 ## Version: 1.2
 ## SavedVariables: StatCompare_SaveVar, StatCompare_Info
 ## SavedVariablesPerCharacter: StatCompare_Player
-## OptionalDeps: BetterCharacterStats
+## OptionalDeps: BetterCharacterStats, S_ItemTip
 ## Title-zhCN: |CFF00FF00[|r|CFFDD66DD界面|r|CFF00FF00] StatCompare属性统计
-## Notes-zhCN: 显示角色装备提供的各属性加成，可与他人对比属性；左键小地图图标开配置，右键开装备集，命令 /statc。依赖：无（可选 BetterCharacterStats）。
+## Notes-zhCN: 显示角色装备提供的各属性加成，可与他人对比属性；左键小地图图标开配置，右键开装备集，命令 /statc。依赖：无（可选 BetterCharacterStats、S_ItemTip）。
 Localization_zhCN.lua
 Localization_enUS.lua
 Localization.lua
