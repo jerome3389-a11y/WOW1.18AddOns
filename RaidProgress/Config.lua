@@ -9,9 +9,6 @@ local LEVEL_THRESHOLD = 55         -- 存储角色信息的最低等级要求（
 local DISPLAY_LEVEL_THRESHOLD = 55 -- 显示角色进度的最低等级要求（改为55级）
 local TIME_ERROR_MARGIN = 3600     -- 时间比较的误差容忍度（1小时），用于卡拉赞副本判断
 
--- 时区配置：乌龟服服务器在德国（+1时区），相对于本地时区的偏移量（秒）
--- 德国+1时区，香港+8时区，差7小时 = 7 * 3600 = 25200秒
-local SERVER_TIMEZONE_OFFSET = -0 * 3600 -- 服务器时间比本地时间慢7小时
 
 -- =============================================================================
 -- 副本配置数据
@@ -45,6 +42,8 @@ local RAID_NAME_TO_ID = {
 }
 
 -- 副本重置周期配置
+-- resetDay 约定（全插件统一）：Lua date("*t").wday 编号，1=周日、2=周一、3=周二、4=周三、5=周四、6=周五、7=周六；
+-- 0 表示不按周重置（改用 baseResetTime 固定周期）。显示用的 dayNames 表带前导 ""，与该编号一致。
 local RAID_RESET_CYCLES = {
     -- 标准7天周期副本（周三中午12点重置）
     [409] = { name = "熔火之心", cycle = 7 * 24 * 3600, resetDay = 4, resetHour = 12 },
@@ -96,9 +95,9 @@ local RAID_RESET_CYCLES = {
 -- 周常任务名称映射（中英文支持）
 local WEEKLY_QUEST_NAMES = {
     -- 武装的召唤系列周常任务
-    ["动员号令：净化腐化"] = "quest_1",
-    ["动员号令：地下城探索"] = "quest_2", 
-    ["动员号令：熔火突袭"] = "quest_3",
+    ["武装的召唤：净化腐化"] = "quest_1",
+    ["武装的召唤：地下城探索"] = "quest_2", 
+    ["武装的召唤：熔火突袭"] = "quest_3",
     -- 英文版本
     ["Call to Arms: Purge Corruption"] = "quest_1",
     ["Call to Arms: Dungeon Delving"] = "quest_2",
@@ -108,30 +107,23 @@ local WEEKLY_QUEST_NAMES = {
 -- 周常任务重置配置
 local WEEKLY_QUEST_RESET_CYCLES = {
     ["quest_1"] = { 
-        name = "动员号令：净化腐化", 
+        name = "武装的召唤：净化腐化", 
         cycle = 7 * 24 * 3600, 
         resetDay = 5, -- 周四重置
         resetHour = 12 
     },
     ["quest_2"] = { 
-        name = "武动员号令：地下城探索", 
+        name = "武装的召唤：地下城探索", 
         cycle = 7 * 24 * 3600, 
         resetDay = 5, -- 周四重置
         resetHour = 12 
     },
     ["quest_3"] = { 
-        name = "动员号令：熔火突袭", 
+        name = "武装的召唤：熔火突袭", 
         cycle = 7 * 24 * 3600, 
         resetDay = 5, -- 周四重置
         resetHour = 12
     },
-}
-
--- 周常任务分组配置
-local WEEKLY_QUEST_GROUP = {
-    name = "周常任务",
-    color = "|cFFFFD700", -- 金色
-    quests = { "calltoarms_corruption", "calltoarms_dungeon", "calltoarms_moltencore" }
 }
 
 -- 获取周常任务周期描述
@@ -413,7 +405,6 @@ RaidProgressConfig = {
     LEVEL_THRESHOLD = LEVEL_THRESHOLD,
     DISPLAY_LEVEL_THRESHOLD = DISPLAY_LEVEL_THRESHOLD,
     TIME_ERROR_MARGIN = TIME_ERROR_MARGIN,
-    SERVER_TIMEZONE_OFFSET = SERVER_TIMEZONE_OFFSET,
     RAID_NAME_TO_ID = RAID_NAME_TO_ID,
     RAID_RESET_CYCLES = RAID_RESET_CYCLES, -- 保留原有配置作为备用
     CLASS_COLORS = CLASS_COLORS,
@@ -421,7 +412,6 @@ RaidProgressConfig = {
     SERVER_SPECIFIC_CONFIGS = SERVER_SPECIFIC_CONFIGS,
     WEEKLY_QUEST_NAMES = WEEKLY_QUEST_NAMES,
     WEEKLY_QUEST_RESET_CYCLES = WEEKLY_QUEST_RESET_CYCLES,
-    WEEKLY_QUEST_GROUP = WEEKLY_QUEST_GROUP,
     GetServerRaidConfig = GetServerRaidConfig,
     GetWeeklyQuestCycleDesc = GetWeeklyQuestCycleDesc
 }

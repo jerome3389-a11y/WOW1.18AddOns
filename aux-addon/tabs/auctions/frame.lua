@@ -21,10 +21,9 @@ listing:SetSort(1, 2, 3, 4, 5, 6, 7, 8)
 listing:Reset()
 listing:SetHandler('OnClick', function(row, button)
 	if IsAltKeyDown() then
-		if listing:GetSelection().record == row.record then
-			if IsAltKeyDown() and listing:GetSelection().record == row.record then
-				cancel_button:Click()
-			end
+		local sel = listing:GetSelection()
+		if sel and sel.record == row.record then
+			cancel_button:Click()
 		end
 	elseif button == 'RightButton' then
 		aux.set_tab(1)

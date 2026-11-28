@@ -14,7 +14,7 @@ end
 function Loader:Register(addonName, callback, onDemand)
 	assert(type(addonName) == "string", "#1 string expected.")
 	assert(type(callback) == "function", "#2 function expected.")
-	assert(onDemand and type(onDemand) == "boolean" or true, "#3 boolean expected.")
+	-- (the old #3 assert was always true: `... or true`; removed)
 
 	self.addons[addonName] = {
 		init = callback,
@@ -64,9 +64,9 @@ function Loader:PLAYER_ENTERING_WORLD()
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 		self:SetScript("OnEvent", nil)
 
-		for k, _ in pairs(self) do
-			self[k] = nil
-		end
+		local keys = {}
+		for k, _ in pairs(self) do tinsert(keys, k) end
+		for _, k in ipairs(keys) do self[k] = nil end
 
 		debug("all free")
 	end

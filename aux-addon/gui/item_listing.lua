@@ -8,6 +8,7 @@ local gui = require 'aux.gui'
 local ROW_HEIGHT = 39
 
 function M:render()
+	if getn(self.rows) == 0 and self.ensure_rows then self.ensure_rows() end
 
 	if getn(self.item_records or T.empty) > getn(self.rows) then
 		self.content_frame:SetPoint('BOTTOMRIGHT', -15, 0)
@@ -27,12 +28,12 @@ function M:render()
 			row.item_record = item_record
 			if self.selected and self.selected(item_record) or row.mouseover then
 				row.highlight:Show()
-			elseif not row.mouse_over then
+			elseif not row.mouseover then
 				row.highlight:Hide()
 			end
 			row.item.texture:SetTexture(item_record.texture)
 			row.item.name:SetText('[' .. item_record.name .. ']')
-			local color = ITEM_QUALITY_COLORS[item_record.quality]
+			local color = ITEM_QUALITY_COLORS[item_record.quality] or ITEM_QUALITY_COLORS[1]
 			row.item.name:SetTextColor(color.r, color.g, color.b)
 			if item_record.aux_quantity > 1 then
 				row.item.count:SetText(item_record.aux_quantity)
@@ -72,51 +73,57 @@ function M.new(parent, on_click, selected)
 
 	local rows = T.acquire()
 	local row_index = 1
-	local max_height = content_frame:GetHeight()
 	local total_height = 0
-	while total_height + ROW_HEIGHT < max_height do
-		local row = CreateFrame('Frame', nil, content_frame)
-		row:SetHeight(ROW_HEIGHT)
-		row:SetPoint('TOPLEFT', content_frame, 0, -((row_index - 1) * ROW_HEIGHT))
-		row:SetPoint('TOPRIGHT', content_frame, 0, -((row_index - 1) * ROW_HEIGHT))
-		row:EnableMouse(true)
-		row:SetScript('OnMouseUp', on_click)
-		row:SetScript('OnEnter', function()
-			row.mouseover = true
-			row.highlight:Show()
-		end)
-		row:SetScript('OnLeave', function()
-			row.mouseover = false
-			if not selected(row.item_record) then
-				row.highlight:Hide()
-			end
-		end)
+	-- rows are created lazily: if the parent has no height yet at creation time,
+	-- M.new would create zero rows and the listing would stay empty forever.
+	-- render() calls ensure_rows() when the list is still empty.
+	local function create_rows()
+		local max_height = content_frame:GetHeight()
+		while total_height + ROW_HEIGHT < max_height do
+			local row = CreateFrame('Frame', nil, content_frame)
+			row:SetHeight(ROW_HEIGHT)
+			row:SetPoint('TOPLEFT', content_frame, 0, -((row_index - 1) * ROW_HEIGHT))
+			row:SetPoint('TOPRIGHT', content_frame, 0, -((row_index - 1) * ROW_HEIGHT))
+			row:EnableMouse(true)
+			row:SetScript('OnMouseUp', on_click)
+			row:SetScript('OnEnter', function()
+				row.mouseover = true
+				row.highlight:Show()
+			end)
+			row:SetScript('OnLeave', function()
+				row.mouseover = false
+				if not selected(row.item_record) then
+					row.highlight:Hide()
+				end
+			end)
 
-		row.item = gui.item(row)
-		row.item:SetScale(.9)
-		row.item:SetPoint('LEFT', 2.5, 0)
-		row.item:SetPoint('RIGHT', -2.5, 0)
-		row.item.button:SetScript('OnEnter', function()
-			info.set_tooltip(row.item_record.itemstring, this, 'ANCHOR_RIGHT')
-		end)
-		row.item.button:SetScript('OnLeave', function() GameTooltip:Hide() end)
+			row.item = gui.item(row)
+			row.item:SetScale(.9)
+			row.item:SetPoint('LEFT', 2.5, 0)
+			row.item:SetPoint('RIGHT', -2.5, 0)
+			row.item.button:SetScript('OnEnter', function()
+				info.set_tooltip(row.item_record.itemstring, this, 'ANCHOR_RIGHT')
+			end)
+			row.item.button:SetScript('OnLeave', function() GameTooltip:Hide() end)
 
-		local highlight = row:CreateTexture()
-		highlight:SetAllPoints(row)
-		highlight:Hide()
-		highlight:SetTexture(1, .9, 0, .4)
-		row.highlight = highlight
+			local highlight = row:CreateTexture()
+			highlight:SetAllPoints(row)
+			highlight:Hide()
+			highlight:SetTexture(1, .9, 0, .4)
+			row.highlight = highlight
 
-		rows[row_index] = row
-		row_index = row_index + 1
-		total_height = total_height + ROW_HEIGHT
+			rows[row_index] = row
+			row_index = row_index + 1
+			total_height = total_height + ROW_HEIGHT
+		end
 	end
-	
+	create_rows()
 	local item_listing = {
 		selected = selected,
 		content_frame = content_frame,
 		scroll_frame = scroll_frame,
 		rows = rows,
+		ensure_rows = create_rows,
 	}
 	scroll_frame.item_listing = item_listing
 	

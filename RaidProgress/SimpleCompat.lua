@@ -26,6 +26,9 @@ end
 -- 3. 简单的字符串分割
 local function SimpleSplit(str, sep)
     local result = {}
+    if not str or not sep or sep == "" then
+        return result
+    end
     local start = 1
     local pos = 1
     
@@ -34,7 +37,7 @@ local function SimpleSplit(str, sep)
         if found then
             local part = string.sub(str, start, found - 1)
             table.insert(result, part)
-            pos = found + 1
+            pos = found + string.len(sep) -- 按分隔符实际长度前进，多字符分隔符也正确
             start = pos
         else
             local part = string.sub(str, start)
@@ -90,7 +93,5 @@ SlashCmdList["SIMPLETEST"] = function()
     SimpleTest()
 end
 
--- 立即执行测试
-SimpleTest()
-
+-- 测试只在 /simpletest 斜杠命令后跑，不在加载时执行（避免登录刷屏）
 print("|cFFFF0000简单兼容性修复已加载: /simpletest|r")

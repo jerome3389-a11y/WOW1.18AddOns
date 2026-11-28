@@ -4,17 +4,8 @@
 ## Author: 吊儿啷当，德兔
 ## Version: 2.0
 ## SavedVariables: RaidProgressDB
-## OptionalDeps: Ace2, FuBarPlugin-2.0
-## X-Embeds: Ace2, FuBarPlugin-2.0
-Libs\Ace2\AceLibrary\AceLibrary.lua
-
-Libs\Ace2\AceOO-2.0\AceOO-2.0.lua
-Libs\Ace2\AceAddon-2.0\AceAddon-2.0.lua
-Libs\Ace2\AceEvent-2.0\AceEvent-2.0.lua
-Libs\Ace2\AceDB-2.0\AceDB-2.0.lua
-Libs\Ace2\AceConsole-2.0\AceConsole-2.0.lua
-Libs\FuBarPlugin-2.0\FuBarPlugin-2.0.lua
-
+## OptionalDeps: !Libs
+# 内嵌 Ace2/FuBarPlugin 已删：与 !Libs 字节相同，改由 !Libs 提供（!Libs 按字母序先加载）
 Config.lua
 SimpleCompat.lua
 UltraSimpleTooltip.lua

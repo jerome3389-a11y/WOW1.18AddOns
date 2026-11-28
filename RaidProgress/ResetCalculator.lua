@@ -15,17 +15,15 @@ function CalculateNextResetTime(config)
     -- 使用每周重置计算
     if config.resetDay and config.resetHour and config.cycle then
         local resetHour = config.resetHour or 12
-        local resetDay = config.resetDay -- 1=周一, 7=周日
+        local resetDay = config.resetDay -- 约定见 Config.lua：Lua wday 编号，1=周日，4=周三，5=周四，7=周六
         
         -- 获取当前时间信息
         local currentDate = date("*t", currentTime)
         local currentWeekDay = currentDate.wday -- 1=周日, 2=周一...
         
-        -- 转换为我们的格式 (1=周一)
-        local ourWeekDay = (currentWeekDay == 1) and 7 or (currentWeekDay - 1)
         
         -- 计算距离下次重置的天数
-        local daysUntilReset = resetDay - ourWeekDay
+        local daysUntilReset = resetDay - currentWeekDay
         if daysUntilReset < 0 or (daysUntilReset == 0 and currentDate.hour >= resetHour) then
             daysUntilReset = daysUntilReset + 7
         end

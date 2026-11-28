@@ -109,6 +109,7 @@ function GetCurrentServerConfig()
 end
 
 -- 安全执行函数
+-- 注意：timeout 只是占位参数，pcall 没有超时机制，传入的超时值不会生效；保留该参数只是为了不改现有调用方的签名
 function SafeExecute(func, name, timeout)
     timeout = timeout or 5
     name = name or "Unknown"

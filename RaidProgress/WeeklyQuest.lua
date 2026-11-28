@@ -44,6 +44,7 @@ end
 local function ScanQuestLogForWeeklyQuests()
     local weeklyQuests = {}
     local numQuests = GetNumQuestLogEntries()
+    local origSelection = GetQuestLogSelection() -- 保存玩家当前选中的任务日志条目，扫描后恢复
     
     RaidProgressUtils.DebugPrint(string.format("开始扫描任务日志，共有 %d 个任务", numQuests))
     
@@ -98,11 +99,19 @@ local function ScanQuestLogForWeeklyQuests()
     RaidProgressUtils.DebugPrint(string.format("扫描完成，发现 %d 个周常任务", 
         RaidProgressUtils.CountTableElements(weeklyQuests)))
     
+    -- 恢复扫描前玩家选中的任务日志条目
+    if origSelection and origSelection > 0 then
+        SelectQuestLogEntry(origSelection)
+    end
+    
     return weeklyQuests
 end
 
 -- 更新角色的周常任务数据
 local function UpdateCharacterWeeklyQuests(fullName)
+    if not RaidProgressDB or not RaidProgressDB.characters then
+        return
+    end
     local charData = RaidProgressDB.characters[fullName]
     if not charData then
         RaidProgressUtils.DebugPrint("角色数据不存在：" .. tostring(fullName))

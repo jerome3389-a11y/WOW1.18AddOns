@@ -36,17 +36,9 @@ function aux.handle.LOAD()
             end
         end
     end
-    local orig = SetItemRef
-    setglobal('SetItemRef', T.vararg-function(arg)
-        local name, _, quality = GetItemInfo(arg[1])
-        local tmp = T.list(orig(unpack(arg)))
-        if not IsShiftKeyDown() and not IsControlKeyDown() and name then
-            local color_code = aux.select(4, GetItemQualityColor(quality))
-            local link = color_code ..  '|H' .. arg[1] .. '|h[' .. name .. ']|h' .. FONT_COLOR_CODE_CLOSE
-            extend_tooltip(ItemRefTooltip, link, 1)
-        end
-        return T.unpack(tmp)
-    end)
+    -- NOTE: SetItemRef is hooked in core/shortcut.lua only (was hooked here too, at LOAD
+    -- time, which made the chain depend on load order). The ItemRefTooltip extension
+    -- that lived in this wrapper moved into shortcut.lua's wrapper, so it is kept.
 end
 
 function M.extend_tooltip(tooltip, link, quantity)
@@ -97,7 +89,7 @@ function M.extend_tooltip(tooltip, link, quantity)
         end
         if settings.daily  then
             local market_value = history.market_value(item_key)
-            tooltip:AddLine('今天: ' .. (market_value and money.to_string2(market_value * quantity) .. ' (' .. gui.percentage_historical(aux.round(market_value / value * 100)) .. ')' or UNKNOWN), aux.color.tooltip.value())
+            tooltip:AddLine('今天: ' .. ((market_value and value) and money.to_string2(market_value * quantity) .. ' (' .. gui.percentage_historical(aux.round(market_value / value * 100)) .. ')' or UNKNOWN), aux.color.tooltip.value())
         end
     end
 
@@ -155,8 +147,9 @@ function game_tooltip_hooks:SetInboxItem(index)
     local name, _, quantity = GetInboxItem(index)
     local id = name and info.item_id(name)
     if id then
-        local _, itemstring, quality =  (id)
-		if quality and itemstring then
+        local item_info = info.item(id)
+		if item_info and item_info.quality and item_info.itemstring then
+			local itemstring, quality = item_info.itemstring, item_info.quality
 			local hex = aux.select(4, GetItemQualityColor(tonumber(quality)))
 			local link = hex ..  '|H' .. itemstring .. '|h[' .. name .. ']|h' .. FONT_COLOR_CODE_CLOSE
 			extend_tooltip(GameTooltip, link, quantity)

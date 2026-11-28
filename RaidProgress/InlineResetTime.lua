@@ -4,7 +4,7 @@
 
 -- 格式化剩余时间显示（简洁版本）
 local function FormatTimeLeft(timeLeft)
-    if timeLeft <= 0 then
+    if not timeLeft or timeLeft <= 0 then
         return "已重置"
     end
     
@@ -45,7 +45,8 @@ local function GetSimpleResetTime(raidId)
         
         -- 计算到下次重置的天数
         local daysUntilReset = config.resetDay - currentDate.wday
-        if daysUntilReset <= 0 then
+        -- 重置日当天且未到重置小时不 +7（否则当天会多报 7 天）；与 ResetCalculator.lua 的做法一致
+        if daysUntilReset < 0 or (daysUntilReset == 0 and currentDate.hour >= resetHour) then
             daysUntilReset = daysUntilReset + 7  -- 下周
         end
         
@@ -107,6 +108,8 @@ end
 -- 导出函数
 _G.GetSimpleResetTime = GetSimpleResetTime
 _G.GetResetCycleDesc = GetResetCycleDesc
+-- 格式化剩余秒数（时长）的版本，供 RaidProgress.lua / Display.lua 的时长调用点使用
+_G.FormatTimeLeft = FormatTimeLeft
 
 -- 测试函数
 local function TestResetTime()

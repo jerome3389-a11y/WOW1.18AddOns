@@ -1,23 +1,9 @@
 -- filepath: c:\游戏\TurtleWoW\Interface\AddOns\RaidProgress\Display.lua
 -- Display.lua - 显示相关函数
 
--- 格式化角色副本进度显示
-function FormatCharacterProgress(charData, raidConfigs)
-    if not charData or not charData.raids then return "无数据" end
-    
-    local result = {}
-    for raidID, config in pairs(raidConfigs) do
-        local progress = charData.raids[raidID]
-        if progress then
-            local status = progress.completed and "已完成" or "未完成"
-            table.insert(result, config.name .. ":" .. status)
-        end
-    end
-    
-    return table.concat(result, ", ")
-end
+-- 注：FormatCharacterProgress 已删除——它读不存在的 charData.raids（真实数据在 charData.progress），且全仓库无调用方。
 
--- 格式化重置时间显示
+-- 格式化重置时间显示：接受绝对时间戳（time() 标尺）；传剩余秒数（时长）请用 FormatTimeLeft（InlineResetTime.lua）
 function FormatResetTime(timestamp)
     if not timestamp or timestamp <= 0 then return "已重置" end
     
@@ -44,7 +30,7 @@ function FormatWeeklyQuestStatus(questData)
     local result = {}
     for questID, questInfo in pairs(questData) do
         local status = questInfo.completed and "|cFF00FF00已完成|r" or "|cFFFF0000未完成|r"
-        local questName = questInfo.questName or ("任务" .. questID)
+        local questName = questInfo.name or ("任务" .. questID)
         table.insert(result, questName .. ":" .. status)
     end
     
@@ -52,14 +38,13 @@ function FormatWeeklyQuestStatus(questData)
 end
 
 -- 导出函数
-_G.FormatCharacterProgress = FormatCharacterProgress
 _G.FormatResetTime = FormatResetTime
 _G.FormatWeeklyQuestStatus = FormatWeeklyQuestStatus
 
 -- 创建 RaidProgressDisplay 对象以保持兼容性
 RaidProgressDisplay = {
-    FormatTimeLeft = FormatResetTime,
-    FormatCharacterProgress = FormatCharacterProgress,
+    -- FormatTimeLeft 接受剩余秒数（时长），由 InlineResetTime.lua 导出；绝对时间戳请用 FormatResetTime
+    FormatTimeLeft = _G.FormatTimeLeft or FormatResetTime,
     FormatWeeklyQuestStatus = FormatWeeklyQuestStatus,
     
     -- 获取副本名称通过ID
@@ -104,7 +89,7 @@ RaidProgressDisplay = {
                 hasProgress = true
                 local raidName = RaidProgressDisplay.GetRaidNameByID(raidID)
                 local timeLeft = progressData.resetTime - currentTime
-                print(string.format("  %s: %s", raidName, FormatResetTime(timeLeft)))
+                print(string.format("  %s: %s", raidName, FormatTimeLeft(timeLeft)))
             end
         end
         
@@ -126,7 +111,7 @@ RaidProgressDisplay = {
             
             local statusColor = questInfo.completed and "|cFF00FF00" or "|cFFFF0000"
             local statusText = questInfo.completed and "已完成" or "未完成"
-            local questName = questInfo.questName or ("任务" .. questID)
+            local questName = questInfo.name or ("任务" .. questID)
             
             print(string.format("    %s - %s%s|r", questName, statusColor, statusText))
             

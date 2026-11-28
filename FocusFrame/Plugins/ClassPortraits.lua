@@ -20,7 +20,11 @@ local OnLoad = function(Focus, addonName)
 			local coords = CLASS_COORDS[class]
 
 			FocusPortrait:SetTexture(iconPath, true)
-			FocusPortrait:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+			if coords then
+				FocusPortrait:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+			else
+				FocusPortrait:SetTexCoord(0, 1, 0, 1)
+			end
 		else
 			FocusPortrait:SetTexCoord(0, 1, 0, 1)
 		end

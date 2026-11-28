@@ -318,7 +318,7 @@ M.auctions_columns = {
             if record_a.high_bidder then
                 price_a = price_per_unit and record_a.high_bid / record_a.aux_quantity or record_a.high_bid
             else
-                price_a = price_per_unit and record_a.start_price / record_b.aux_quantity or record_a.start_price
+                price_a = price_per_unit and record_a.start_price / record_a.aux_quantity or record_a.start_price
             end
             local price_b
             if record_b.high_bidder then

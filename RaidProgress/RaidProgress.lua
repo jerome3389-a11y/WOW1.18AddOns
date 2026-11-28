@@ -5,8 +5,9 @@
 -- 兼容性函数（WoW 1.12支持）
 -- =============================================================================
 
--- WoW 1.12兼容的mod函数，直接定义为全局函数
-function mod(a, b)
+-- WoW 1.12兼容的mod函数，仅本文件 ShowProgress 使用，保持局部避免污染全局
+local function mod(a, b)
+    if not b or b == 0 then return 0 end
     return a - math.floor(a / b) * b
 end
 
@@ -14,8 +15,7 @@ end
 -- 全局变量和插件初始化
 -- =============================================================================
 
--- 全局数据库，存储所有角色的副本进度信息
-RaidProgressDB = RaidProgressDB or { characters = {} }
+-- SavedVariables 不要在文件加载时读（此时还未加载，建的空表会被覆盖）；由 OnInitialize 经 RegisterDB 初始化
 
 -- 创建 Ace2 插件对象
 local RaidProgress = AceLibrary("AceAddon-2.0"):new(
@@ -187,6 +187,7 @@ function RaidProgress:UpdateAllInstances()
     
     for i = 1, GetNumSavedInstances() do
         local instanceName, instanceID, instanceReset = GetSavedInstanceInfo(i)
+        instanceReset = instanceReset or 0 -- GetSavedInstanceInfo 可能返回 nil 重置时间，后面直接算术会报错
         
         RaidProgressUtils.DebugPrint(string.format("副本 %d: 名称=%s, ID=%s, 重置时间=%d秒", 
             i, instanceName or "nil", tostring(instanceID), instanceReset or 0))
@@ -206,7 +207,7 @@ function RaidProgress:UpdateAllInstances()
             }
             
             RaidProgressUtils.DebugPrint(string.format("已保存副本进度：%s (ID:%d) 重置时间:%s", 
-                instanceName, raidID, RaidProgressDisplay.FormatTimeLeft(instanceReset)))
+                instanceName, raidID, FormatTimeLeft(instanceReset)))
         end
     end
     
@@ -217,7 +218,7 @@ function RaidProgress:UpdateAllInstances()
             local raidName = RaidProgressDisplay.GetRaidNameByID(raidID)
             local timeLeft = progressData.resetTime - RaidProgressUtils.GetCurrentTime()
             RaidProgressUtils.DebugPrint(string.format("- %s (ID:%d): %s", 
-                raidName, raidID, RaidProgressDisplay.FormatTimeLeft(timeLeft)))
+                raidName, raidID, FormatTimeLeft(timeLeft)))
         end
     end
 end
@@ -379,14 +380,14 @@ function RaidProgress:ShowWeeklyQuestStatus()
         for questID, questInfo in pairs(questData) do
             local statusColor = questInfo.completed and "|cFF00FF00" or "|cFFFF0000"
             local statusText = questInfo.completed and "已完成" or "未完成"
-            local questName = questInfo.questName or ("任务" .. questID)
+            local questName = questInfo.name or ("任务" .. questID)
             
             print(string.format("  %s%s|r - %s%s|r", 
                 "|cFFFFFFFF", questName, statusColor, statusText))
                 
             -- 显示重置时间信息
             if questInfo.resetTime and questInfo.resetTime > 0 then
-                local resetText = RaidProgressWeeklyQuest.FormatWeeklyQuestResetTime(questInfo.resetTime)
+                local resetText = RaidProgressWeeklyQuest.FormatWeeklyQuestResetTime(questID)
                 print(string.format("    重置时间: %s", resetText))
             end
         end
@@ -395,7 +396,8 @@ function RaidProgress:ShowWeeklyQuestStatus()
     if warnings and warnings[1] then
         print("|cFFFF8800=== 重置提醒 ===|r")
         for _, warning in ipairs(warnings) do
-            print("|cFFFF8800" .. (warning[1] or "?") .. " - " .. (warning[2] or "?") .. " - " .. (warning[4] or "?") .. "|r")
+            local timeLeftText = (FormatTimeLeft and warning.timeLeft) and FormatTimeLeft(warning.timeLeft) or "?"
+            print("|cFFFF8800" .. (warning.character or "?") .. " - " .. (warning.questName or "?") .. " - " .. timeLeftText .. "|r")
         end
     end
 end
@@ -552,7 +554,7 @@ function RaidProgress:CreateSlashCommands()
                 print("|cFF00AAFF=== 当前角色任务状态 ===|r")
                 if charData and charData.weeklyQuests then
                     for questId, questData in pairs(charData.weeklyQuests) do
-                        local questName = RaidProgressConfig.WEEKLY_QUEST_NAMES[questId] and questId or "未知任务"
+                        local questName = questData.name or "未知任务"
                         local resetTime = questData.resetTime and os.date("%Y-%m-%d %H:%M", questData.resetTime) or "无"
                         local lastUpdate = questData.lastUpdate and os.date("%Y-%m-%d %H:%M", questData.lastUpdate) or "无"
                         print(string.format("任务：%s", questName))

@@ -25,7 +25,7 @@ _G["RealTableUI"] = RealTableGridUI
 
 local mainFrame = nil
 local tableRows = {}
-local isUIVisible = false  -- 添加状态跟踪变量
+-- 可见性只用 RealTableGridUI._visible 一个标志（FuBar OnClick 也读它，与 X 按钮/OnHide 保持同步）
 
 -- 副本定义（按照用户指定顺序排列）
 local RAIDS = {
@@ -505,7 +505,15 @@ local function CreateCharacterRow(parent, char, rowIndex)    local rowFrame = Cr
                         elseif questStatus == "available" and not isReset then
                             GameTooltip:AddLine(tooltipStatus, 0.8, 0.8, 0) -- 黄色
                             GameTooltip:AddLine("周常任务", 0.8, 0.8, 0.8) -- 灰色说明
-                            GameTooltip:AddLine("下次重置：周三 12:00", 1, 0.8, 0.4) -- 橙色时间信息
+                            local nextResetText = "下次重置：未知"
+                            local questConfig = RaidProgressConfig and RaidProgressConfig.WEEKLY_QUEST_RESET_CYCLES and RaidProgressConfig.WEEKLY_QUEST_RESET_CYCLES[raid.id]
+                            if questConfig and CalculateNextResetTime then
+                                local nextReset = CalculateNextResetTime(questConfig)
+                                if nextReset and nextReset > 0 then
+                                    nextResetText = "下次重置：" .. date("%Y-%m-%d %H:%M", nextReset)
+                                end
+                            end
+                            GameTooltip:AddLine(nextResetText, 1, 0.8, 0.4) -- 橙色时间信息
                         else
                             GameTooltip:AddLine(tooltipStatus, 0.7, 0.7, 0.7) -- 灰色
                             GameTooltip:AddLine("周常任务", 0.8, 0.8, 0.8) -- 灰色说明
@@ -544,7 +552,7 @@ local function CreateRealTableGrid()
         mainFrame:Hide()
         mainFrame = nil
         tableRows = {} -- 清空行数据
-        isUIVisible = false  -- 重置状态
+        RealTableGridUI._visible = false  -- 重置状态
     end-- 创建主窗口
     mainFrame = CreateFrame("Frame", "RealTableGridFrame", UIParent)
     mainFrame:SetWidth(1050) -- 从900调整到1050，容纳更多列
@@ -589,7 +597,7 @@ local function CreateRealTableGrid()
                 break
             end
         end
-        isUIVisible = false
+        RealTableGridUI._visible = false
     end)
       -- 标题
     local title = mainFrame:CreateFontString(nil, "OVERLAY")
@@ -610,7 +618,7 @@ local function CreateRealTableGrid()
     closeBtnText:SetTextColor(1, 0, 0)
       closeBtn:SetScript("OnClick", function()
         mainFrame:Hide()
-        isUIVisible = false  -- 更新状态
+        RealTableGridUI._visible = false  -- 更新状态
     end)
     
     -- 创建表格头部
@@ -670,7 +678,7 @@ local function CreateRealTableGrid()
     serverText:SetPoint("BOTTOMRIGHT", mainFrame, "BOTTOMRIGHT", -20, 20)    serverText:SetText("服务器: " .. (GetRealmName() or "未知"))
     serverText:SetTextColor(0.6, 0.8, 1)
       mainFrame:Show()
-    isUIVisible = true  -- 更新状态
+    RealTableGridUI._visible = true  -- 更新状态
 end
 
 -- 公共接口
@@ -687,12 +695,12 @@ function RealTableGridUI.Hide()
     if mainFrame then
         mainFrame:Hide()
     end
-    isUIVisible = false  -- 更新状态
+    RealTableGridUI._visible = false  -- 更新状态
 end
 
 -- 添加状态检查函数
 function RealTableGridUI.IsVisible()
-    return isUIVisible and mainFrame and mainFrame:IsShown()
+    return RealTableGridUI._visible and mainFrame and mainFrame:IsShown()
 end
 
 -- RaidInfoFrame 集成功能
@@ -725,17 +733,23 @@ end
 local function SetupRaidInfoFrameHook()
     local hookFrame = CreateFrame("Frame")
     hookFrame:RegisterEvent("ADDON_LOADED")
-    hookFrame:SetScript("OnEvent", function(_, addonName)
+    hookFrame:SetScript("OnEvent", function() -- 1.12 事件处理用全局 event/arg1，不用函数参数
         -- 检查是否是 Blizzard_RaidUI 或者 RaidInfoFrame 已经可用
-        if addonName == "Blizzard_RaidUI" or RaidInfoFrame then
+        local addonName = arg1
+        if event == "ADDON_LOADED" and (addonName == "Blizzard_RaidUI" or RaidInfoFrame) then
             if RaidInfoFrame and RaidInfoFrame.SetScript then
                 -- 当 RaidInfoFrame 显示时，显示我们的界面
+                -- 保存暴雪原处理并链式调用，不直接覆盖
+                local origOnShow = RaidInfoFrame:GetScript("OnShow")
+                local origOnHide = RaidInfoFrame:GetScript("OnHide")
                 RaidInfoFrame:SetScript("OnShow", function()
+                    if origOnShow then origOnShow() end
                     RealTableGridUI.ShowCombinedInfo()
                 end)
                 
                 -- 当 RaidInfoFrame 隐藏时，隐藏我们的界面
                 RaidInfoFrame:SetScript("OnHide", function()
+                    if origOnHide then origOnHide() end
                     RealTableGridUI.HideCombinedInfo()
                 end)
                 
@@ -757,27 +771,10 @@ end
 
 -- 覆盖所有相关命令
 SLASH_RPNEWGRID1 = "/rpnew"
-SLASH_RPMAINGRID1 = "/rp"
 SlashCmdList["RPNEWGRID"] = function(msg)
     RealTableGridUI.Show()
 end
 
-SlashCmdList["RPMAINGRID"] = function(msg)
-    local command = string.lower(msg or "")
-    if command == "" or command == "progress" then
-        RealTableGridUI.Show()
-    elseif command == "old" then
-        if RaidProgress and RaidProgress.ShowProgress then
-            RaidProgress:UpdateCharacterInfo()
-            RaidProgress:UpdateAllInstances()
-            RaidProgress:ShowProgress()
-        else
-            print("|cFFFF0000传统界面不可用|r")
-        end
-    else
-        print("|cFFFFFF00RaidProgress 2.0 命令:|r")
-        print("  |cFFFFAAAA/rp|r - 显示表格界面")
-    end
-end
+-- 注：/rp 只在 RaidProgress.lua 的 CreateSlashCommands 注册一次，这里不再重复注册，避免覆盖完整命令处理
 
 

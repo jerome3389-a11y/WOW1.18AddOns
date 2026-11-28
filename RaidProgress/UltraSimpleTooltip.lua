@@ -17,9 +17,9 @@ RAID_NAMES[536] = "卡拉赞之塔"
 
 -- 周常任务名称映射表
 local QUEST_NAMES = {}
-QUEST_NAMES["quest_1"] = "动员号令：净化腐化"
-QUEST_NAMES["quest_2"] = "动员号令：地下城探索"
-QUEST_NAMES["quest_3"] = "动员号令：熔火突袭"
+QUEST_NAMES["quest_1"] = "武装的召唤：净化腐化"
+QUEST_NAMES["quest_2"] = "武装的召唤：地下城探索"
+QUEST_NAMES["quest_3"] = "武装的召唤：熔火突袭"
 
 -- 创建超简单的工具提示函数（支持任务和副本）
 local function CreateUltraSimpleTooltip(button, raidId, isReset, raidInfo)
@@ -51,7 +51,15 @@ local function CreateUltraSimpleTooltip(button, raidId, isReset, raidInfo)
                     GameTooltip:AddLine("可前往NPC接取", 0.7, 0.9, 1) -- 浅蓝色
                 elseif raidInfo.questStatus == "available" and not isReset then
                     GameTooltip:AddLine("可接取（未重置）", 1, 1, 0) -- 黄色
-                    GameTooltip:AddLine("下次重置：周三 12:00", 1, 0.8, 0.4) -- 橙色
+                    local nextResetText = "下次重置：未知"
+                    local questConfig = RaidProgressConfig and RaidProgressConfig.WEEKLY_QUEST_RESET_CYCLES and RaidProgressConfig.WEEKLY_QUEST_RESET_CYCLES[raidId]
+                    if questConfig and CalculateNextResetTime then
+                        local nextReset = CalculateNextResetTime(questConfig)
+                        if nextReset and nextReset > 0 then
+                            nextResetText = "下次重置：" .. date("%Y-%m-%d %H:%M", nextReset)
+                        end
+                    end
+                    GameTooltip:AddLine(nextResetText, 1, 0.8, 0.4) -- 橙色
                 else
                     GameTooltip:AddLine("状态未知", 0.7, 0.7, 0.7) -- 灰色
                 end

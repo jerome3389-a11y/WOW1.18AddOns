@@ -233,7 +233,7 @@ function ChatThrottleLib:Init()
 		--SendAdd[Oo]nMessage
 		if(SendAddonMessage or SendAddOnMessage) then -- v10: don't pretend like it doesn't exist if it doesn't!
 			self.ORIG_SendAddonMessage = SendAddonMessage or SendAddOnMessage;
-			SendAddonMessage = function(a1,a2,a3) return ChatThrottleLib.Hook_SendAddonMessage(a1,a2,a3); end
+			SendAddonMessage = function(a1,a2,a3,a4) return ChatThrottleLib.Hook_SendAddonMessage(a1,a2,a3,a4); end
 			if(SendAddOnMessage) then		-- in case Slouken changes his mind...
 				SendAddOnMessage = SendAddonMessage;
 			end
@@ -253,12 +253,12 @@ function ChatThrottleLib.Hook_SendChatMessage(text, chattype, language, destinat
   self.TurtleSendChat()
 	return self.ORIG_SendChatMessage(text, chattype, language, destination);
 end
-function ChatThrottleLib.Hook_SendAddonMessage(prefix, text, chattype)
+function ChatThrottleLib.Hook_SendAddonMessage(prefix, text, chattype, target)
 	local self = ChatThrottleLib;
 	local size = strlen(tostring(text or "")) + strlen(tostring(chattype or "")) + strlen(tostring(prefix or "")) + 40;
 	self.avail = self.avail - size;
 	self.nBypass = self.nBypass + size;
-	return self.ORIG_SendAddonMessage(prefix, text, chattype);
+	return self.ORIG_SendAddonMessage(prefix, text, chattype, target);
 end
 
 

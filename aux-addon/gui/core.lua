@@ -364,6 +364,7 @@ do
 			this:SetAlpha(1 - (sin(GetTime() * 180) + 1) / 4)
 		else
 			this:SetAlpha(1)
+			this:SetScript('OnUpdate', nil)
 		end
 	end
 	function M.status_bar(parent)
@@ -404,9 +405,11 @@ do
 	    function self:update_status(primary_status, secondary_status)
 	        if primary_status then
 	            self.primary_status_bar:SetValue(primary_status)
+	            if primary_status < 1 then self.primary_status_bar:SetScript('OnUpdate', update_bar) end
 	        end
 	        if secondary_status then
 	            self.secondary_status_bar:SetValue(secondary_status)
+	            if secondary_status < 1 then self.secondary_status_bar:SetScript('OnUpdate', update_bar) end
 	        end
 	    end
 	    function self:set_text(text)
@@ -538,7 +541,7 @@ function M.checkbox(parent)
     checkbox:GetHighlightTexture():SetAllPoints()
     checkbox:GetHighlightTexture():SetTexture(1, 1, 1, .2)
     checkbox:GetCheckedTexture():SetTexCoord(.12, .88, .12, .88)
-    checkbox:GetHighlightTexture('BLEND')
+    checkbox:GetHighlightTexture():SetBlendMode('BLEND')
     return checkbox
 end
 

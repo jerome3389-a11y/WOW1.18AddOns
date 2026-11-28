@@ -65,7 +65,7 @@ handlers = {
 			local u = update_search_listings
 			if st == recent_searches_listing then
 				tinsert(favorite_searches, 1, data.search)
-				u(d)
+				u()
 			elseif st == favorite_searches_listing then
 				local auto_buy = data.search.auto_buy
 				local auto_bid = data.search.auto_bid
@@ -141,9 +141,11 @@ end
 function enable_auto_buy(search)
 	local queries, error = filter_util.queries(search.filter_string)
 	if queries then
+		local parsed = filter_util.parse_filter_string(search.filter_string)
+		local exact = parsed and parsed.blizzard and parsed.blizzard.exact
 		if getn(queries) > 1 then
 			aux.print('错误：自动购买不支持多查询')
-		elseif aux.size(queries[1].blizzard_query) > 0 and not filter_util.parse_filter_string(search.filter_string).blizzard.exact then
+		elseif aux.size(queries[1].blizzard_query) > 0 and not exact then
 			aux.print('错误：自动购买不支持暴雪过滤器')
 		else
 			search.auto_buy = true
@@ -156,9 +158,11 @@ end
 function enable_auto_bid(search)
 	local queries, error = filter_util.queries(search.filter_string)
 	if queries then
+		local parsed = filter_util.parse_filter_string(search.filter_string)
+		local exact = parsed and parsed.blizzard and parsed.blizzard.exact
 		if getn(queries) > 1 then
 			aux.print('错误：自动竞价不支持多查询')
-		elseif aux.size(queries[1].blizzard_query) > 0 and not filter_util.parse_filter_string(search.filter_string).blizzard.exact then
+		elseif aux.size(queries[1].blizzard_query) > 0 and not exact then
 			aux.print('错误：自动竞价不支持暴雪过滤器')
 		else
 			search.auto_bid = true

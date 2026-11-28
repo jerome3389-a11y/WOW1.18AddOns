@@ -1,4 +1,4 @@
-if module then return end
+if _G.aux_package_loaded then return end
 local _G, setfenv, setmetatable = getfenv(0), setfenv, setmetatable
 local environments, interfaces = {}, {}
 
@@ -35,3 +35,7 @@ function require(name)
     end
 	return interfaces[name]
 end
+
+-- marker: this file already ran (guards against double load without
+-- depending on the bare global `module`, which any addon could define)
+_G.aux_package_loaded = true

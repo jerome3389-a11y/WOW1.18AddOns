@@ -120,12 +120,11 @@ local methods = {
         for i = 1, self.numRows do
 	        local row = self.rows[i]
             row.data = nil
-            if i > getn(self.rowData) then
+            local data = self.rowData[i + offset]
+            if not data then
 	            row:Hide()
             else
 	            row:Show()
-                local data = self.rowData[i + offset]
-                if not data then break end
 	            row.data = data
 
                 if row.mouseover or self.selected and self.selected(data) then

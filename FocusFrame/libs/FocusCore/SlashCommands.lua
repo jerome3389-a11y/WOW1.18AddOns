@@ -227,9 +227,12 @@ local UnitFrame_FocusFrame = {
 }
 
 for _, UF_FFrame in ipairs(UnitFrame_FocusFrame) do
+    local orig_OnMouseUp = UF_FFrame:GetScript('OnMouseUp')
     UF_FFrame:SetScript('OnMouseUp', function()
 		if IsControlKeyDown() and IsAltKeyDown() then
 			Focus:SetFocus(Focus:org_UnitName(this.unit))
+		elseif orig_OnMouseUp then
+			orig_OnMouseUp(arg1)
 		end 
 	end)
 end
@@ -240,6 +243,7 @@ local Hide_FocusFrame = {WorldFrame}
 for _, S_FFrame in pairs(Hide_FocusFrame) do
 	S_FFrame:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
 	S_FFrame:RegisterEvent("CURSOR_UPDATE")
+	local orig_OnEvent = S_FFrame:GetScript("OnEvent")
 	S_FFrame:SetScript("OnEvent", function()
 		if event == "UPDATE_MOUSEOVER_UNIT" then
 			FocusUnitName = Focus:org_UnitName("mouseover")
@@ -248,10 +252,18 @@ for _, S_FFrame in pairs(Hide_FocusFrame) do
 				Focus:ClearFocus()
 			end
 		end
+		if orig_OnEvent then orig_OnEvent() end
 	end)
+	local orig_OnMouseUp = S_FFrame:GetScript('OnMouseUp')
 	S_FFrame:SetScript('OnMouseUp', function() 
 		if IsControlKeyDown() and IsAltKeyDown() and arg1 == "LeftButton" then
-			Focus:SetFocus(FocusUnitName)
+			if FocusUnitName then
+				Focus:SetFocus(FocusUnitName)
+			else
+				Focus:ClearFocus()
+			end
+		elseif orig_OnMouseUp then
+			orig_OnMouseUp(arg1)
 		end
 	end)
 end

@@ -7,14 +7,37 @@ local function QuickSymbolFix()
     print("4. /symbol4 - 使用 * 和   (星号和空格)")
     print("5. /symbol5 - 使用 1 和 0 (数字)")
     print("6. /symboltest - 打开测试窗口查看所有选项")
-    print("选择一个选项后使用 /sreload 重新加载界面")
+    print("选择一个选项后使用 /reload 重新加载界面")
 end
+
+-- 把符号存进 SavedVariables（RaidProgressDB），下次登录恢复；存取都判空
+local function SaveSymbols()
+    if RaidProgressDB then
+        RaidProgressDB.symbols = RaidProgressDB.symbols or {}
+        RaidProgressDB.symbols.reset = _G.RAID_RESET_SYMBOL
+        RaidProgressDB.symbols.cooldown = _G.RAID_COOLDOWN_SYMBOL
+    end
+end
+
+-- SavedVariables 在文件加载后才就绪，在 ADDON_LOADED 时恢复
+local symbolRestoreFrame = CreateFrame("Frame")
+symbolRestoreFrame:RegisterEvent("ADDON_LOADED")
+symbolRestoreFrame:SetScript("OnEvent", function()
+    if event == "ADDON_LOADED" and arg1 == "RaidProgress" then
+        if RaidProgressDB and RaidProgressDB.symbols then
+            if RaidProgressDB.symbols.reset then _G.RAID_RESET_SYMBOL = RaidProgressDB.symbols.reset end
+            if RaidProgressDB.symbols.cooldown then _G.RAID_COOLDOWN_SYMBOL = RaidProgressDB.symbols.cooldown end
+        end
+        symbolRestoreFrame:UnregisterEvent("ADDON_LOADED")
+    end
+end)
 
 -- 选项 1: + 和 -
 SLASH_SYMBOL1_1 = "/symbol1"
 SlashCmdList["SYMBOL1"] = function()
     _G.RAID_RESET_SYMBOL = "+"
     _G.RAID_COOLDOWN_SYMBOL = "-"
+    SaveSymbols()
 end
 
 -- 选项 2: O 和 X
@@ -22,6 +45,7 @@ SLASH_SYMBOL2_1 = "/symbol2"
 SlashCmdList["SYMBOL2"] = function()
     _G.RAID_RESET_SYMBOL = "O"
     _G.RAID_COOLDOWN_SYMBOL = "X"
+    SaveSymbols()
 end
 
 -- 选项 3: Y 和 N
@@ -29,6 +53,7 @@ SLASH_SYMBOL3_1 = "/symbol3"
 SlashCmdList["SYMBOL3"] = function()
     _G.RAID_RESET_SYMBOL = "Y"
     _G.RAID_COOLDOWN_SYMBOL = "N"
+    SaveSymbols()
 end
 
 -- 选项 4: * 和 空格
@@ -36,6 +61,7 @@ SLASH_SYMBOL4_1 = "/symbol4"
 SlashCmdList["SYMBOL4"] = function()
     _G.RAID_RESET_SYMBOL = "*"
     _G.RAID_COOLDOWN_SYMBOL = " "
+    SaveSymbols()
 end
 
 -- 选项 5: 1 和 0
@@ -43,6 +69,7 @@ SLASH_SYMBOL5_1 = "/symbol5"
 SlashCmdList["SYMBOL5"] = function()
     _G.RAID_RESET_SYMBOL = "1"
     _G.RAID_COOLDOWN_SYMBOL = "0"
+    SaveSymbols()
 end
 
 -- 显示当前设置

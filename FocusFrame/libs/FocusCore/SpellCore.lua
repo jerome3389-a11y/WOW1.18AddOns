@@ -1,7 +1,7 @@
 -- Modified version of spellCastingCore by kuuurtz
 -- https://github.com/zetone/enemyFrames
 
-if FSPELLCASTINGCOREgetDebuffs then return end
+if FSPELLCASTINGCOREgetBuffs then return end -- was FSPELLCASTINGCOREgetDebuffs, which is never defined
 
 local Cast          = {}        local casts     = {}
 local InstaBuff     = {}        local iBuffs    = {}
@@ -215,14 +215,18 @@ local checkforCastTimeModBuffs = function(caster, spell)
 		if j.caster == caster then
 			if j.spellList[1] ~= "all" then
 				local a, lastT = 1, 1
+				local found = false
 				for b, c in j.spellList do
 					if c == spell then
+						found = true
 						if lastT ~= 0 then -- priority to buffs that proc instant cast
 							lastT = j.timeMod
 						end
 					end
 				end
-				return lastT
+				-- only return when this buff actually modifies the spell;
+				-- otherwise keep scanning later buffs for the same caster
+				if found then return lastT end
 			else
 				return j.timeMod
 			end
@@ -650,9 +654,9 @@ local channelDot = function()
 	-- channeling dmg spells on other (mind flay, life drain(?))
 	if fchannelDot then
 		local m = channelDot
-		local c = gsub(arg1, m, '%3')
-		local s = gsub(arg1, m, '%4')
-		local t = gsub(arg1, m, '%1')
+		local c = gsub(arg1, m, '%1')
+		local s = gsub(arg1, m, '%2')
+		local t = gsub(arg1, m, '%3')
 
 		if FOCUS_CHANNELED_SPELLCASTS_TO_TRACK[s] then
 			-- caster
@@ -692,6 +696,9 @@ local channelDot = function()
 		end
 	end
 
+	-- NOTE: fchannelpDot (player's own channel DoT) has no newCast branch on purpose:
+	-- SpellCore tracks the focus's casts, not the player's own. It is only in the
+	-- return value so a channel tick is not misread as a new affliction (GainAfflict).
 	return fchannelDot or fpchannelDot or fchannelpDot or fMDrain
 end
 
@@ -740,6 +747,7 @@ local parsingCheck = function(out, display)
 end
 
 local combatlogParser = function()
+	if not Focus then return end -- Focus is assigned in the VARIABLES_LOADED handler
 	if FSPELLCASTINGCOREstrictAuras and not Focus:FocusExists() then return end
 
 	local pSpell 	= 'CHAT_MSG_SPELL_PERIODIC_(.+)'		local fpSpell 		= strfind(event, pSpell)

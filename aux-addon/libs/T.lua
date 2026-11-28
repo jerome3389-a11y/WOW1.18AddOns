@@ -16,10 +16,12 @@ end
 M.wipe = wipe
 
 CreateFrame'Frame':SetScript('OnUpdate', function()
-	for t in auto_release do
-		release(t)
+	if next(auto_release) then
+		for t in auto_release do
+			release(t)
+		end
+		wipe(auto_release)
 	end
-	wipe(auto_release)
 end)
 
 function acquire()

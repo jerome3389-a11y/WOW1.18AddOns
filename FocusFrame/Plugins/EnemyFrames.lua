@@ -39,16 +39,19 @@ Focus_Loader:Register("enemyFrames", function(Focus)
 	portraitDebuff.cd = CreateCooldown(portraitDebuff, 1.054, true)
 	portraitDebuff.cd:SetAlpha(1)
 
-	-- local function Round(num, idp)
-		-- idp = idp or num > 3 and 0 or 1
-		-- local mult = 10^(idp or 0)
+	-- Round was commented out, but UpdatePortraitDebuff calls Round(t) every 0.1 s.
+	-- It rounds half-up (floor(num*mult+0.5)/mult), NOT plain floor, so restore it.
+	local function Round(num, idp)
+		idp = idp or num > 3 and 0 or 1
+		local mult = 10^(idp or 0)
 
-		-- return floor(num * mult + 0.5) / mult
-	-- end
+		return floor(num * mult + 0.5) / mult
+	end
 
 	local a, maxa, b, c = 0.002, 0.058, 0, 1
 	local function UpdatePortraitDebuff()
-		local prioBuff = getPrioBuff(CURR_FOCUS_TARGET, 1)[1]
+		local prio = getPrioBuff(CURR_FOCUS_TARGET, 1)
+		local prioBuff = prio and prio[1]
 
 		if prioBuff ~= nil then
 			local d = 1
@@ -81,7 +84,7 @@ Focus_Loader:Register("enemyFrames", function(Focus)
 	portraitDurationFrame:SetScript("OnUpdate", function()
 		refresh = refresh - arg1
 		if refresh < 0 then
-			if ENEMYFRAMESPLAYERDATA.targetPortraitDebuff and CURR_FOCUS_TARGET then
+			if ENEMYFRAMESPLAYERDATA and ENEMYFRAMESPLAYERDATA.targetPortraitDebuff and CURR_FOCUS_TARGET then
 				UpdatePortraitDebuff()
 			else
 				--if portraitDebuff:IsVisible() then

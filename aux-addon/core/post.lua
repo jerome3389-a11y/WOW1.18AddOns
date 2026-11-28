@@ -35,6 +35,7 @@ end
 
 function post_auction(slot, k)
 	local item_info = info.container_item(unpack(slot))
+	if not item_info then return stop() end
 	if item_info.item_key == state.item_key and info.auctionable(item_info.tooltip, nil, true) and item_info.aux_quantity == state.stack_size then
 
 		ClearCursor()

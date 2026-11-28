@@ -8,13 +8,14 @@ Focus_Loader:Register("LunaUnitFrames", function(Focus)
 	SlashCmdList.LUFMO = function(msg, editbox)
 		local frame = GetMouseFocus()
 
-		if msg and strfind(frame:GetName() or "", "FocusFrame") then
+		if frame and msg and strfind(frame:GetName() or "", "FocusFrame") then
 			Focus:CastSpellByName(msg)
-		else
+		elseif orig_lufmo then
 			orig_lufmo(msg, editbox)
 		end
 	end
 
+	local orig_FocusFrame_OnClick = FocusFrame_OnClick
 	FocusFrame_OnClick = function(btn)
 		if btn == "UNKNOWN" then
 			btn = LunaUF.clickedButton
@@ -28,6 +29,7 @@ Focus_Loader:Register("LunaUnitFrames", function(Focus)
 		local action = LunaUF.db.profile.clickcasting.bindings[button]
 
 		if not action then
+			if orig_FocusFrame_OnClick then return orig_FocusFrame_OnClick(btn) end
 			return
 		elseif action == L["menu"] then
 			if SpellIsTargeting() then
