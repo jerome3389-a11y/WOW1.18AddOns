@@ -1,0 +1,15 @@
+## Interface: 11200
+## Title: S_ItemTip
+## Notes: Simple tooltip infomation.
+## Title-zhCN:S_ItemTip 简单物品信息提示
+## Notes-zhCN:物品信息提示
+## Title-zhCN: |CFF33AAFF[辅助]|RS_ItemTip物品信息提示
+## Notes-zhCN: |CFF33AAFFS_ItemTip|R|N简单的工具提示信息。
+## X-Repple: 辅助
+## Author: Shagu, MoonWolf, 狗血编剧男
+## Dependencies: !Libs
+## SavedVariablesPerCharacter: S_CountDB
+ItemSocre.lua
+ItemCount.lua
+
+## X-Turtle-Shell-Version: 1703840536

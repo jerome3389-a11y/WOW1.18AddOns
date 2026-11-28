@@ -1,0 +1,36 @@
+## Interface:  11200
+## Title: Mendeleev |cff7fff7f -Ace2-|r
+## Version: 1.1
+## Notes: Mendeleev adds a great deal of information to itemtooltips.
+## Title-zhCN:|CFFDD66DD[界面]|RMendeleev物品出处数据库
+## Notes-zhCN:|CFFDD66DDMendeleev|R|N物品出处和其用途查询。|N需要注意的是，如果你的人物有制造专业，并且学会了该配方，插件才会具体显示具体用途，否则是不会显示的！
+## X-Repple: 界面
+## Author: MoonWolf
+## DefaultState: enabled
+## OptionalDeps: !!!Libs, Ace2, Babble-2.2, PeriodicTable, KC_Items
+## X-Category: Inventory
+## SavedVariables: MendeleevDB
+
+MendeleevGlobals.lua
+MendeleevGlobals.zhCN.lua
+MendeleevGlobals.zhTW.lua
+MendeleevGlobals.koKR.lua
+MendeleevGlobals.deDE.lua
+Mendeleev.lua
+MendeleevCats.lua
+
+libs\PT\Core\PTEmbed.lua
+libs\PT\TradeSkills\PTTradeskillsEmbed.lua
+
+libs\PT\Elements\Misc\PTEmbedElemMisc.lua
+libs\PT\Elements\EquipSets\PTEmbedElemEquipSets.lua
+libs\PT\Elements\Food\PTEmbedElemFood.lua
+libs\PT\Elements\Instance\PTEmbedElemInstance.lua
+libs\PT\Elements\Raid\PTEmbedElemRaid.lua
+libs\PT\Elements\Tradeskills\PTEmbedElemTradeskill.lua
+libs\PT\Elements\AQ\PTEmbedElemAhnQiraj.lua
+libs\PT\Elements\ZG\PTEmbedElemZulGurub.lua
+
+
+
+## X-Turtle-Shell-Version: 1699430004

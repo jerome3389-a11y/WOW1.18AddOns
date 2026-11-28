@@ -1,0 +1,25 @@
+## Interface: 11200
+## Title: AuldLangSyne |cff7fff7f -Ace2-|r
+## Notes: Should auld acquaintance be forgot, you'll need something to remember them by.
+## Title-zhCN:|CFF33AAFF[辅助]|RAuldLangSyne好友备忘录
+## Notes-zhCN:|CFF33AAFFAuldLangSyne|R|N给你的好友添加额外的备忘信息。
+## X-Repple: 辅助
+## Version: 1.1.$LastChangedRevision: 15764 $
+## Author: Kemayo
+## X-Website: http://kemayo.wowinterface.com
+## X-eMail: kemayo@gmail.com
+## X-RelSite-WoWI: 5320
+## X-WoWIPortal: kemayo
+## X-Embeds: Ace2, Babble-2.2, Deformat
+## X-Category: Interface Enhancements
+## X-Date: $Date: 2006-11-02 14:59:21 -0500 (Thu, 02 Nov 2006) $
+## X-Credits: Addon idea derived from FriendsFacts and CT_PlayerNotes.
+## Dependencies: !Libs
+## OptionalDeps: !Libs
+## SavedVariables: AuldLangSyneDB
+
+locals\enUS.lua
+locals\zhCN.lua
+AuldLangSyne.lua
+
+## X-Turtle-Shell-Version: 1693779895

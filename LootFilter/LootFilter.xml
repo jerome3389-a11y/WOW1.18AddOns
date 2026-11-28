@@ -1,0 +1,304 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+..\FrameXML\UI.xsd">
+	<Script file="LootFilter.lua"/>
+	<Frame name="LootFilterFrame" enableMouse="false" parent="UIParent">
+		<Scripts>
+			<OnLoad>
+				LootFilter.OnLoad();
+			</OnLoad>
+		<OnEvent>
+			LotFilter_OnEvent(LootFilterFrame, event);
+		</OnEvent>
+			
+		</Scripts>
+	</Frame>
+
+
+	<CheckButton name="LootFilterCheckboxTemplate" hidden="false" virtual="true">
+		<Size>
+			<AbsDimension x="32" y="32"/>
+		</Size>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString name="$parentText" inherits="GameFontNormalSmall" text="">
+					<Anchors>
+						<Anchor point="LEFT" relativePoint="RIGHT">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<NormalTexture file="Interface\Buttons\UI-CheckBox-Up"/>
+		<PushedTexture file="Interface\Buttons\UI-CheckBox-Down"/>
+		<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD"/>
+		<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check"/>
+		<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled"/>
+	</CheckButton>
+
+	<Frame name="LootFilterOptions" toplevel="true" movable="true" parent="UIParent" enableMouse="true" hidden="true">
+		<Scripts>
+			<OnLoad>
+				LootFilter.setTitle();	
+			</OnLoad>
+		</Scripts>
+		<TitleRegion setAllPoints="true"/>
+		<Size>
+			<AbsDimension x="540" y="500" />
+		</Size>
+		<Anchors>
+			<Anchor point="CENTER" />
+		</Anchors>
+		
+		<Backdrop bgFile="Interface\DialogFrame\UI-DialogBox-Background" edgeFile="Interface\DialogFrame\UI-DialogBox-Border"
+			tile="true">
+			<BackgroundInsets>
+				<AbsInset left="11" right="12" top="12" bottom="11" />	
+				<Size>
+					<AbsDimension x="128" y="17" />
+				</Size>
+			</BackgroundInsets>
+			<TileSize>
+				<AbsValue val="32" />
+			</TileSize>
+			<EdgeSize>
+				<AbsValue val="32" />
+			</EdgeSize>
+		</Backdrop>
+		
+		<Layers>
+			<Layer level="ARTWORK">
+				<Texture name="LootFilterFrameTitle" file="Interface\DialogFrame\UI-DialogBox-Header">
+					<Size>
+						<AbsDimension x="276" y="64" />
+					</Size>
+					<Anchors>
+						<Anchor point="TOP">
+							<Offset>
+								<AbsDimension x="0" y="12" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="LootFilterFrameTitleText" inherits="GameFontNormal" text="Loot Filter">
+					<Anchors>
+						<Anchor point="TOP" relativeTo="LootFilterOptions">
+							<Offset>
+								<AbsDimension x="0" y="-3" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			<FontString name="$parentCopyrights" inherits="GameFontNormal" text="">
+					<Anchors>
+						<Anchor point="BOTTOMLEFT"  relativeTo="$parent" relativePoint="BOTTOMLEFT">
+							<Offset x="28" y="20"/>
+						</Anchor>
+					</Anchors>
+					<Color r="1" g="0.75" b="0" a="0.4"/>
+			</FontString>
+				
+			</Layer>
+		</Layers>
+		
+		
+		<Frames>
+		
+		<ScrollFrame name="LootFilterScrollFrame2" inherits="UIPanelScrollFrameTemplate">
+				<Size>
+					<AbsDimension x="120" y="170"/><!-- 滚动条 -->
+				</Size>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeTo="LootFilterOptions">
+						<Offset>
+							<AbsDimension x="360" y="-60"/><!-- 列表窗口位置 -->
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<ScrollChild>
+				<Frame name="LootFilterScrollChildFrame2">
+					<Size>
+						<AbsDimension x="130" y="115"/>
+					</Size>
+
+					<Frames>
+						<EditBox name="LootFilterEditBox2" letters="7500" multiLine="true" autoFocus="false">
+							<Size>
+								<AbsDimension x="130" y="135"/>
+							</Size>
+							<Anchors>
+								<Anchor point="TOPLEFT">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+							<Scripts>
+								<OnShow>
+									LootFilter.getNamesDelete();
+								</OnShow>
+								<OnTextChanged>
+									local scrollBar = getglobal(this:GetParent():GetParent():GetName().."ScrollBar")
+									this:GetParent():GetParent():UpdateScrollChildRect();
+									local min;
+									local max;
+									min, max = scrollBar:GetMinMaxValues();
+									if ( max > 0 and (this.max ~= max) ) then
+										this.max = max;
+										scrollBar:SetValue(max);
+									end
+								</OnTextChanged>
+							</Scripts>
+							<FontString inherits="ChatFontNormal"/>
+						</EditBox>
+					</Frames>
+				</Frame>
+			</ScrollChild>
+		</ScrollFrame>
+
+
+			<Frame name="LootFilterTextBackground2">
+				<Size>
+					<AbsDimension x="155" y="180"/><!-- 列表窗口背景 -->
+				</Size>
+				<Anchors>
+					<Anchor point="BOTTOMLEFT" relativeTo="LootFilterScrollFrame2">
+						<Offset>
+							<AbsDimension x="-7" y="-4"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Backdrop bgFile="Interface\Tooltips\UI-Tooltip-Background" edgeFile="Interface\Tooltips\UI-Tooltip-Border" tile="true">
+					<EdgeSize>
+						<AbsValue val="16"/>
+					</EdgeSize>
+					<TileSize>
+						<AbsValue val="16"/>
+					</TileSize>
+					<BackgroundInsets>
+						<AbsInset left="5" right="5" top="5" bottom="5"/>
+					</BackgroundInsets>
+				</Backdrop>
+				<Scripts>
+					<OnLoad>
+						this:SetBackdropBorderColor(TOOLTIP_DEFAULT_COLOR.r, TOOLTIP_DEFAULT_COLOR.g, TOOLTIP_DEFAULT_COLOR.b);
+						this:SetBackdropColor(TOOLTIP_DEFAULT_BACKGROUND_COLOR.r, TOOLTIP_DEFAULT_BACKGROUND_COLOR.g, TOOLTIP_DEFAULT_BACKGROUND_COLOR.b);
+					</OnLoad>
+				</Scripts>
+			</Frame>
+		
+
+ 			<Button name="btnClearList" inherits="OptionsButtonTemplate" text="清空列表">
+				<Size>
+					<AbsDimension x="70" y="22"/>
+				</Size>
+				<Anchors>
+					<Anchor point="TOPLEFT">
+						<Offset>
+							<AbsDimension x="430" y="-33"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+					 LotFilter_Popup("确定清空列表吗", LotFilter_ClearDeletionList);
+					</OnClick>
+				</Scripts>
+			</Button>	
+			
+			<Button name="btnremove" inherits="OptionsButtonTemplate" text="解除拖至此">
+				<Size>
+					<AbsDimension x="80" y="30"/>
+				</Size>
+				<Anchors>
+					<Anchor point="TOPLEFT">
+						<Offset>
+							<AbsDimension x="350" y="-235"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						LotFilter_remove();
+					</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="btnAdd" inherits="OptionsButtonTemplate" text="丢弃拖至此">
+				<Size>
+					<AbsDimension x="80" y="30"/>
+				</Size>
+				<Anchors>
+					<Anchor point="TOPRIGHT" relativeTo="btnremove">
+						<Offset>
+							<AbsDimension x="85" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						LotFilter_AddItem();
+					</OnClick>
+				</Scripts>
+			</Button>
+
+		 	<Button name="btnStatus" inherits="OptionsButtonTemplate" text="自动-开关">
+					<Size>
+						<AbsDimension x="80" y="30"/>
+					</Size>
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeTo="btnremove">
+						<Offset>
+							<AbsDimension x="0" y="-33"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						LotFilter_ToggleStatus();
+					</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="btnDeleteGreys" inherits="OptionsButtonTemplate" text="手动清理">
+				<Size>
+					<AbsDimension x="80" y="30"/>
+				</Size>
+				<Anchors>
+					<Anchor point="TOPRIGHT" relativeTo="btnStatus">
+						<Offset>
+							<AbsDimension x="85" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+					LoTF();
+					</OnClick>
+				</Scripts>				
+			</Button>
+
+
+			<Button name="LootFilterClose" inherits="GameMenuButtonTemplate" text="关闭">
+				<Size>
+					<AbsDimension x="100" y="26"/>
+				</Size>
+			
+				<Anchors>
+					<Anchor point="CENTER" relativePoint="BOTTOM" relativeTo="LootFilterOptions">
+						<Offset>
+							<AbsDimension x="0" y="30" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						this:GetParent():Hide();
+					</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		
+	</Frame>
+</Ui>

@@ -1,0 +1,12 @@
+## Interface: 11200
+## Title: Gustave's Neavo_ChatBar
+## Notes: Gustave's Neavo_ChatBar
+## Title-zhCN:S_ChatBar聊天频道与好友按钮
+## Notes-zhCN:ChatBar 在聊天框上显示聊天频道和好友按钮
+## Title-zhCN:|CFF33AAFF[辅助]|RS_ChatBar聊天频道按钮
+## Notes-zhCN:|CFF33AAFFS_ChatBar|R|N在聊天框下显示切换聊天频道的按钮。
+## X-Repple: 辅助
+## Author: 1.12
+ChatBar.lua
+
+## X-Turtle-Shell-Version: 1696893551

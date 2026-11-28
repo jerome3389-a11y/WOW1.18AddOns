@@ -1,0 +1,14 @@
+## Interface: 11200
+## Title: Master Control Program
+## Title-zhCN: |cff33aaff[管理]|r MCP插件管理器
+## Author: Marc aka Saien on Hyjal (Modified by Kanshenmekan@Nostalrius PVP)
+## Author-zhCN: MCP Kanshenmekan@Nostalrius PVP修改并汉化
+## Notes: Addon loading control after login.
+## Notes-zhCN: 在登陆人物后进行插件管理 (Qcat@Darrowshire PVE修改并汉化) | 命令: /mcp 面板 | /mcp reload 重载 | 搜框按 ESC 清空
+## Notes-koKR: 게임내의 애드온 관리 프로그램
+## SavedVariables: MCP_Config
+## X-Turtle-Shell-Version: 1694130591
+
+localization.lua
+MCP.lua
+MCP.xml

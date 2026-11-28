@@ -1,0 +1,15 @@
+## Interface: 11200
+## Title: OmniCC
+## Notes: CooldownCount for Everything
+## Title-zhCN: OmniCC 动作条技能冷却时间
+## Notes-zhCN:|CFFDD66DD!OmniCC|R|N动作条技能冷却时间。|N命令：/omnicc
+## X-Repple: 界面
+## Author: Tuller
+## Version: 6.8.30
+## Dependencies:
+## SavedVariables: OmniCC
+cooldown.lua
+main.lua
+
+
+## X-Turtle-Shell-Version: 1692243375

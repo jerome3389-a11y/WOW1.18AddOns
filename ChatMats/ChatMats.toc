@@ -1,0 +1,12 @@
+## Interface: 11200
+## Title: ChatMats 
+## Title-zhCN: |CFF33AAFF[辅助]|RChatMats发送配方材料
+## Notes: Chat link a recipe's materials
+## Notes-zhCN: |CFF33AAFFChatMats|R|N Alt+左键发布该配方所需材料到当前聊天框
+## Author: unknown
+## Version: 1.43.11000
+## OptionalDeps:
+## Dependencies:
+## LoadOnDemand: 1
+## LoadWith: Blizzard_TradeSkillUI, Blizzard_CraftUI
+ChatMats.xml

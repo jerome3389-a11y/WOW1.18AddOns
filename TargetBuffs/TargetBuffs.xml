@@ -1,0 +1,129 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="TargetBuffs.lua"/>
+
+	<Button name="TargetAuraIconTemplate" hidden="true" virtual="true">
+		<Size><AbsDimension x="18" y="18"/></Size>
+		<Layers>
+			<Layer level="ARTWORK">
+				<Texture name="$parentIcon" setAllPoints="true"/>
+				<FontString name="$parentCount" inherits="NumberFontNormalSmall">
+					<Anchors>
+						<Anchor point="BOTTOMRIGHT">
+							<Offset><AbsDimension x="-1" y="0"/></Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentTimer" inherits="GameFontNormalSmall" hidden="true">
+					<Anchors>
+						<Anchor point="TOP" relativePoint="BOTTOM">
+							<Offset><AbsDimension x="0" y="-1"/></Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+			<Layer level="OVERLAY">
+				<Texture name="$parentBorder" file="Interface\Buttons\UI-Debuff-Border" hidden="true">
+					<Size><AbsDimension x="20" y="20"/></Size>
+					<Anchors><Anchor point="CENTER"/></Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnEnter>
+				TB_AuraButton_OnEnter(this);
+			</OnEnter>
+			<OnLeave>
+				GameTooltip:Hide();
+			</OnLeave>
+		</Scripts>
+	</Button>
+
+	<Frame name="TargetAuraExtFrame" parent="UIParent" hidden="false">
+		<Size><AbsDimension x="135" y="190"/></Size>
+		<Anchors>
+			<Anchor point="TOPLEFT" relativeTo="TargetFrame">
+				<Offset><AbsDimension x="5" y="-62"/></Offset>
+			</Anchor>
+		</Anchors>
+		<Frames>
+			<!-- 目标 Buff 第 1 行 (1-6) -->
+			<Button name="TargetAuraBuff1" inherits="TargetAuraIconTemplate" id="1"><Anchors><Anchor point="TOPLEFT"/></Anchors></Button>
+			<Button name="TargetAuraBuff2" inherits="TargetAuraIconTemplate" id="2"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff1" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff3" inherits="TargetAuraIconTemplate" id="3"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff2" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff4" inherits="TargetAuraIconTemplate" id="4"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff3" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff5" inherits="TargetAuraIconTemplate" id="5"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff4" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff6" inherits="TargetAuraIconTemplate" id="6"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff5" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+
+			<!-- 目标 Buff 第 2 行 (7-12) -->
+			<Button name="TargetAuraBuff7" inherits="TargetAuraIconTemplate" id="7"><Anchors><Anchor point="TOPLEFT" relativeTo="TargetAuraBuff1" relativePoint="BOTTOMLEFT"><Offset><AbsDimension x="0" y="-2"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff8" inherits="TargetAuraIconTemplate" id="8"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff7" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff9" inherits="TargetAuraIconTemplate" id="9"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff8" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff10" inherits="TargetAuraIconTemplate" id="10"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff9" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff11" inherits="TargetAuraIconTemplate" id="11"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff10" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff12" inherits="TargetAuraIconTemplate" id="12"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff11" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+
+			<!-- 目标 Buff 第 3 行 (13-18) -->
+			<Button name="TargetAuraBuff13" inherits="TargetAuraIconTemplate" id="13"><Anchors><Anchor point="TOPLEFT" relativeTo="TargetAuraBuff7" relativePoint="BOTTOMLEFT"><Offset><AbsDimension x="0" y="-2"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff14" inherits="TargetAuraIconTemplate" id="14"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff13" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff15" inherits="TargetAuraIconTemplate" id="15"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff14" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff16" inherits="TargetAuraIconTemplate" id="16"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff15" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff17" inherits="TargetAuraIconTemplate" id="17"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff16" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff18" inherits="TargetAuraIconTemplate" id="18"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff17" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+
+			<!-- 目标 Buff 第 4 行 (19-24) -->
+			<Button name="TargetAuraBuff19" inherits="TargetAuraIconTemplate" id="19"><Anchors><Anchor point="TOPLEFT" relativeTo="TargetAuraBuff13" relativePoint="BOTTOMLEFT"><Offset><AbsDimension x="0" y="-2"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff20" inherits="TargetAuraIconTemplate" id="20"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff19" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff21" inherits="TargetAuraIconTemplate" id="21"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff20" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff22" inherits="TargetAuraIconTemplate" id="22"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff21" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff23" inherits="TargetAuraIconTemplate" id="23"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff22" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraBuff24" inherits="TargetAuraIconTemplate" id="24"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraBuff23" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+
+			<!-- 目标 Debuff 第 1 行 (1-6) -->
+			<Button name="TargetAuraDebuff1" inherits="TargetAuraIconTemplate" id="1"><Anchors><Anchor point="TOPLEFT" relativeTo="TargetAuraBuff19" relativePoint="BOTTOMLEFT"><Offset><AbsDimension x="0" y="-12"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff2" inherits="TargetAuraIconTemplate" id="2"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff1" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff3" inherits="TargetAuraIconTemplate" id="3"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff2" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff4" inherits="TargetAuraIconTemplate" id="4"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff3" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff5" inherits="TargetAuraIconTemplate" id="5"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff4" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff6" inherits="TargetAuraIconTemplate" id="6"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff5" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+
+			<!-- 目标 Debuff 第 2 行 (7-12) -->
+			<Button name="TargetAuraDebuff7" inherits="TargetAuraIconTemplate" id="7"><Anchors><Anchor point="TOPLEFT" relativeTo="TargetAuraDebuff1" relativePoint="BOTTOMLEFT"><Offset><AbsDimension x="0" y="-12"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff8" inherits="TargetAuraIconTemplate" id="8"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff7" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff9" inherits="TargetAuraIconTemplate" id="9"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff8" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff10" inherits="TargetAuraIconTemplate" id="10"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff9" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff11" inherits="TargetAuraIconTemplate" id="11"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff10" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff12" inherits="TargetAuraIconTemplate" id="12"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff11" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+
+			<!-- 目标 Debuff 第 3 行 (13-18) -->
+			<Button name="TargetAuraDebuff13" inherits="TargetAuraIconTemplate" id="13"><Anchors><Anchor point="TOPLEFT" relativeTo="TargetAuraDebuff7" relativePoint="BOTTOMLEFT"><Offset><AbsDimension x="0" y="-12"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff14" inherits="TargetAuraIconTemplate" id="14"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff13" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff15" inherits="TargetAuraIconTemplate" id="15"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff14" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff16" inherits="TargetAuraIconTemplate" id="16"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff15" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff17" inherits="TargetAuraIconTemplate" id="17"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff16" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff18" inherits="TargetAuraIconTemplate" id="18"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff17" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+
+			<!-- 目标 Debuff 第 4 行 (19-24) -->
+			<Button name="TargetAuraDebuff19" inherits="TargetAuraIconTemplate" id="19"><Anchors><Anchor point="TOPLEFT" relativeTo="TargetAuraDebuff13" relativePoint="BOTTOMLEFT"><Offset><AbsDimension x="0" y="-12"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff20" inherits="TargetAuraIconTemplate" id="20"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff19" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff21" inherits="TargetAuraIconTemplate" id="21"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff20" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff22" inherits="TargetAuraIconTemplate" id="22"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff21" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff23" inherits="TargetAuraIconTemplate" id="23"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff22" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+			<Button name="TargetAuraDebuff24" inherits="TargetAuraIconTemplate" id="24"><Anchors><Anchor point="LEFT" relativeTo="TargetAuraDebuff23" relativePoint="RIGHT"><Offset><AbsDimension x="2" y="0"/></Offset></Anchor></Anchors></Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>
+				this.update = 0;
+				this:RegisterEvent("PLAYER_TARGET_CHANGED");
+				this:RegisterEvent("UNIT_AURA");
+			</OnLoad>
+			<OnEvent>
+				if event == "PLAYER_TARGET_CHANGED" or (event == "UNIT_AURA" and arg1 == "target") then
+					TB_RefreshTargetAuras();
+				end
+			</OnEvent>
+			<OnUpdate>
+				TB_OnUpdate(arg1);
+			</OnUpdate>
+		</Scripts>
+	</Frame>
+</Ui>

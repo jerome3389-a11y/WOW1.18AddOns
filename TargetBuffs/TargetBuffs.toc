@@ -1,0 +1,11 @@
+## Interface: 11200
+## Title: |CFF33AAFF[辅助]|RTargetBuffs
+## Title-zhCN: |CFF33AAFF[辅助]|R目标全部光环扩展显示
+## Notes: Show target buffs and debuffs up to 24 each (6x4 grid).
+## Notes-zhCN: 在目标框体下方扩展显示最多24个目标Buff与24个目标Debuff（每行6个，共4行）。|n命令：/tb
+## Author: Custom
+## Version: 1.2.0
+## SavedVariables: TB_ShowTargetAuras, TB_NumShownBuffs, TB_NumShownDebuffs
+
+TargetBuffs.xml
+TargetBuffs.lua

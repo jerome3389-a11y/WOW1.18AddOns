@@ -1,0 +1,16 @@
+BUFFALO_DEFAULT_OPTIONS = {
+	xPos = {buff=-180, debuff=-180, weapon=-180},
+	yPos = {buff=-20, debuff=-110, weapon=-155},
+	scale = {buff = 1.0, debuff = 1.0, weapon = 1.0},
+	padding = {	buff = {x=6, y=15},
+				debuff = {x=6, y=15},
+				weapon = {x=6, y=15}},
+	growRight = {buff = false, debuff = false, weapon = false},
+	growUpwards = {buff = false, debuff = false, weapon = false},
+	rows = {buff=2, debuff=1, weapon=1},
+	cols = {buff=16, debuff=16, weapon=2},
+	growHorizontalFirst = {buff = true, debuff = true, weapon = true},
+	locked = true,
+	verboseTimers = {buff = false, debuff = false, weapon = false},
+	flashes = {buff = false, debuff = false, weapon = false},
+}

@@ -1,0 +1,22 @@
+## Title: EkBomb 炸弹类技能警报
+## Author: Dargen (Guild: Eternal Keggers, Server: Norgannon)
+## Version: 1.44
+## Interface: 11200
+## Notes: A large attention-getting warning window for certain bomb type debuffs.
+## Title-zhCN:|CFFFF0000[战斗]|REkBomb炸弹类技能警报
+## Notes-zhCN:|CFFFF0000EkBomb|R|N某些炸弹类型减益的大型警告窗口。|N命令：/ekbomb
+## X-Repple: 战斗
+## DefaultState: enabled
+## SavedVariables: EkBomb_Status
+## SavedVariables: EkBomb_Opacity
+## SavedVariables: EkBomb_BombsConfig
+## SavedVariables: EkBomb_FlashWindow
+## SavedVariables: EkBomb_Sound
+## SavedVariables: EkBomb_Background
+## SavedVariables: EkBomb_Scale
+## SavedVariables: EkBomb_Color
+## SavedVariables: EkBomb_ShowTimer
+EkBomb.xml
+
+
+## X-Turtle-Shell-Version: 1693788841

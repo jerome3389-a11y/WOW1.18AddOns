@@ -1,0 +1,15 @@
+## Interface: 11200
+## Title: LootFilter
+## Title-zhCN: |cff33aaff[辅助]|r LootFilter拾取过滤
+## Notes: LootFilter - Auto loot filter, auto open clams, auto confirm BoP, and auto delete items.
+## Notes-zhCN: |cff33aaffLootFilter|r 拾取过滤与自动销毁 | 命令: /lf 打开界面 | /lf add [物品链接] 加黑名单 | /lf del [物品链接] 移除 | /lf gray 开关自动丢灰装 | 宏: /run LoTF()
+## Author: 家雀、狗血编剧男、冰メ雨
+## X-Repple: 辅助
+## Dependencies: !Libs
+## OptionalDeps: Informant, LootLink, SellValue, PackRat
+## SavedVariablesPerCharacter: EzTCONFIG, DQB, LotFilter_Options
+## X-Turtle-Shell-Version: 1697248426
+
+LootFilter.xml
+EzT.lua
+EzTUI.lua

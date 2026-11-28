@@ -1,0 +1,9 @@
+<Bindings>
+	<Binding name="S_Fish_PERFORMCAST" runOnUp="true" hidden="true">
+		if ( keystate == "up" ) then
+			S_Fish.PerformCast();
+		else
+			S_Fish.UpdateBindings(false);
+		end
+	</Binding>
+</Bindings>
