@@ -125,6 +125,59 @@ local hasNampower = QueueSpellByName ~= nil
 -- 法术信息：SuperWoW SpellInfo > Nampower GetSpellRec（需版本门控）> 法术书格子扫描
 ```
 
+## 插件之间的调用关系
+
+插件不是各自独立的：有的插件调用别的插件提供的函数，有的插件是另一个插件的扩展。加载顺序由 `.toc` 的 `Dependencies` / `OptionalDeps` 保证，缺了声明会先加载后定义，启动就报错。
+
+### 库：!Libs
+
+`!Libs` 是所有库的集合（Ace2、Babble、Gratuity、Dewdrop、Tablet、SpecialEvents 等），名字带 `!` 所以最先加载。凡是用 `AceLibrary(...)` 的插件都必须直接或间接依赖它：
+
+- 直接依赖：`Attackbar`、`AuldLangSyne`、`Buffalo`、`BuyEmAll`、`diminfo`、`LootFilter`、`OneBag`、`S_ActionCount`、`S_AlreadyKnown`、`S_AutoDruidShape`、`S_CastBar`、`S_EasyWeaponBuff`、`S_ItemTip`、`S_MiniMap`、`S_WorldMap`、`TankBuddyEnh`、`XLoot`、`oGlow`、`LockPort`（2026-11-28 补上，之前没声明）
+- 间接依赖：`OneBank`、`OneRing`、`OneView` 依赖 `OneBag`，`OneBag` 依赖 `!Libs`，所以能用
+
+`IsBuffActive` 也合进 `!Libs` 了（见下）。
+
+### IsBuffActive：已合进 !Libs，独立插件已删
+
+`IsBuffActive(buffName, unit)` 判断某个增益/减益是否在身上，支持 `"player"`、`"target"`、`"mainhand"`、`"offhand"`，支持法术名（子串匹配）和法术 ID。调用方：`Automatonex`（假死检测、跪拜女王任务）。
+
+原来有两个实现，名字撞了：`!Libs` 的 `SpecialEvents-Aura-2.0` 里一个（每次调用都扫一遍 tooltip，又慢又用模式匹配），独立 `IsBuffActive` 插件一个（有 SuperWoW 时直接读法术 ID，零 tooltip）。2026-11-28 已把快的那个合进 `!Libs/SpecialEvents-Aura-2.0.lua`，独立插件删了。`Automatonex` 的 `.toc` 改为依赖 `!Libs`。`UnitHasAura` 那个旧的 tooltip 版还在库里，但没人调了。
+
+### 同系列插件
+
+| 调用方 | 被调用方 | 关系 |
+|---|---|---|
+| `OneBank`、`OneRing`、`OneView` | `OneBag` | 依赖，必须先加载 `OneBag` |
+| `FocusFrame_TargetCastbar` | `FocusFrame` | 必须依赖（`RequiredDeps`），目标施法条挂在焦点框上 |
+| `AtlasQuest` | `Atlas` | 必须依赖 |
+| `pfQuest-turtle` | `pfQuest` | 必须依赖，任务数据都从 `pfQuest` 来 |
+| `MobInfo2_Browser` | `MobInfo2` | 必须依赖 |
+| `MikScrollingBattleTextOptions` | `MikScrollingBattleText` | 必须依赖，设置面板 |
+| `zBarEx` | `zBar` | 必须依赖（`RequiredDeps`） |
+| `ModernMapMarkers` | `Atlas`、`AtlasQuest` | 可选，地图标记联动 |
+
+### 跨插件调用（可选依赖，代码里有判空）
+
+- `Automatonex` → `pfQuest`：任务挂钩模块读 `pfQuest_history`，没有 `pfQuest` 时跳过。
+- `Automatonex` → `IsBuffActive`：上面已合进 `!Libs`，不再单独依赖。
+- `FocusFrame` → `MobHealth3`：可选依赖（2026-11-28 补上）。`MobHealth3` 不在仓库里，装了才生效，没装也不报错。
+- `aux-addon` → `ShaguTweaks`：可选依赖，读 `ShaguTweaks.SellValueDB` 做拍卖行售价参考，没装就跳过。
+- `diminfo` → 三个 DLL：状态栏显示 SuperWoW / UnitXP / Nampower 是否加载（`SUPERWOW_STRING`、`pcall(UnitXP, "nop", "nop")`、`GetNampowerVersion`），都是判空后显示，不依赖。
+- `BigWigs` → `MikScrollingBattleText`：可选，战斗信息输出。
+- `AtlasLoot` → `EquipCompare` 等：可选，装备对比。
+
+### 调用 DLL 的插件
+
+DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容写法”）：
+
+- 调 `UnitXP`（精确距离/视线）：`TargetDistance`、`MobInfo2`、`Automatonex`（经验条）、`GTCT`、`pfQuest`
+- 调 Nampower：`nampowersettings`（设置面板）、`diminfo`（只显示加载状态）
+- 调 SuperWoW：`Automatonex`（自动拾取等）、`FocusFrame_TargetCastbar`（目标施法条）、`SuperAPI`（给其他插件用的钩子层，本身不直接调别的插件）
+- `SuperAPI` 不被任何插件直接调用：它靠钩子改原版函数，其他插件间接受益。
+
 ## 插件修复记录
 
 2026-11-28 起按审计逐项修稳定性问题（数据丢失、报错、功能失效、DLL 回退缺失），已推送的批次见提交历史。修复原则：稳定性优先；DLL 功能只在更有效时用，且保留原版回退；不改动原版 API 调用为 DLL 专属调用；不删回退分支。
+
+2026-11-28 后续：补了 3 个缺失的加载顺序声明（`Automatonex`→`IsBuffActive`、`LockPort`→`!Libs`、`FocusFrame`→`MobHealth3`）；`IsBuffActive` 快的 SuperWoW 版合进 `!Libs`，独立插件删了；只留中文，删了已确认无用的非中文语言文件（`Mendeleev` 的 deDE/koKR/zhTW、`zbar` 的 en，都有 `GetLocale` 守卫，中文文件保留）；`zbar` 重点修了一轮：新装首次加载时 `Bars[12]` 空索引报错（这个条不存在）、一批缺判空的函数、死代码、设置面板里永远为假的复选框判断。
