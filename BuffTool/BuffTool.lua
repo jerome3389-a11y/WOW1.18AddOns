@@ -675,7 +675,25 @@ local function HideAllTextures()
     if isDebug then DEFAULT_CHAT_FRAME:AddMessage("All textures hidden due to player death") end
 end
 
-local function GetAuraStacks(message)
+local function GetAuraStacks(message, auraName)
+    -- Game API gives the stack count directly (2nd return of UnitBuff).
+    -- Only return it above 1, so a single application still behaves exactly
+    -- as before (nil, no count in the message).
+    if auraName and SpellInfo then
+        local i = 1
+        while true do
+            local _, applications, spellID = UnitBuff("player", i)
+            if not spellID then break end
+            local name = SpellInfo(spellID)
+            if name == auraName then
+                if applications and applications > 1 then
+                    return applications
+                end
+                break
+            end
+            i = i + 1
+        end
+    end
     if not message then return  nil end
     local stackStart, stackStop, stack= string.find(message, L["AURASTACK_TOKEN"])
     if stack then return tonumber(stack) end
@@ -760,7 +778,7 @@ BuffTool:SetScript('OnEvent', function()
     if event == "CHAT_MSG_SPELL_PERIODIC_SELF_BUFFS" then
         if arg1 then
             local auraName, _ = IsAuraActived(arg1)
-            local stack = GetAuraStacks(arg1)
+            local stack = GetAuraStacks(arg1, auraName)
             if auraName then
                 if stack and isDebug then DebugLog("buffTool : " .. auraName .. " ".. stack) end
                 HandleAuraByName(auraName, true, false ,stack)

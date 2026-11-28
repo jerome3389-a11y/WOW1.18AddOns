@@ -128,10 +128,19 @@ function UnitDebuffs(unit)
 	local debuffs = {}
 	local i = 1
 	while UnitDebuff(unit, i) do
-		AUF_Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
-		AUF_Tooltip:ClearLines()
-		AUF_Tooltip:SetUnitDebuff(unit, i)
-		local txt = AUF_TooltipTextLeft1 and AUF_TooltipTextLeft1:GetText()
+		-- DLL first: with SuperWoW, UnitDebuff returns the spell ID;
+		-- SpellInfo gives the localized name, zero tooltip work.
+		local txt
+		if SpellInfo then
+			local _, _, _, spellID = UnitDebuff(unit, i)
+			if spellID then txt = SpellInfo(spellID) end
+		end
+		if not txt then
+			AUF_Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
+			AUF_Tooltip:ClearLines()
+			AUF_Tooltip:SetUnitDebuff(unit, i)
+			txt = AUF_TooltipTextLeft1 and AUF_TooltipTextLeft1:GetText()
+		end
 		if txt then
 			debuffs[txt] = true
 			local resolved = ResolveEffectKey(txt)
@@ -145,6 +154,15 @@ function UnitDebuffs(unit)
 end
 
 function UnitDebuffText(unit, position)
+	-- DLL first: with SuperWoW, UnitDebuff returns the spell ID;
+	-- SpellInfo gives the localized name, zero tooltip work.
+	if SpellInfo then
+		local _, _, _, spellID = UnitDebuff(unit, position)
+		if spellID then
+			local name = SpellInfo(spellID)
+			if name then return name end
+		end
+	end
 	AUF_Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
 	AUF_Tooltip:ClearLines()
 	AUF_Tooltip:SetUnitDebuff(unit, position)
@@ -231,8 +249,14 @@ do
 
 	function CHAT_MSG_SPELL_FAILED_LOCALPLAYER()
 		if not arg1 then return end
-		for action in string.gfind(arg1, "你%a+(.*)失败：.*") do
-			casting[action] = nil
+		-- The spell names in `casting` come from the game (tooltip/GetSpellName);
+		-- plain-find them in the message instead of parsing a hardcoded sentence.
+		-- (The old pattern used %a, which only matches ASCII letters and can
+		-- never match Chinese text, so it never fired.)
+		for action in pairs(casting) do
+			if string.find(arg1, action, 1, true) then
+				casting[action] = nil
+			end
 		end
 	end
 

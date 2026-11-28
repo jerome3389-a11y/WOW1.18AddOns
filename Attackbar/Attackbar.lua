@@ -79,18 +79,10 @@ function Abar_selfhit()
     end
 end
 
-local eventtexts = { "击中", "致命一击" }
-
 function Abar_event(event)
     if event == "CHAT_MSG_COMBAT_SELF_HITS" and abar.h2h then
-        if arg1 then
-            for _, eventtext in ipairs(eventtexts) do
-                if string.find(arg1, eventtext, 1, true) then
-                    Abar_selfhit()
-                    break
-                end
-            end
-        end
+        -- The event itself only fires on a melee hit or crit; no text match needed.
+        Abar_selfhit()
     elseif event == "CHAT_MSG_COMBAT_SELF_MISSES" then
         -- 只在近战未命中时推进挥击计时：近战文本以“你没有击中”开头，
         -- 自动射击未命中是“你的自动射击没有击中…”，不能算作近战挥击
@@ -194,7 +186,7 @@ local function Abar_GetAimedCastTime()
     for i = 1, 32 do
         local debuffTex = UnitDebuff("player", i)
         if not debuffTex then break end
-        if debuffTex == "Interface\\Icons\\Spell_Shadow_CurseOfTounges" then
+        if debuffTex == "Interface\\Icons\\Spell_Shadow_CurseOfTongues" then
             mult = mult * 0.5
             break
         end
