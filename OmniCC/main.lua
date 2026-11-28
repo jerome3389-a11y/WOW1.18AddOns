@@ -5,7 +5,7 @@ local function PrintMsg(message)
 end
 
 local function LoadDefaults(currentVersion)
-    local ver = currentVersion or (OmniCC and OmniCC.version) or (GetAddOnMetadata and GetAddOnMetadata("!OmniCC", "Version")) or ""
+    local ver = currentVersion or (OmniCC and OmniCC.version) or (GetAddOnMetadata and GetAddOnMetadata("OmniCC", "Version")) or ""
     OmniCC = {
         min = 3,
         font = STANDARD_TEXT_FONT,
@@ -23,7 +23,7 @@ local function LoadDefaults(currentVersion)
 end
 
 local function LoadVariables()
-    local version = GetAddOnMetadata and GetAddOnMetadata("!OmniCC", "Version") or ""
+    local version = GetAddOnMetadata and GetAddOnMetadata("OmniCC", "Version") or ""
 
     if not (OmniCC and OmniCC.version) then
         LoadDefaults(version)
@@ -124,7 +124,7 @@ SLASH_OmniCCCOMMAND1 = "/omnicc"
 local OmniCCMain = CreateFrame("Frame", "OmniCCMain")
 OmniCCMain:RegisterEvent("ADDON_LOADED")
 OmniCCMain:SetScript("OnEvent", function()
-    if event == "ADDON_LOADED" and arg1 == "!OmniCC" then
+    if event == "ADDON_LOADED" and arg1 == "OmniCC" then
         this:UnregisterEvent("ADDON_LOADED")
         LoadVariables()
     end

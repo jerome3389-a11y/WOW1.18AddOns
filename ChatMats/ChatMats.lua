@@ -44,9 +44,15 @@ function chatmats_DoOnClickTrade()
     if ( IsAltKeyDown() and ChatFrameEditBox:IsVisible() ) then
         chatmats_PrintReagents(this:GetName(), id);
     elseif ( IsShiftKeyDown() and ChatFrameEditBox:IsVisible() ) then
-        ChatFrameEditBox:Insert(GetTradeSkillItemLink(id));
+        local link = GetTradeSkillItemLink(id);
+        if ( link ) then
+            ChatFrameEditBox:Insert(link);
+        end
     elseif (IsControlKeyDown()) then
-        DressUpItemLink(GetTradeSkillItemLink(id));
+        local link = GetTradeSkillItemLink(id);
+        if ( link ) then
+            DressUpItemLink(link);
+        end
     end;
 end
 
@@ -78,7 +84,7 @@ function chatmats_SendChatMsg(skillId, chatMsgTable)
 
     chatmats_setProductFunction(this:GetName());
 
-    local product = chatmats_getProductText(skillId);
+    local product = chatmats_getProductText(skillId) or "";
 
 	-- print the product here
 
@@ -159,11 +165,11 @@ function chatmats_FormatReagent(btnName, skillId, reagentId)
 	-- needed to switch between enchanting and all other trade skills
 	if(btnName == tradeBtnName) then
 		reagentName, rTxtr, reagentCount, prCnt = GetTradeSkillReagentInfo(skillId, reagentId);
-		reagentMsg = GetTradeSkillReagentItemLink(skillId, reagentId).."x"..reagentCount;
+		reagentMsg = (GetTradeSkillReagentItemLink(skillId, reagentId) or reagentName or "").."x"..(reagentCount or 0);
 
 	else
 		reagentName, rTxtr, reagentCount, prCnt = GetCraftReagentInfo(skillId, reagentId)
-		reagentMsg = GetCraftReagentItemLink(skillId, reagentId).."x"..reagentCount;
+		reagentMsg = (GetCraftReagentItemLink(skillId, reagentId) or reagentName or "").."x"..(reagentCount or 0);
 	end;
 
 	return reagentMsg;
@@ -177,6 +183,7 @@ function chatmats_GetCraftProduct(skillId)
         return product;
     else
         -- craft item has no link
+        local craftSubSpellName, craftType, numAvailable, isExpanded
         product, craftSubSpellName, craftType, numAvailable, isExpanded = GetCraftInfo(skillId);
     end;
 

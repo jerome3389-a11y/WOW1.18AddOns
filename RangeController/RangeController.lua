@@ -105,9 +105,6 @@ function RC:Init()
     self.Options:Hide()
 end
 
--- Register PLAYER_LOGIN event
-RC:RegisterEvent("PLAYER_LOGIN")
-RC:SetScript("OnEvent", RC.OnEvent)
 
 -- Slash command
 SLASH_RangeController1 = "/FW"

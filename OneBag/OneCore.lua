@@ -616,8 +616,9 @@ function module:SetBorderColor(slot)
 	elseif self.db.profile.colors.rarity then
 		local _, _, hex = strfind(GetContainerItemLink(bag:GetID(), slot:GetID()) or "", "(|cff%x%x%x%x%x%x)")
 		
-		for k, v in ipairs(ITEM_QUALITY_COLORS) do
-			if hex == v.hex then 
+		for k = 0, 5 do
+			local v = ITEM_QUALITY_COLORS[k]
+			if v and hex == v.hex then 
                 color = v 
                 if k > 1 then
                     special = true 

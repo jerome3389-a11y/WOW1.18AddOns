@@ -21,7 +21,7 @@ local UnitLevel = UnitLevel
 --WoW Variables
 local NUM_BAG_FRAMES = NUM_BAG_FRAMES
 
-CLASS_ICON_TCOORDS = {
+local DEFAULT_CLASS_ICON_TCOORDS = {
 	["WARRIOR"] = {0, 0.25, 0, 0.25},
 	["MAGE"] = {0.25, 0.49609375, 0, 0.25},
 	["ROGUE"] = {0.49609375, 0.7421875, 0, 0.25},
@@ -33,29 +33,55 @@ CLASS_ICON_TCOORDS = {
 	["PALADIN"] = {0, 0.25, 0.5, 0.75}
 }
 
+-- 只补 Blizzard 缺失的键，不覆盖已有的表
+if not CLASS_ICON_TCOORDS then
+	CLASS_ICON_TCOORDS = DEFAULT_CLASS_ICON_TCOORDS
+else
+	for class, coords in pairs(DEFAULT_CLASS_ICON_TCOORDS) do
+		if not CLASS_ICON_TCOORDS[class] then
+			CLASS_ICON_TCOORDS[class] = coords
+		end
+	end
+end
+
 --更新RAID_CLASS_COLORS表
 local UpClassColor = CreateFrame("Frame", nil, UIParent)
 UpClassColor:RegisterEvent("ADDON_LOADED")
-local function UpdateColors()
-	RAID_CLASS_COLORS = {
-		["WARRIOR"] = { r = 0.78, g = 0.61, b = 0.43, colorStr = "ffc79c6e" },
-		["MAGE"]    = { r = 0.41, g = 0.8,  b = 0.94, colorStr = "ff69ccf0" },
-		["ROGUE"]   = { r = 1,    g = 0.96, b = 0.41, colorStr = "fffff569" },
-		["DRUID"]   = { r = 1,    g = 0.49, b = 0.04, colorStr = "ffff7d0a" },
-		["HUNTER"]  = { r = 0.67, g = 0.83, b = 0.45, colorStr = "ffabd473" },
-		["SHAMAN"]  = { r = 0.14, g = 0.35, b = 1.0,  colorStr = "ff0070de" },
-		["PRIEST"]  = { r = 1,    g = 1,    b = 1,    colorStr = "ffffffff" },
-		["WARLOCK"] = { r = 0.58, g = 0.51, b = 0.79, colorStr = "ff9482c9" },
-		["PALADIN"] = { r = 0.96, g = 0.55, b = 0.73, colorStr = "fff58cba" },
-	}
+local DEFAULT_RAID_CLASS_COLORS = {
+	["WARRIOR"] = { r = 0.78, g = 0.61, b = 0.43, colorStr = "ffc79c6e" },
+	["MAGE"]    = { r = 0.41, g = 0.8,  b = 0.94, colorStr = "ff69ccf0" },
+	["ROGUE"]   = { r = 1,    g = 0.96, b = 0.41, colorStr = "fffff569" },
+	["DRUID"]   = { r = 1,    g = 0.49, b = 0.04, colorStr = "ffff7d0a" },
+	["HUNTER"]  = { r = 0.67, g = 0.83, b = 0.45, colorStr = "ffabd473" },
+	["SHAMAN"]  = { r = 0.14, g = 0.35, b = 1.0,  colorStr = "ff0070de" },
+	["PRIEST"]  = { r = 1,    g = 1,    b = 1,    colorStr = "ffffffff" },
+	["WARLOCK"] = { r = 0.58, g = 0.51, b = 0.79, colorStr = "ff9482c9" },
+	["PALADIN"] = { r = 0.96, g = 0.55, b = 0.73, colorStr = "fff58cba" },
+}
 
-	RAID_CLASS_COLORS = setmetatable(RAID_CLASS_COLORS, { __index = function(tab,key)
-		return { r = 0.6,  g = 0.6,  b = 0.6,  colorStr = "ff999999" }
-	end})
+local function UpdateColors()
+	-- 只补缺失的键，不重建整张表，不覆盖 Blizzard 或其他插件已有的值
+	if not RAID_CLASS_COLORS then
+		RAID_CLASS_COLORS = DEFAULT_RAID_CLASS_COLORS
+	else
+		for class, color in pairs(DEFAULT_RAID_CLASS_COLORS) do
+			if not RAID_CLASS_COLORS[class] then
+				RAID_CLASS_COLORS[class] = color
+			end
+		end
+	end
+
+	if not getmetatable(RAID_CLASS_COLORS) then
+		setmetatable(RAID_CLASS_COLORS, { __index = function(tab, key)
+			return { r = 0.6,  g = 0.6,  b = 0.6,  colorStr = "ff999999" }
+		end})
+	end
 end
 
 UpClassColor:SetScript("OnEvent", function()
 	UpdateColors()
+	-- 只注册一次：补缺失键是幂等的，不需要在每次 ADDON_LOADED 时重建
+	UpClassColor:UnregisterEvent("ADDON_LOADED")
 end)
 
 function HookScript(frame, scriptName, handler)
@@ -319,6 +345,7 @@ function GetSpellMaxRank(name)
 				local spellName, spellRank = GetSpellName(id, bookType)
 				if name == spellName then
 					if not rank[2] then rank[2] = spellRank end
+					spellRank = spellRank or ""
 
 					local _, _, numRank = string.find(spellRank, " (%d+)$")
 					if numRank and tonumber(numRank) > rank[1] then
@@ -380,8 +407,11 @@ end
 --              [number]            Minimum range from the target required to cast the spell
 --              [number]            Maximum range from the target at which you can cast the spell
 local spellinfo = {}
+local _SuperWoW_GetSpellInfo = GetSpellInfo
 function GetSpellInfo(index, bookType)
-	local cache = spellinfo[index]
+	if _SuperWoW_GetSpellInfo then return _SuperWoW_GetSpellInfo(index, bookType) end
+	local cacheKey = index .. ":" .. tostring(bookType)
+	local cache = spellinfo[cacheKey]
 	if cache then return cache[1], cache[2], cache[3] end
 
 	local name, rank, id
@@ -398,7 +428,12 @@ function GetSpellInfo(index, bookType)
 			name = GetSpellName(id, bookType)
 		end
 	else
+		bookType = bookType or BOOKTYPE_SPELL
 		name, rank = GetSpellName(index, bookType)
+		if not name then
+			spellinfo[cacheKey] = { nil }
+			return nil
+		end
 		id, bookType = GetSpellIndex(name, rank)
 	end
 
@@ -406,7 +441,7 @@ function GetSpellInfo(index, bookType)
 		icon = GetSpellTexture(id, bookType)
 	end
 
-	spellinfo[index] = { name, rank, icon }
+	spellinfo[cacheKey] = { name, rank, icon }
 	return name, rank, icon
 end
 
@@ -460,7 +495,8 @@ function UnitColor(unit)
 		g = 0.5
 		b = 0.5
 	else
-		local color = UnitReactionColor[UnitReaction(unit, "player")]
+		local reaction = UnitReaction(unit, "player")
+		local color = reaction and UnitReactionColor[reaction]
 		if color then r, g, b = color.r, color.g, color.b end
 	end
 
@@ -505,6 +541,7 @@ function Over1E3toK(v)
 	local sign = v < 0 and -1 or 1
 	v = math.abs(v)
 
+	local text
 	if v > 1E4 then
 		text = Round(v / 1E4 * sign, 1) .. "万"
 	else

@@ -154,10 +154,11 @@ function LockPort_NameListButton_OnClick(button)
 	local message = ""
 	local base_message, whisper_message, base_whisper_message, whisper_eviltwin_message, zone_message, subzone_message
 
-	local count = select(4,FindItem(SoulShard))
+	local _, _, _, _, count = FindItemInfo(SoulShard)
+	count = count or 0
 	local eviltwin_debuff = "Spell_Shadow_Charm"
 	local has_eviltwin = false
-	local RorP, folg
+	local RorP, folg, UnitID
 	if GetNumRaidMembers() > 0 then
 		RorP, folg = "RAID", "raid"
 	elseif GetNumPartyMembers() > 0 then
@@ -370,6 +371,16 @@ function LockPort_UpdateList()
 end
 
 --Slash Handler
+
+-- Split on the first delimiter, return head and rest (rest is nil when absent).
+-- (The original Mstrsplit helper is not defined anywhere in the repo.)
+local function Mstrsplit(str, delimiter)
+	if not str then return nil end
+	local b = string.find(str, delimiter, 1, true)
+	if not b then return str end
+	return string.sub(str, 1, b - 1), string.sub(str, b + 1)
+end
+
 function LockPort_SlashCommand(message)
 	local msg ,cmd = Mstrsplit(message," ",true)
 	if msg == "help" then

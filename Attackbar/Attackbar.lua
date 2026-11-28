@@ -1,4 +1,4 @@
-local semount = AceLibrary and AceLibrary("SpecialEvents-Mount-2.0")
+local semount = AceLibrary and AceLibrary:HasInstance("SpecialEvents-Mount-2.0") and AceLibrary("SpecialEvents-Mount-2.0")
 local pont, pofft, ont, offt, ons, offs, offh, onh = 0, 0, 0, 0, 0, 0, 0, 0
 local castblock = nil
 
@@ -92,7 +92,11 @@ function Abar_event(event)
             end
         end
     elseif event == "CHAT_MSG_COMBAT_SELF_MISSES" then
-        Abar_selfhit()
+        -- 只在近战未命中时推进挥击计时：近战文本以“你没有击中”开头，
+        -- 自动射击未命中是“你的自动射击没有击中…”，不能算作近战挥击
+        if arg1 and (string.find(arg1, "^你没有击中") or string.find(arg1, "^You miss")) then
+            Abar_selfhit()
+        end
     elseif event == "PLAYER_LEAVE_COMBAT" or event == "PLAYER_DEAD" then
         Abar_reset()
     elseif event == "CHAT_MSG_SPELL_SELF_DAMAGE" then
@@ -102,6 +106,7 @@ function Abar_event(event)
     elseif event == "SPELLCAST_INTERRUPTED" or event == "SPELLCAST_FAILED" then
         castblock = nil
         if Abar_Mhr then Abar_Mhr:Hide() end
+        if Abar_Oh then Abar_Oh:Hide() end
     elseif event == "SPELLCAST_STOP" then
         castblock = nil
     end
@@ -234,7 +239,6 @@ function Abar_Update()
         local rem = math.max(0, this.et - now)
         local dispRem = math.floor(rem * 10 + 0.5) / 10
         tmrText:SetText(string.format("%.1f", dispRem))
-        tmrText:SetPoint("LEFT", this, "LEFT", 114, 5)
         tmrText:Show()
     elseif tmrText then
         tmrText:Hide()
@@ -271,6 +275,9 @@ local function Abar_StartBar(barFrame, textObj, bartime, text, r, g, b)
     end
     barFrame:SetMinMaxValues(barFrame.st, barFrame.et)
     barFrame:SetValue(barFrame.st)
+    -- 计时文本位置只在开条时设一次，不在每次 OnUpdate 里重复设
+    local tmrText = getglobal(barFrame:GetName() .. "Tmr")
+    if tmrText then tmrText:SetPoint("LEFT", barFrame, "LEFT", 114, 5) end
     barFrame:Show()
 end
 
@@ -295,7 +302,7 @@ local function abar_csbn(pass, onSelf)
 end
 CastSpellByName = abar_csbn
 
--- Hook: UseAction（优先走 SuperWoW SpellInfo，无则降级 Abar_Tooltip）
+-- Hook: UseAction（用 Abar_Tooltip 读动作条技能名；SuperWoW 的 SpellInfo(id) 需要技能 ID，动作条槽位给不出 ID，故不走这条路）
 local preabar_useact = UseAction
 local function abar_useact(p1, p2, p3)
     preabar_useact(p1, p2, p3)
@@ -303,15 +310,7 @@ local function abar_useact(p1, p2, p3)
 
     local usable = IsUsableAction(p1)
     if usable and UnitCanAttack("player", "target") and IsActionInRange(p1) == 1 then
-        if GetActionTexture and SpellInfo then
-            local tex = GetActionTexture(p1)
-            if tex and Abar_Tooltip then
-                Abar_Tooltip:ClearLines()
-                Abar_Tooltip:SetAction(p1)
-                local spellname = Abar_TooltipTextLeft1 and Abar_TooltipTextLeft1:GetText()
-                if spellname then abar_spelldir(spellname) end
-            end
-        elseif Abar_Tooltip then
+        if Abar_Tooltip then
             Abar_Tooltip:ClearLines()
             Abar_Tooltip:SetAction(p1)
             local spellname = Abar_TooltipTextLeft1 and Abar_TooltipTextLeft1:GetText()

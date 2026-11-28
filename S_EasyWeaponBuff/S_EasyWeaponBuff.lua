@@ -53,7 +53,7 @@ local Use_Weapon_Item = {
 }
 
 local function S_CloseDressUPFrame()
-	if DressUpFrame then DressUpFrameCloseButton:Click() end
+	if DressUpFrame and DressUpFrameCloseButton then DressUpFrameCloseButton:Click() end
 end
 
 --hook ContainerFrameItemButton_OnClick函数
@@ -67,12 +67,12 @@ hooksecurefunc("ContainerFrameItemButton_OnClick", function(button, ignoreShift)
 				S_CloseDressUPFrame()
 				UseContainerItem(bagID, slot)
 				PickupInventoryItem(16)
-				EquipCursorItem(slot)
+				EquipCursorItem()
 			elseif button == "RightButton" then
 				S_CloseDressUPFrame()
 				UseContainerItem(bagID, slot)
 				PickupInventoryItem(17)
-				EquipCursorItem(slot)
+				EquipCursorItem()
 			end
 		end
 	end

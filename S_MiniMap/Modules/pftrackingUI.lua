@@ -71,7 +71,7 @@ end
     spells = {}
   }
 
-  tracking = CreateFrame("Button", "pfUITracking", UIParent)
+  local tracking = CreateFrame("Button", "pfUITracking", UIParent)
   tracking:SetFrameStrata("LOW")
   tracking:SetBackdrop({
 	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", tile = true, tileSize = 8,

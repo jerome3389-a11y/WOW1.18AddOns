@@ -20,14 +20,14 @@ local update = function()
 			local BuyBackbutton = G["MerchantBuyBackItemItemButton"]
 			
 			if(link and not oGlow.preventMerchant) then
-				local q = select(3, GetItemInfo(string.match(link, "item:(%d+)")))
+				local _, _, q = GetItemInfo(string.match(link, "item:(%d+)"))
 				oGlow(button, q)
 			elseif(button.bc) then
 				button.bc:Hide()
 			end
 			
 			if buybackName and not oGlow.preventMerchant then
-				local q = select(3, GetItemInfoByName(buybackName))
+				local _, _, q = GetItemInfoByName(buybackName)
 				oGlow(BuyBackbutton, q)
 			elseif(BuyBackbutton.bc) then
 				BuyBackbutton.bc:Hide()
@@ -40,7 +40,7 @@ local update = function()
 			local button = G["MerchantItem"..i.."ItemButton"]
 
 			if(link and not oGlow.preventBuyback) then
-				local q = select(3, GetItemInfoByName(link))
+				local _, _, q = GetItemInfoByName(link)
 				oGlow(button, q)
 			elseif(button.bc) then
 				button.bc:Hide()

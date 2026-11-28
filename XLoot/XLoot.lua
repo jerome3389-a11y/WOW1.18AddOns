@@ -427,7 +427,7 @@ function XLoot:Update()
 			end
 			button:SetID(slot)
 			button.slot = slot
-			self:msg("Attaching loot["..slot.."] ["..item.."] to slot ["..curslot.."], bSlot = "..button.slot);
+			self:msg("Attaching loot["..slot.."] ["..(item or "").."] to slot ["..curslot.."], bSlot = "..button.slot);
 			color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[0]
 			qualityTower = max(qualityTower, quality or 0)
 			SetItemButtonTexture(button, texture)
@@ -581,6 +581,7 @@ end
 function XLoot:SetSlotInfo(slot, button) -- Yay wowwiki demo
 	local link =  GetLootSlotLink(slot)
 	local itemName, itemLink, itemRarity, itemMinLevel, itemType, itemSubType, itemStackCount, itemEquipLoc = self:ItemInfo(self:LinkToID(link))
+	if not itemType then return end
 	if itemType == "Weapon" then
 		itemEquipLoc = "Weapon"
 	else
@@ -593,7 +594,7 @@ function XLoot:SetSlotInfo(slot, button) -- Yay wowwiki demo
 end
 
 function XLoot:PositionAtCursor() --Fruityloots mixup, only called if cursor snapping is enabled
-	x, y = GetCursorPosition()
+	local x, y = GetCursorPosition()
 	local s = XLootFrame:GetEffectiveScale()
 	x = (x / s) - 30
 	y = (y / s) + 30
@@ -820,7 +821,7 @@ function XLoot:LinkLoot(channel, isExtraChannel)
 	
 	local linkthreshold, thresholdreached = self.db.profile.linkallthreshold, false
 	for k, v in pairs(self.currentloot) do
-		if v.quality >= linkthreshold then
+		if (v.quality or 0) >= linkthreshold and v.link then
 			thresholdreached = true
 			buffer = (output[key] and output[key].." " or "")..(v.quantity > 1 and v.quantity.."x" or "")..(v.quantity == 0 and v.item or v.link)
 			if strlen(buffer) > 255 then 

@@ -117,6 +117,8 @@ do
 
 	local waitSrc, waitDst
 
+	local MoveWithDelay, SortWithDelay
+
 	function Start()
 		if f:IsShown() then return end
 		--print("开始整理")
@@ -138,7 +140,7 @@ do
 	end
 
 	f:SetScript('OnUpdate', function()
-		function MoveWithDelay(sources, dst)
+		MoveWithDelay = function(sources, dst)
 			if sourceIndex <= getTableLength(sources) then
 				local src = sources[sourceIndex]
 				-- 开始移动物品
@@ -149,7 +151,7 @@ do
 			end
 		end
 
-        function SortWithDelay()
+        SortWithDelay = function()
             if currentIndex <= modelLength then
                 local dst = model[currentIndex]
 				currentIndex = currentIndex + 1
@@ -190,7 +192,8 @@ do
 			return
 		end
 
-		local lag = select(3, GetNetStats())/1000
+		local _, _, lag = GetNetStats()
+		lag = (lag or 0) / 1000
 		if lag >= 0.1 then
 			lag = 0.1
 		end
@@ -219,11 +222,11 @@ do
 
 	-- 返回物品子类
 	function ItemSubTypeKey(itemClass, itemSubClass)
-		return key({GetAuctionItemSubClasses(ItemTypeKey(itemClass))}, itemClass) or 0
+		return key({GetAuctionItemSubClasses(ItemTypeKey(itemClass))}, itemSubClass) or 0
 	end
 
 	function ItemInvTypeKey(itemClass, itemSubClass, itemSlot)
-		return key({GetAuctionInvTypes(ItemTypeKey(itemClass), ItemSubTypeKey(itemSubClass))}, itemSlot) or 0
+		return key({GetAuctionInvTypes(ItemTypeKey(itemClass), ItemSubTypeKey(itemClass, itemSubClass))}, itemSlot) or 0
 	end
 end
 
@@ -278,9 +281,9 @@ function TooltipInfo(container, position)
 		SortBagsTooltip:SetBagItem(container, position)
 	end
 
-	local charges, usable, soulbound, quest, conjured
+	local charges, usable, soulbound, quest, conjured, mount
 	for i = 1, SortBagsTooltip:NumLines() do
-		local text = getglobal('SortBagsTooltipTextLeft' .. i):GetText()
+		local text = getglobal('SortBagsTooltipTextLeft' .. i):GetText() or ""
 
 		local _, _, chargeString = strfind(text, chargesPattern)
 		if chargeString then
@@ -298,7 +301,7 @@ function TooltipInfo(container, position)
 		end
 	end
 
-	return charges or 1, usable, soulbound, quest, conjured
+	return charges or 1, usable, soulbound, quest, conjured, mount
 end
 
 function Sort()
@@ -452,6 +455,7 @@ function Item(container, position)
 		local _, _, itemID, enchantID, suffixID, uniqueID = strfind(link, 'item:(%d+):(%d*):(%d*):(%d*)')
 		itemID = tonumber(itemID)
 		local _, _, quality, _, type, subType, stack, invType = GetItemInfo(itemID)
+		if not quality then return end
 		local charges, usable, soulbound, quest, conjured, mount = TooltipInfo(container, position)
 
 		local sortKey = {}

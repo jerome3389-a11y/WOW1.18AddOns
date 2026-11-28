@@ -101,7 +101,7 @@ local function FAS_Tooltip_Hook(frame, name, link, source)
 					local vendorLocation = FAS_Localized[vendorLoc] or vendorLoc;
 					frame:AddLine(intro.." "..string.format(VENDOR_LOCATION_FORMAT, vendorName, vendorLocation), color.r, color.g, color.b);
 				else
-					GFWUtils.PrintOnce(GFWUtils.Red("AdSpace "..FAS_VERSION.." error: ").."Can't find location for "..vendorName..". Please report to gazmik@fizzwidget.com.", 60);
+					GFWUtils.PrintOnce(GFWUtils.Red("AdSpace "..FAS_VERSION.." error: ").."Can't find location for "..vendors[1]..". Please report to gazmik@fizzwidget.com.", 60);
 					return false;
 				end
 			else
@@ -680,7 +680,7 @@ end
 function FAS_CheckMerchant(itemID)
 	for merchantIndex = 1, GetMerchantNumItems() do
 		local link = GetMerchantItemLink(merchantIndex);
-		local _, _, merchantItemID  = string.find(link, "item:(%d+):%d+:%d+:%d+");
+		local _, _, merchantItemID  = link and string.find(link, "item:(%d+):%d+:%d+:%d+");
 		if (tonumber(merchantItemID) == itemID) then
 			return true;
 		end

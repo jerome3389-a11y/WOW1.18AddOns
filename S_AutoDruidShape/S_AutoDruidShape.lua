@@ -1,9 +1,10 @@
-if not (select(2, UnitClass("player")) == "DRUID") then return end
+local _, playerClass = UnitClass("player")
+if not (playerClass == "DRUID") then return end
 
 
 local function checkTurtle()
 	local build = GetBuildInfo()
-	function mysplit(inputstr, sep)
+	local function mysplit(inputstr, sep)
 		if sep == nil then
 			sep = "%s"
 		end
@@ -32,7 +33,7 @@ S_AutoDruidShapeTip:SetOwner(UIParent, "ANCHOR_NONE")
 --解除形态
 local function Unshapeshift()
 	for i = 1, GetNumShapeshiftForms() do
-		local active = select(3, GetShapeshiftFormInfo(i))
+		local _, _, active = GetShapeshiftFormInfo(i)
 		if active then
 			CastShapeshiftForm(i)
 			break

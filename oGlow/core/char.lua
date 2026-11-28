@@ -30,13 +30,12 @@ local items = {
 	"Tabard",
 }
 
-local q, key, self
+local q, key, self, index
 local update = function()
 	if(not CharacterFrame:IsShown()) then return end
 	for i, value in pairs(items) do
 		--key, index = string.split(" ", value)
 
-		index = "";
 		_, _, key, index = string.find(value, "(.*) (.*)")
 		if (not key) then
 			key = value;

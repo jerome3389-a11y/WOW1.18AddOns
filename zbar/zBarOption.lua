@@ -36,7 +36,6 @@ zBarOptionCheckButtons[1].onChecked = function()
 end
 zBarOptionCheckButtons[1].unChecked = function()
 	zBarOption.bar:Show()
-    if zBarOption.bar:GetID() == 15 then return end
 	zBar_UpdateButtons(zBarOption.bar)
 	zBar_UpdateArrangement(zBarOption.bar)
 end
@@ -169,7 +168,10 @@ end
 	Select bar, Open Option Frame
 --]]
 local function zBarOption_OpenForBar(self,bar)
+	if not bar then return end
 	local index = bar:GetID()
+	-- 不存在的条号（5-8、10-15）没有对应动作条帧，拒绝打开设置面板
+	if not ZBARS[index] then return end
 	self.bar = getglobal(ZBARS[index])
     
 	-- set bar selector button checked
@@ -215,12 +217,7 @@ local function zBarOption_OpenForBar(self,bar)
         local t1 = zBar.Bars[index].num
         zBarOptionSlider1:SetMinMaxValues(1, zBar.Bars[index].max or 12)
         zBarOptionSlider1High:SetText(zBar.Bars[index].max or 12)
-        if index == 14 then
-            -- shapeshift bar num must be correct
-            zBarOptionSlider1:SetValue( GetNumShapeshiftForms() )
-        else
-            zBarOptionSlider1:SetValue(t1 or zBarOptionSliders[1].min)
-        end
+        zBarOptionSlider1:SetValue(t1 or zBarOptionSliders[1].min)
         local t2 = zBar.Bars[index].linenum
         zBarOptionSlider2:SetMinMaxValues(1, zBar.Bars[index].max or 12)
         zBarOptionSlider2High:SetText(zBar.Bars[index].max or 12)
@@ -232,36 +229,11 @@ local function zBarOption_OpenForBar(self,bar)
         zBarOptionSlider4:SetValue(zBar.Bars[index][zBarOptionSliders[4].var] or zBarOptionSliders[4].min)
     end
 
-	--只有选择主1动作条时才显示重置位置
-    if index == 10 then
-        zBarOptionReset:Show()
-	else
-		zBarOptionReset:Hide()
-    end
+	-- 重置位置只属于不存在的 10 号条（主动作条），现有条号下一律隐藏
+	zBarOptionReset:Hide()
 	
-    -- disables
-    if index == 11 or index == 14 then
-        -- pet bar and shapeshift bar can't be hidden by user
-        zBarOptionAttr1:Disable()
-    end
-    if index == 13 then
-        -- micro bar can't set inset
-        zBarOptionSlider4:Hide()
-    end
-    if index > 10 and index < 15 then
-        zBarOptionAttr7:Disable()
-        zBarOptionAttr8:Disable()
-        zBarOptionAttr9:Disable()
-    end
-    if index == 15 then
-        -- XP bar can only do show / hide
-        for i=1,4 do
-            getglobal("zBarOptionSlider"..i):Hide()
-        end
-        for i in zBarOptionCheckButtons do
-            if i > 1 then getglobal("zBarOptionAttr"..i):Disable() end
-        end
-    end
+    -- 注：11/13/14/15 号条（宠物/微型/姿态/经验条）在此版本不存在，相关禁用分支已删除；
+    -- 不存在的条号在 zBarOption_OnEvent 里已通过 ZBARS 检查禁用单选按钮。
     
 	-- show frame
 	self:Show()
@@ -330,6 +302,7 @@ end
 -- radio buttons, bar selector
 function zBarRadioButton_OnClick()
 	PlaySound("igMainMenuOptionCheckBoxOn")
+	if not ZBARS[this:GetID()] then return end
 	zBarOption:OpenForBar(getglobal(ZBARS[this:GetID()]))
 end
 -- check buttons, option setter

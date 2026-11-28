@@ -3465,6 +3465,7 @@ end
 function AtlasLoot_ContainerItem_OnClick(arg1)
 	local itemID = this:GetID()
 	local name, link, quality, _, _, _, _, _, tex = GetItemInfo(itemID)
+	if (not name) then return end
 	local _, _, _, color = GetItemQualityColor(quality)
 	tex = string.gsub(tex, "Interface\\Icons\\", "")
 	local extra = this.extraInfo
@@ -3665,6 +3666,7 @@ end
 
 function AtlasLoot_GetChatLink(id)
 	local itemName, itemLink, quality = GetItemInfo(tonumber(id))
+	if (not itemName) then return "["..tostring(id).."]" end
 	local _, _, _, color = GetItemQualityColor(quality)
 	return color.."|H"..itemLink.."|h["..itemName.."]|h|r"
 end

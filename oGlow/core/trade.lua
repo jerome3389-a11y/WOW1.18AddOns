@@ -11,7 +11,7 @@ hooksecurefunc("TradeFrame_UpdatePlayerItem", function(id)
 	if name and not oGlow.preventTrade then
 		tradeItemName:SetTextColor(GetItemQualityColor(quality))
 		
-		local q = select(3, GetItemInfoByName(name))
+		local _, _, q = GetItemInfoByName(name)
 		oGlow(tradeItemButton, q or quality)
 	elseif(tradeItemButton.bc) then
 		tradeItemButton.bc:Hide()
@@ -27,11 +27,9 @@ hooksecurefunc("TradeFrame_UpdateTargetItem", function(id)
 	if name and not oGlow.preventTrade then
 		tradeItemName:SetTextColor(GetItemQualityColor(quality))
 
-		local q = select(3, GetItemInfoByName(name))
+		local _, _, q = GetItemInfoByName(name)
 		oGlow(tradeItemButton, q or quality)
 	elseif(tradeItemButton.bc) then
 		tradeItemButton.bc:Hide()
 	end
 end)
-
-oGlow.updateTrade = update

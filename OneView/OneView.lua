@@ -625,6 +625,7 @@ end
 
 function OneView:LinkItem(itemId)
 	local name, link, quality = GetItemInfo(itemId)
+	if (not link or not quality) then return end
 	if ( ChatFrameEditBox:IsShown() ) then
 		ChatFrameEditBox:Insert(format("%s|H%s|h[%s]|h|r", ITEM_QUALITY_COLORS[quality].hex, link, name))
 	end	

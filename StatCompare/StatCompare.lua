@@ -987,14 +987,16 @@ end
 
 function StatCompare_PaperDollItemSlotButton_OnClick(button, ignoreModifiers)
 	if(StatCompare_GeneralEditFrameEidtBox:IsVisible() and IsShiftKeyDown()) then
-		StatCompare_GeneralEditFrameEidtBox:SetText(GetInventoryItemLink("player", this:GetID()));
+		local link = GetInventoryItemLink("player", this:GetID());
+		if (link) then StatCompare_GeneralEditFrameEidtBox:SetText(link); end
 	end
 	return scoldPaperDollItemSlotButton_OnClick(button, ignoreModifiers);
 end
 
 function StatCompare_InspectPaperDollItemSlotButton_OnClick(button)
 	if(StatCompare_GeneralEditFrameEidtBox:IsVisible() and IsShiftKeyDown()) then
-		StatCompare_GeneralEditFrameEidtBox:SetText(GetInventoryItemLink(InspectFrame.unit, this:GetID()));
+		local link = GetInventoryItemLink(InspectFrame.unit, this:GetID());
+		if (link) then StatCompare_GeneralEditFrameEidtBox:SetText(link); end
 	end
 	return scoldInspectPaperDollItemSlotButton_OnClick(button);
 end

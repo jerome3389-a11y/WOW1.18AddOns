@@ -22,7 +22,7 @@ function unitFromPlayerName(name)
 end
 
 function tokenizestring(str, values)
-	sgsub = string.gsub
+	local sgsub = string.gsub
 	for k, v in values do
 		str = sgsub(str, "%["..k.."%]", (type(v) == "function" and v() or v))
 	end
@@ -30,6 +30,7 @@ function tokenizestring(str, values)
 end
 
 ---- nilTable(table tableToNil) returns empty tableToNil
+local tsetn
 if XLoot.compat then
 	tsetn = function() end
 else

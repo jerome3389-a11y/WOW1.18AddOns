@@ -36,6 +36,7 @@ end
 -- returns: A list of sub-strings
 function QuickBind.SplitString(str, seperatorPattern)
     local tbl = {};
+    if not str then return tbl end
     local pattern = "(.-)" .. seperatorPattern;
     local lastEnd = 1;
     local s, e, cap = string.find(str, pattern, 1);
@@ -61,6 +62,7 @@ end
 -- tbl: The table to search in
 -- returns: True when the table contains the given string
 function QuickBind.FindInTable(str, tbl)
+    if not str or not tbl then return false end
     for k,v in pairs(tbl) do
         if string.find(str, v) then
             return true;
@@ -109,9 +111,11 @@ end
 -- Gets the name and number of the current button
 -- returns: The button's name and the button's number
 function QuickBind.GetButtonNameAndNumber()
+    if not QuickBind.LastButton or not QuickBind.LastButton:GetName() then return nil, nil end
     local buttonName = QuickBind.SplitString(QuickBind.LastButton:GetName(), "%d+")[1];
     local buttonNumber = QuickBind.SplitString(QuickBind.LastButton:GetName(), "%a+")[1];
-    
+    if not buttonName or not buttonNumber then return nil, nil end
+
     return buttonName, buttonNumber;
 end
 
@@ -136,7 +140,8 @@ function QuickBind.ResetBindingForButton()
         SetBinding(v);
 		need_save = true
     end
-    getglobal(QuickBind.LastButton:GetName().."HotKey"):SetText("");
+    local hotKey = getglobal(QuickBind.LastButton:GetName().."HotKey");
+    if hotKey then hotKey:SetText(""); end
 end
 
 -- Adds the given key to the currently selected button's binding
@@ -168,17 +173,21 @@ function QuickBind.AddKeyToBinding(key)
         key = "ALT-"..key;
     end
     
+    -- 该按键当前未绑定任何动作时 GetBindingAction 返回 nil，不能解析旧绑定
     local action = GetBindingAction(key);
-    local len = string.len(action);
-    
-    if string.sub(action, len - 1, len - 1) == "N" then
-        buttonName = string.sub(action, 0, len - 1);
-        buttonNumber = string.sub(action, len);
+    if action and action ~= "" then
+        local len = string.len(action);
+        if string.sub(action, len - 1, len - 1) == "N" then
+            buttonName = string.sub(action, 0, len - 1);
+            buttonNumber = string.sub(action, len);
+        else
+            buttonName = string.sub(action, 0, len - 2);
+            buttonNumber = string.sub(action, len - 1);
+        end
+        buttonName = QuickBind.Aliases2[buttonName];
     else
-        buttonName = string.sub(action, 0, len - 2);
-        buttonNumber = string.sub(action, len - 1);
+        buttonName = nil;
     end
-    buttonName = QuickBind.Aliases2[buttonName];
     
     local bindings = {GetBindingKey(binding)};
     for k,v in pairs(bindings) do
@@ -186,8 +195,9 @@ function QuickBind.AddKeyToBinding(key)
 		need_save = true
     end
     
-    if buttonName then
-        getglobal(buttonName..buttonNumber.."HotKey"):SetText("");
+    if buttonName and buttonNumber then
+        local oldHotKey = getglobal(buttonName..buttonNumber.."HotKey");
+        if oldHotKey then oldHotKey:SetText(""); end
     end
     
     SetBinding(key, binding);
