@@ -1,12 +1,11 @@
 ## Interface: 11800
 ## Title: zBar
-## Notes: 炽火动作条：自定义 5 条动作条的数量、横竖排列、透明度与快捷键绑定，带快速绑定功能，布局自由，命令 /zbar 打开设置。依赖：无（可选 Zero、Warmup）。
+## Notes: 炽火动作条：自定义 5 条动作条的数量、横竖排列、透明度与快捷键绑定，带快速绑定功能，布局自由，命令 /zbar 打开设置。依赖：无。
 ## Author: Zero Fire
 ## Version: 1.15
 ## SavedVariablesPerCharacter: zBar
-## OptionalDeps: Zero, !!Warmup
 ## Title-zhCN: |CFFDD66DD[界面]|RzBar炽火动作条
-## Notes-zhCN: 炽火动作条：自定义 5 条动作条的数量、横竖排列、透明度与快捷键绑定，带快速绑定功能，布局自由，命令 /zbar 打开设置。依赖：无（可选 Zero、Warmup）。
+## Notes-zhCN: 炽火动作条：自定义 5 条动作条的数量、横竖排列、透明度与快捷键绑定，带快速绑定功能，布局自由，命令 /zbar 打开设置。依赖：无。
 ## X-Repple: 界面
 ## Author-zhCN: 炽火 Zero ℃
 ## eMail: zero.flamy@gmail.com
