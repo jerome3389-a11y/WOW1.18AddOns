@@ -228,7 +228,7 @@ local function IsPlayerWithSamePetName(unit)
 		end
 	end
 
-	--rawData.IsPlayerWithSamePetName = false
+	rawData.IsPlayerWithSamePetName = false
 	return false
 end
 
@@ -249,7 +249,7 @@ local function SetFocusHealth(unit, isDead, hasPetFixRan)
 	data.power = isDead and 0 or UnitMana(unit)
 	data.maxPower = isDead and 0 or UnitManaMax(unit)
 
-    if MobHealthFrame then
+    if MobHealth3 then
         local min,max = MobHealth3:GetUnitHealth(unit, UnitHealth(unit), UnitHealthMax(unit))
         data.health = isDead and 0 or min
         data.maxHealth = isDead and 0 or max
@@ -414,7 +414,7 @@ do
 		-- If unit is enemy, only debuffs are deleted.
 		-- TODO continue only if buffList has changed
 
-		if rawData.health <= 0 then
+		if (rawData.health or 1) <= 0 then
 			return ClearBuffs(focusTargetName, false)
 		end
 
@@ -501,7 +501,7 @@ do
 		if plate and plate.nameplate then
 			if plate.raidicon and plate.raidicon:IsVisible() then
 				local ux, uy = plate.raidicon:GetTexCoord()
-				if ux and uy then
+				if ux and uy and RaidIconCoordinate[ux] then
 					data.raidIcon = RaidIconCoordinate[ux][uy]
 				end
 			end
@@ -520,7 +520,9 @@ do
 		-- Blizzard plates
 		if raidIcon and raidIcon:IsVisible() then
 			local ux, uy = raidIcon:GetTexCoord()
-			data.raidIcon = RaidIconCoordinate[ux][uy]
+			if ux and uy and RaidIconCoordinate[ux] then
+				data.raidIcon = RaidIconCoordinate[ux][uy]
+			end
 		end
 
 		local hp = health:GetValue() or 0
@@ -757,7 +759,9 @@ do
 			end
 		end
 		-- 如果name不为空 返回 去掉最后一个字符后的name，否则返回 去掉最后一个字符后的focusTargetName
-		local _name = strsub(name or focusTargetName, 1, -2)
+		-- GUID 不截断：截掉最后一位会破坏 GUID
+		local _name = name or focusTargetName
+		if _name and not string.find(_name, "^0x") then _name = strsub(_name, 1, -2) end
 		Focus:org_TargetByName(_name, false)
 		-- Case insensitive name will make the game target nearest enemy
 		-- instead of first unit rendered on screen, atleast on elysium
@@ -1128,7 +1132,7 @@ do
 	-- @tparam[opt=nil] string key
 	function Focus:ClearData(key)
 		if key then
-			data[key] = nil
+			rawData[key] = nil
 		else
 			for k, _ in pairs(rawData) do
 				if k == "eventsThrottle" then

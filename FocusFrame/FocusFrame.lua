@@ -445,7 +445,7 @@ do
 			info.isTitle = 1
 			------------------------------修改-----------------------------------
 			local name = Focus:GetName()
-			if string.find(name, "0x") then
+			if name and string.find(name, "0x") then
 				name = UnitName(name)
 			end
 			info.text = name
@@ -639,9 +639,11 @@ SlashCmdList.FOCUSOPTIONS = function(msg)
 		FocusFrameDB.targetCycles = x
 		print("Target cycles set to %d.", x)
 	elseif cmd == "reset" then
-		FocusFrameDB = { scale = 1, unlock = true }
+		FocusFrameDB = FocusFrameDB or {}
+		FocusFrameDB.scale, FocusFrameDB.unlock = 1, true
 		FocusFrame:SetScale(1)
 		FocusFrame:SetAlpha(1)
+		FocusFrame:ClearAllPoints()
 		FocusFrame:SetPoint("TOPLEFT", 250, -300)
 		FocusFrame:StopMovingOrSizing() -- trigger save
 		FSPELLCASTINGCOREstrictAuras = false

@@ -171,10 +171,11 @@ end
 -- 
 SlashCmdList.FMCAST = function(msg)
 	local space = strfind(msg or "", " ")
-	local marker = tonumber(strsub(msg, 1, space and (space-1)))
-	local ability = strsub(msg, (space and space + 1 or -1))
+	if not space then return end
+	local marker = tonumber(strsub(msg, 1, space - 1))
+	local ability = strsub(msg, space + 1)
 
-	if not ability then return end
+	if not ability or ability == "" then return end
 
 	if GetNumPartyMembers() <= 0 and GetNumRaidMembers() <= 0 then
 		return SlashCmdList.FCAST(ability)
