@@ -124,6 +124,12 @@ function Nampower:SavePerCharacterSettings()
 			settingData.set(settingData.get()) -- trigger the set function for each setting with the current value
 		end
 	end
+
+	for settingKey, settingData in pairs(Nampower.cmdtable.args.cast_options.args) do
+		if string.find(settingKey, "NP_") == 1 then
+			settingData.set(settingData.get()) -- trigger the set function for each setting with the current value
+		end
+	end
 end
 
 function Nampower:ApplySavedSettings()
@@ -155,6 +161,15 @@ function Nampower:ApplySavedSettings()
 	end
 
 	for settingKey, settingData in pairs(Nampower.cmdtable.args.qol_options.args) do
+		-- only apply settings that are prefixed with NP_
+		if string.find(settingKey, "NP_") == 1 then
+			if Nampower.db.profile[settingKey]~= nil then
+				settingData.set(Nampower.db.profile[settingKey])
+			end
+		end
+	end
+
+	for settingKey, settingData in pairs(Nampower.cmdtable.args.cast_options.args) do
 		-- only apply settings that are prefixed with NP_
 		if string.find(settingKey, "NP_") == 1 then
 			if Nampower.db.profile[settingKey]~= nil then
@@ -330,7 +345,7 @@ Nampower.cmdtable = {
 					max = 5000,
 					step = 50,
 					get = function()
-						return GetCVar("NP_SpellQueueWindowMs")
+						return tonumber(GetCVar("NP_SpellQueueWindowMs")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_SpellQueueWindowMs = v
@@ -346,7 +361,7 @@ Nampower.cmdtable = {
 					max = 5000,
 					step = 50,
 					get = function()
-						return GetCVar("NP_OnSwingBufferCooldownMs")
+						return tonumber(GetCVar("NP_OnSwingBufferCooldownMs")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_OnSwingBufferCooldownMs = v
@@ -362,7 +377,7 @@ Nampower.cmdtable = {
 					max = 5000,
 					step = 50,
 					get = function()
-						return GetCVar("NP_ChannelQueueWindowMs")
+						return tonumber(GetCVar("NP_ChannelQueueWindowMs")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_ChannelQueueWindowMs = v
@@ -378,7 +393,7 @@ Nampower.cmdtable = {
 					max = 5000,
 					step = 50,
 					get = function()
-						return GetCVar("NP_TargetingQueueWindowMs")
+						return tonumber(GetCVar("NP_TargetingQueueWindowMs")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_TargetingQueueWindowMs = v
@@ -394,7 +409,7 @@ Nampower.cmdtable = {
 					max = 5000,
 					step = 50,
 					get = function()
-						return GetCVar("NP_CooldownQueueWindowMs")
+						return tonumber(GetCVar("NP_CooldownQueueWindowMs")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_CooldownQueueWindowMs = v
@@ -551,7 +566,7 @@ Nampower.cmdtable = {
 					max = 300,
 					step = 1,
 					get = function()
-						return GetCVar("NP_MinBufferTimeMs")
+						return tonumber(GetCVar("NP_MinBufferTimeMs")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_MinBufferTimeMs = v
@@ -567,7 +582,7 @@ Nampower.cmdtable = {
 					max = 300,
 					step = 1,
 					get = function()
-						return GetCVar("NP_NonGcdBufferTimeMs")
+						return tonumber(GetCVar("NP_NonGcdBufferTimeMs")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_NonGcdBufferTimeMs = v
@@ -583,7 +598,7 @@ Nampower.cmdtable = {
 					max = 100,
 					step = 5,
 					get = function()
-						return GetCVar("NP_MaxBufferIncreaseMs")
+						return tonumber(GetCVar("NP_MaxBufferIncreaseMs")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_MaxBufferIncreaseMs = v
@@ -599,7 +614,7 @@ Nampower.cmdtable = {
 					max = 100,
 					step = 1,
 					get = function()
-						return GetCVar("NP_ChannelLatencyReductionPercentage")
+						return tonumber(GetCVar("NP_ChannelLatencyReductionPercentage")) or 0
 					end,
 					set = function(v)
 						Nampower.db.profile.NP_ChannelLatencyReductionPercentage = v
@@ -707,7 +722,7 @@ if Nampower:HasMinimumVersion(2, 8, 6) then
 		max = 200,
 		step = 1,
 		get = function()
-			return GetCVar("NP_NameplateDistance")
+			return tonumber(GetCVar("NP_NameplateDistance")) or 0
 		end,
 		set = function(v)
 			Nampower.db.profile.NP_NameplateDistance = v

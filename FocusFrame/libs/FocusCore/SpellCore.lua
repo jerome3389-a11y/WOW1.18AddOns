@@ -75,7 +75,7 @@ buff.create = function(tar, t, s, buffType, factor, time, texture, debuff, magic
 		timeStart   = time,
 		timeEnd     = 0, -- TODO remove
 		prio        = buffType.prio or 0,
-		border      = FOCUS_BORDER_DEBUFFS_COLOR[buffType.type],
+		border      = FOCUS_BORDER_DEBUFFS_COLOR[buffType.type] or FOCUS_BORDER_DEBUFFS_COLOR["none"],
 		display     = true,	-- TODO remove
 		btype       = debuff,
 		debuffType  = buffType.type,
@@ -96,12 +96,10 @@ local getTimeMinusPing = function()
 end
 
 local removeExpiredTableEntries = function(time, tab)
-	local i = 1
-	for k, v in pairs(tab) do
-		if time > v.timeEnd then
+	for i = table.getn(tab), 1, -1 do
+		if time > tab[i].timeEnd then
 			tremove(tab, i)
 		end
-		i = i + 1
 	end
 end
 
