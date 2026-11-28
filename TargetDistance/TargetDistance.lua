@@ -237,10 +237,18 @@ local function SetDistanceText()
           iplay = 1
         else
           local meleeDistance = UnitXP("distanceBetween", unit, "target", "meleeAutoAttack")
-          if meleeDistance == 0 then
+          if meleeDistance == nil then
+            -- 近战距离未知：不进“盲区/打脸”分支，只显示距离
+            iplay = 1
+            setTextColor(distanceText, distance, nil, TargetDistanceCharDB.fontColor)
+          elseif meleeDistance == 0 then
             local behind = UnitXP("behind", unit, "target")
 
-            if behind then
+            if behind == nil then
+              -- 前后未知：不进“打脸”分支，只显示距离
+              iplay = 1
+              setTextColor(distanceText, distance, nil, TargetDistanceCharDB.fontColor)
+            elseif behind then
               text = "近战\n" .. text
               setTextColor(distanceText, distance, true, TargetDistanceCharDB.fontColor)
               iplay = 1
@@ -253,8 +261,8 @@ local function SetDistanceText()
                   local ttime = GetTime()
                   if UnitAffectingCombat("player") and (
                     not TargetDistanceCharDB.playFaceWarningSoundOnlyGroup
-                    or GetNumPartyMembers() > 2
-                    or GetNumRaidMembers() > 2
+                    or GetNumPartyMembers() > 0
+                    or GetNumRaidMembers() > 0
                   ) then
                     if TargetDistanceCharDB.intelligentPlayFaceWarningSound then
                       if iplay then
@@ -274,7 +282,7 @@ local function SetDistanceText()
           else
             iplay = 1
 
-            if unitClass == "猎人" then
+            if unitClass == "猎人" or string.lower(unitClass) == "hunter" then
               text = "盲区\n" .. text
             end
             setTextColor(distanceText, distance, nil, TargetDistanceCharDB.fontColor)
@@ -395,9 +403,9 @@ local function OnEvent()
       DWClassic.onPlayerTargetChanged()
     end
   elseif event == "ACTIONBAR_SLOT_CHANGED" then
-    DWClassic.onActionbarSlotChanged(arg1)
+    if DWClassic then DWClassic.onActionbarSlotChanged(arg1) end
   elseif event == "CHARACTER_POINTS_CHANGED" then
-    DWClassic.onTalentChanged()
+    if DWClassic then DWClassic.onTalentChanged() end
   elseif event == "PLAYER_ENTERING_WORLD" then
     if not TargetDistance.unitxp then
       if DWClassic then DWClassic.onPlayerEnteringWorld() end

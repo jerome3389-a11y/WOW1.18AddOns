@@ -181,7 +181,7 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 			S_icon = dir .. DefaultIcons[GetBarText]
 		elseif string.find(GetBarText, "打开") then
 			S_icon = dir .. "Spell_Nature_MoonKey"
-		elseif string.byte(GetBarText) < 127 then
+		elseif (string.byte(GetBarText) or 127) < 127 then -- empty text: string.byte returns nil
 			S_icon = dir .. "INV_Misc_QuestionMark"
 		end
 

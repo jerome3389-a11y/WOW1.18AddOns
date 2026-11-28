@@ -63,9 +63,7 @@ end)
 mainFrame:SetScript("OnDragStop", function()
   this:StopMovingOrSizing()
   local _, _, _, x, y = this:GetPoint()
-  local xx = x - mainFrame:GetWidth() / 2
-  local yy = y - mainFrame:GetHeight() / 2
-  mainFrame:SetPoint("CENTER", WorldFrame, "CENTER", xx, yy)
+  mainFrame:SetPoint("CENTER", WorldFrame, "CENTER", x, y)
 end)
 
 mainFrame.closeBtn = CreateFrame("Button", "TargetDistanceConfigFrameCloseButton", mainFrame, "UIPanelCloseButton")
@@ -178,7 +176,7 @@ local createConfigRadioGroup = function(name, text, options, cols, hook)
     -- cb:SetFrameLevel(21)
     getglobal(cb:GetName() .. "Text"):SetText(option.text)
     cb.ovalue = option.value
-    local colNum = i - math.floor(i / cols) * cols
+    local colNum = math.mod(i - 1, cols)
     local x = 10 + cbWidth * colNum - 1
 
     cb:SetPoint("TOPLEFT", config, "TOPLEFT", x, top)
@@ -190,7 +188,7 @@ local createConfigRadioGroup = function(name, text, options, cols, hook)
       end
     end)
 
-    if colNum == cols then
+    if colNum == cols - 1 then
       top = top - 24
     end
     table.insert(label.cbs, cb)
@@ -209,6 +207,7 @@ local createConfigRadioGroup = function(name, text, options, cols, hook)
 end
 
 local function createConfigColor(name, text, hook, offsetX, nowrap)
+  if not TargetDistanceCharDB[name] then TargetDistanceCharDB[name] = { 1, 1, 1 } end
   local value = TargetDistanceCharDB[name]
   local namePascal = capitalize_first_letter(name)
   local colorBtn = CreateFrame("Button", config:GetName() .. "Color" .. namePascal, config)
@@ -245,7 +244,7 @@ local function createConfigColor(name, text, hook, offsetX, nowrap)
         TargetDistanceCharDB[name] = previousValues
         colorBtn.texture:SetTexture(unpack(previousValues))
         if type(hook) == 'function' then
-          hook(unpack(previousValues))
+          hook(previousValues)
         end
       end
     end;
@@ -257,7 +256,7 @@ local function createConfigColor(name, text, hook, offsetX, nowrap)
     top = top - 30
   end
   colorBtn.setVal = function(v)
-    colorBtn.texture:SetTexture(unpack(v))
+    colorBtn.texture:SetTexture(unpack(v or { 1, 1, 1 }))
   end
 
   TargetDistance.configItemsMap[name] = colorBtn
@@ -290,6 +289,10 @@ local function createConfigSlider(name, text, minValue, maxValue, step, hook, of
       hook(this:GetValue())
     end
   end)
+  slider.setVal = function(v)
+    slider:SetValue(v)
+  end
+  TargetDistance.configItemsMap[name] = slider
   if not nowrap then
     top = top - 50
   end

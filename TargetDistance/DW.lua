@@ -282,6 +282,7 @@ local cRange = function(eClass, talentName, baseRange, points)
   local rangeTalentMap = increaseRangeTalentMap[eClass]
   if rangeTalentMap then
     local talentInfo = rangeTalentMap[talentName]
+    if not talentInfo then return baseRange end
     local tName = GetTalentInfo(talentInfo.pos[1], talentInfo.pos[2])
     if tName ~= talentName then
       local tab, index = findTalentPos(talentName)
@@ -309,7 +310,7 @@ local cRange = function(eClass, talentName, baseRange, points)
 end
 
 local updateDistanceTextColor = function(maxdis, mindis)
-  local r, g, b
+  local r, g, b = 1, 1, 1
   if (DW_PLAYER_CLASS == "HUNTER") then
     if (maxdis <= 5) then
       r, g, b = 1, 1, 0
@@ -719,9 +720,12 @@ local getActionSpellInfo = function(slot)
           otherDetectRangeActions[spellName].yards
     end
 
-    local detectSpellInfo = detectRangeSpells[DW_PLAYER_CLASS][spellName]
+    if not DW_PLAYER_CLASS then return end
+    local classSpells = detectRangeSpells[DW_PLAYER_CLASS]
+    if not classSpells then return end
+    local detectSpellInfo = classSpells[spellName]
 
-    if not DW_PLAYER_CLASS or not detectSpellInfo then return end
+    if not detectSpellInfo then return end
     for i = 1, 30 do
       local rightFontstring = getglobal(dwtooltip:GetName() .. "TextRight" .. i)
       if rightFontstring then
@@ -885,6 +889,8 @@ DWClassic.onTick = function()
   else
     DWClassic.min = DWClassic.min - DW_RANGE_MODIFYER;
   end
+  DWClassic.min = math.max(DWClassic.min, 0)
+  DWClassic.max = math.max(DWClassic.max, 0)
 
   -- 经过以上步骤，30码以上的技能已经没有意义
 
@@ -915,7 +921,7 @@ DWClassic.onTick = function()
             if DWClassic.max > options.ranges[1] then
               DWClassic.max = options.ranges[1]
             end
-            if DWClassic.min > options.ranges[2] then
+            if DWClassic.min < options.ranges[2] then
               DWClassic.min = options.ranges[2]
             end
           else

@@ -78,13 +78,16 @@ SuperAPI.cmdtable = {
 			desc = "Allows you to click through corpses to loot corpses underneath them.",
 			order = 20,
 			get = function()
+				if not Clickthrough then return SuperAPI.db.profile.clickthrough end
 				return Clickthrough() == 1
 			end,
 			set = function(v)
-				if v == true then
-					Clickthrough(1)
-				else
-					Clickthrough(0)
+				if Clickthrough then
+					if v == true then
+						Clickthrough(1)
+					else
+						Clickthrough(0)
+					end
 				end
 				SuperAPI.db.profile.clickthrough = v
 			end,
@@ -98,7 +101,7 @@ SuperAPI.cmdtable = {
 			max = 3.14,
 			step = 0.05,
 			get = function()
-				return GetCVar("FoV")
+				return tonumber(GetCVar("FoV"))
 			end,
 			set = function(v)
 				SetCVar("FoV", v)
@@ -189,7 +192,7 @@ deuce.consoleCmd = not deuce.hasFuBar
 
 SuperAPIOptions = AceLibrary("AceAddon-2.0"):new("AceDB-2.0", "FuBarPlugin-2.0")
 SuperAPIOptions.name = "FuBar - SuperAPI"
-SuperAPIOptions:RegisterDB("SuperAPIDB")
+SuperAPIOptions:RegisterDB("SuperAPIOptionsDB")
 SuperAPIOptions.hasIcon = "Interface\\Icons\\inv_misc_book_06"
 SuperAPIOptions.defaultMinimapPosition = 180
 SuperAPIOptions.independentProfile = true

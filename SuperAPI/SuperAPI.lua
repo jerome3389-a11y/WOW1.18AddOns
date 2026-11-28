@@ -6,8 +6,6 @@ if not SUPERWOW_VERSION then
 	return
 end
 
-SUPERAPI_ContainerItemsTable = {}
-
 SuperAPI = AceLibrary("AceAddon-2.0"):new("AceEvent-2.0", "AceDebug-2.0", "AceModuleCore-2.0", "AceConsole-2.0", "AceDB-2.0", "AceHook-2.1")
 SuperAPI:RegisterDB("SuperAPIDB")
 SuperAPI.frame = CreateFrame("Frame", "SuperAPI", UIParent)
@@ -40,32 +38,12 @@ function SuperAPI:OnEnable()
 	CombatText_AddMessage = SuperAPI.CombatText_AddMessage
 	
 
-	-- SuperAPI.frame:RegisterEvent("BAG_UPDATE")
-	-- SuperAPI.frame:RegisterEvent("BAG_UPDATE_COOLDOWN")
-	SuperAPI.frame:SetScript("OnEvent", SuperAPI.OnEvent)
-
 	-- this chatcommand is empty. It is essential for showing tooltips of macros
 	-- the format for showing a tooltip on a macro is EXACTLY this: /tooltip spell:spellid and then skip line
 	SLASH_MACROTOOLTIP1 = "/tooltip"
 	SlashCmdList["MACROTOOLTIP"] = function(cmd)
 	end
 	DEFAULT_CHAT_FRAME:AddMessage("|cffffcc00SuperAPI|cffffaaaa Loaded.  Check the minimap icon for options.")
-end
-
-function SuperAPI:OnEvent()
-	if (event == "BAG_UPDATE_COOLDOWN" or event == "BAG_UPDATE") then
-		SUPERAPI_ContainerItemsTable = {}
-		for ibag = 0, 4 do
-			for islot = 1, GetContainerNumSlots(ibag) do
-				local bagitemlink = GetContainerItemLink(ibag, islot)
-				if bagitemlink then
-					local _, _, bagitemID = strfind(bagitemlink, "item:(%d+)")
-					bagitemID = tonumber(bagitemID)
-					SUPERAPI_ContainerItemsTable[bagitemID] = { bag = ibag; slot = islot }
-				end
-			end
-		end
-	end
 end
 
 -- HOOKS --
@@ -79,7 +57,8 @@ end
 
 -- reformat "Enchant" itemlinks to better supported "Spell" itemlinks
 SuperAPI.SetItemRef = function(link, text, button)
-	link = gsub(link, "spell:", "enchant:")
+	if not link then return end
+	link = gsub(link, "enchant:", "spell:")
 	SuperAPI.SetItemRefOriginal(link, text, button)
 end
 
@@ -99,16 +78,21 @@ SuperAPI.SetItemButtonCount = function(button, count)
 	if not button or not count then
 		return SuperAPI.SetItemButtonCountOriginal(button, count)
 	end
+	local buttonName = button:GetName()
+	local countFrame = buttonName and getglobal(buttonName .. "Count")
+	if not countFrame then
+		return SuperAPI.SetItemButtonCountOriginal(button, count)
+	end
 	if (count < 0) then
 		if (count < -999) then
-			getglobal(button:GetName() .. "Count"):SetText("*");
+			countFrame:SetText("*");
 		else
-			getglobal(button:GetName() .. "Count"):SetText(-count);
+			countFrame:SetText(-count);
 		end
-		getglobal(button:GetName() .. "Count"):Show();
-		getglobal(button:GetName() .. "Count"):SetFontObject(NumberFontNormalYellow);
+		countFrame:Show();
+		countFrame:SetFontObject(NumberFontNormalYellow);
 	else
-		getglobal(button:GetName() .. "Count"):SetFontObject(NumberFontNormal);
+		countFrame:SetFontObject(NumberFontNormal);
 		SuperAPI.SetItemButtonCountOriginal(button, count)
 	end
 end
@@ -145,8 +129,8 @@ end
 -- Fix scrolling combat text healer name
 SuperAPI.CombatText_AddMessage = function(message, scrollFunction, r, g, b, displayType, isStaggered)
 	local newMessage = gsub(message, "(%s%[)(0x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x)(%])", function(bracket1, hex, bracket2)
-		if UnitIsUnit(hex, "player") then return nil
-		else return " ["..UnitName(hex).."]" end
+		if UnitIsUnit(hex, "player") then return " [" .. (UnitName(hex) or UnitName("player") or "") .. "]"
+		else return " [" .. (UnitName(hex) or "") .. "]" end
 	end)
 	return SuperAPI.CombatText_AddMessageOriginal(newMessage, scrollFunction, r, g, b, displayType, isStaggered)
 end

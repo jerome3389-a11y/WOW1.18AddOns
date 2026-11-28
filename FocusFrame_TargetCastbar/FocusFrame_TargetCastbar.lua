@@ -1,12 +1,17 @@
 local _G = getfenv(0)
 
 -- Check if using incompatible FocusFrame version
-local version = string.gsub(GetAddOnMetadata("FocusFrame", "version"), "%W", "")
-if tonumber(version) <= 122 then
+local version = GetAddOnMetadata("FocusFrame", "version")
+local v = version and tonumber(string.gsub(version, "%W", ""))
+if v and v <= 122 then
     return DEFAULT_CHAT_FRAME:AddMessage("|cffFF0000TargetCastbar requires FocusFrame v1.2.3+ to work.|r")
 end
 
-local Focus = assert(_G.FocusCore, "FocusCore not loaded.")
+local Focus = _G.FocusCore
+if not Focus then
+    DEFAULT_CHAT_FRAME:AddMessage("|cffFF0000TargetCastbar requires FocusCore to work.|r")
+    return
+end
 
 if not FocusCastbarShow then
     FocusCastbarShow = true
@@ -17,7 +22,7 @@ end
 
 -- If you want to disable this module's nameplate castbars, type in chat " /run TargetCastbarShow = false "
 
-if not SetAutoloot then
+if not SpellInfo then
     local function CastingBarOnUpdate()
         local castbar = _G.Target_CastingBar
         if not UnitExists("target") then return end
@@ -37,7 +42,6 @@ if not SetAutoloot then
             if not castbar:IsVisible() or castbar.text:GetText() ~= cast.spell then
                 castbar.text:SetText(cast.spell)
                 castbar.icon:SetTexture(cast.icon)
-                castbar:SetAlpha(castbar:GetAlpha())
                 castbar:Show()
             end
         else

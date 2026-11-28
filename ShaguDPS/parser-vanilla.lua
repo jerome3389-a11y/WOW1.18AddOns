@@ -2,7 +2,7 @@ local parser = ShaguDPS.parser
 
 -- sanitize, cache and convert patterns into gfind compatible ones
 local sanitize_cache = {}
-function sanitize(pattern)
+local function sanitize(pattern)
   if not sanitize_cache[pattern] then
     local ret = pattern
     -- escape magic characters
@@ -24,7 +24,7 @@ end
 
 -- find, cache and return the indexes of a regex pattern
 local capture_cache = {}
-function captures(pat)
+local function captures(pat)
   local r = capture_cache
   if not r[pat] then
     -- set default to nil
@@ -45,10 +45,10 @@ end
 
 -- same as string.find but aware of up to 5 capture indexes
 local ra, rb, rc, rd, re
-function cfind(str, pat)
+local function cfind(str, pat)
   -- read capture indexes
   local a, b, c, d, e = captures(pat)
-  local match, num, va, vb, vc, vd, ve = string.find(str, sanitize(pat))
+  local match, num, va, vb, vc, vd, ve = string.find(str, "^" .. sanitize(pat) .. "$")
 
   -- put entries into the proper return values
   ra = e == 1 and ve or d == 1 and vd or c == 1 and vc or b == 1 and vb or va
@@ -208,7 +208,7 @@ local combatlog_strings = {
   },
   { -- %s's %s crits %s for %d.
     SPELLLOGCRITOTHEROTHER, function(d, source, attack, target, value, school)
-      return source, attack, target, value, school, "damage"
+      return source, attack, target, value, d.school, "damage"
     end
   },
   { -- %s suffers %d %s damage from %s's %s.
@@ -361,12 +361,14 @@ parser:SetScript("OnEvent", function()
   defaults.spell  = UNKNOWN
   defaults.value = 0
 
-  -- detection on all damage sources
-  for id, data in pairs(combatlog_strings) do
-    local result, _, a1, a2, a3, a4, a5 = cfind(arg1, data[1])
+  -- detection on all damage sources (definition order: school patterns first)
+  for _, data in ipairs(combatlog_strings) do
+    if data[1] then
+      local result, _, a1, a2, a3, a4, a5 = cfind(arg1, data[1])
 
-    if result then
-      return parser:AddData(data[2](defaults, a1, a2, a3, a4, a5))
+      if result then
+        return parser:AddData(data[2](defaults, a1, a2, a3, a4, a5))
+      end
     end
   end
 end)

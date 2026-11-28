@@ -160,23 +160,27 @@ function UnitXP_SP3_detoured_CombatText_AddMessage(message, scrollFunction, r, g
         if SUPERWOW_VERSION then
             message = gsub(message, "(%s%[)(0x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x)(%])", function(bracket1, hex, bracket2)
                 if UnitIsUnit(hex, "player") then
-                    return nil;
+                    return " [" .. (UnitName(hex) or UnitName("player") or "") .. "]";
                 else
-                    return " [" .. UnitName(hex) .. "]";
+                    return " [" .. (UnitName(hex) or "") .. "]";
                 end
             end);
         end
 
+        local ok = false;
         if displayType == "crit" then
-            pcall(UnitXP, "addCombatText", "crit", message, r, g, b);
+            ok = pcall(UnitXP, "addCombatText", "crit", message, r, g, b);
         else
             if COMBAT_TEXT_FLOAT_MODE == "1" then
-                pcall(UnitXP, "addCombatText", "normal", message, r, g, b);
+                ok = pcall(UnitXP, "addCombatText", "normal", message, r, g, b);
             elseif COMBAT_TEXT_FLOAT_MODE == "2" then
-                pcall(UnitXP, "addCombatText", "downward", message, r, g, b);
+                ok = pcall(UnitXP, "addCombatText", "downward", message, r, g, b);
             else
-                pcall(UnitXP, "addCombatText", "arc", message, r, g, b);
+                ok = pcall(UnitXP, "addCombatText", "arc", message, r, g, b);
             end
+        end
+        if not ok and original_CombatText_AddMessage ~= nil then
+            return original_CombatText_AddMessage(message, scrollFunction, r, g, b, displayType, isStaggered);
         end
         return nil;
     else
@@ -457,28 +461,31 @@ function UnitXP_SP3_resetCamera()
 end
 
 function UnitXP_SP3_leftPlayer()
-    return UnitXP_SP3_setCameraHorizontalDisplacement(UnitXP_SP3_Addon["cameraHorizontalDisplacement"] + 0.11);
+    return UnitXP_SP3_setCameraHorizontalDisplacement((UnitXP_SP3_Addon["cameraHorizontalDisplacement"] or 0) + 0.11);
 end
 
 function UnitXP_SP3_rightPlayer()
-    return UnitXP_SP3_setCameraHorizontalDisplacement(UnitXP_SP3_Addon["cameraHorizontalDisplacement"] - 0.11);
+    return UnitXP_SP3_setCameraHorizontalDisplacement((UnitXP_SP3_Addon["cameraHorizontalDisplacement"] or 0) - 0.11);
 end
 
 function UnitXP_SP3_raiseCameraHeight()
-    return UnitXP_SP3_setCameraHeight(UnitXP_SP3_Addon["cameraHeight"] + 0.11);
+    return UnitXP_SP3_setCameraHeight((UnitXP_SP3_Addon["cameraHeight"] or 0) + 0.11);
 end
 
 function UnitXP_SP3_lowerCameraHeight()
-    return UnitXP_SP3_setCameraHeight(UnitXP_SP3_Addon["cameraHeight"] - 0.11);
+    return UnitXP_SP3_setCameraHeight((UnitXP_SP3_Addon["cameraHeight"] or 0) - 0.11);
 end
 
 function UnitXP_SP3_cameraPitchUp()
-    return UnitXP_SP3_setCameraPitch(UnitXP_SP3_Addon["cameraPitch"] + 0.011);
+    return UnitXP_SP3_setCameraPitch((UnitXP_SP3_Addon["cameraPitch"] or 0) + 0.011);
 end
 
 function UnitXP_SP3_cameraPitchDown()
-    return UnitXP_SP3_setCameraPitch(UnitXP_SP3_Addon["cameraPitch"] - 0.011);
+    return UnitXP_SP3_setCameraPitch((UnitXP_SP3_Addon["cameraPitch"] or 0) - 0.011);
 end
+
+-- last applied notify-event sets (signature strings), for change detection in reloadConfig
+local UnitXP_SP3_lastNotifySig = {};
 
 local function UnitXP_SP3_reloadConfig()
     UnitXP_SP3_FPScap(UnitXP_SP3_Addon["FPScap"]);
@@ -600,29 +607,36 @@ local function UnitXP_SP3_reloadConfig()
         xpsp3_checkButton_weatherAlwaysClear:SetChecked(false);
     end
 
-    for ev, v in pairs(UnitXP_SP3_Addon["notify_flashTaskbarIcon"]) do
-        xpsp3Frame:UnregisterEvent(ev);
+    -- notify: checkbox reflects "any true" (computed once, not inside the pairs loop);
+    -- events are re-registered only when the set actually changed.
+    local function notifySignature(t)
+        local names = {};
+        for ev, v in pairs(t) do
+            if v == true then table.insert(names, ev); end
+        end
+        table.sort(names);
+        return table.concat(names, ",");
     end
-    for ev, v in pairs(UnitXP_SP3_Addon["notify_playSystemDefaultSound"]) do
-        xpsp3Frame:UnregisterEvent(ev);
-    end
-
-    for ev, v in pairs(UnitXP_SP3_Addon["notify_flashTaskbarIcon"]) do
-        if v == true then
-            xpsp3Frame:RegisterEvent(ev);
-            xpsp3_checkButton_notify_flashTaskbarIcon:SetChecked(true);
-        else
-            xpsp3_checkButton_notify_flashTaskbarIcon:SetChecked(false);
+    local function applyNotify(key, checkbox)
+        local t = UnitXP_SP3_Addon[key];
+        local any = false;
+        for ev, v in pairs(t) do
+            if v == true then any = true; break; end
+        end
+        checkbox:SetChecked(any);
+        local sig = notifySignature(t);
+        if sig ~= UnitXP_SP3_lastNotifySig[key] then
+            for ev, v in pairs(t) do
+                xpsp3Frame:UnregisterEvent(ev);
+            end
+            for ev, v in pairs(t) do
+                if v == true then xpsp3Frame:RegisterEvent(ev); end
+            end
+            UnitXP_SP3_lastNotifySig[key] = sig;
         end
     end
-    for ev, v in pairs(UnitXP_SP3_Addon["notify_playSystemDefaultSound"]) do
-        if v == true then
-            xpsp3Frame:RegisterEvent(ev);
-            xpsp3_checkButton_notify_playSystemDefaultSound:SetChecked(true);
-        else
-            xpsp3_checkButton_notify_playSystemDefaultSound:SetChecked(false);
-        end
-    end
+    applyNotify("notify_flashTaskbarIcon", xpsp3_checkButton_notify_flashTaskbarIcon);
+    applyNotify("notify_playSystemDefaultSound", xpsp3_checkButton_notify_playSystemDefaultSound);
 
 end
 
@@ -913,7 +927,9 @@ function UnitXP_SP3_OnEvent(event)
         xpsp3Frame:RegisterEvent("PLAYER_LOGIN");
         return;
     elseif event == "PLAYER_LOGIN" then
-        if pcall(UnitXP, "nop", "nop") == true then
+        local dllOk, dllLoaded = pcall(UnitXP, "nop", "nop");
+        if dllOk and dllLoaded then
+            lastRecordedPartyMembers = GetNumPartyMembers();
             UnitXP_SP3_reloadConfig();
             xpsp3Frame:RegisterEvent("PLAYER_ENTERING_WORLD");
             xpsp3Frame:RegisterEvent("PLAYER_LEAVING_WORLD");
@@ -934,7 +950,8 @@ function UnitXP_SP3_OnEvent(event)
         -- Chat Command
         SLASH_UNITXP1 = "/unitxp";
         SlashCmdList["UNITXP"] = function()
-            if pcall(UnitXP, "nop", "nop") == true then
+            local dllOk, dllLoaded = pcall(UnitXP, "nop", "nop");
+            if dllOk and dllLoaded then
                 if xpsp3Frame:IsShown() then
                     PlaySound("igMainMenuContinue");
                     xpsp3Frame:Hide();
@@ -961,7 +978,8 @@ function UnitXP_SP3_OnEvent(event)
 
         local iconData = libData:NewDataObject("UnitXP SP3 icon data", {
             OnClick = function()
-                if pcall(UnitXP, "nop", "nop") == true then
+                local dllOk, dllLoaded = pcall(UnitXP, "nop", "nop");
+                if dllOk and dllLoaded then
                     if xpsp3Frame:IsShown() then
                         PlaySound("igMainMenuContinue");
                         xpsp3Frame:Hide();
@@ -987,12 +1005,18 @@ function UnitXP_SP3_OnEvent(event)
         local test2 = pcall(UnitXP, "backgroundFPScap", UnitXP_SP3_Addon["backgroundFPScap"]);
 
         if not test then
-            UnitXP_SP3_Print(
-                "UnitXP_SP3.dll failed to execute \"FPScap\". You might need to update UnitXP_SP3.dll to support this method.");
+            if not skipUpdateMessage then
+                skipUpdateMessage = true;
+                UnitXP_SP3_Print(
+                    "UnitXP_SP3.dll failed to execute \"FPScap\". You might need to update UnitXP_SP3.dll to support this method.");
+            end
         end
         if not test2 then
-            UnitXP_SP3_Print(
-                "UnitXP_SP3.dll failed to execute \"backgroundFPScap\". You might need to update UnitXP_SP3.dll to support this method.");
+            if not skipUpdateMessage then
+                skipUpdateMessage = true;
+                UnitXP_SP3_Print(
+                    "UnitXP_SP3.dll failed to execute \"backgroundFPScap\". You might need to update UnitXP_SP3.dll to support this method.");
+            end
         end
         return;
     elseif event == "PLAYER_LEAVING_WORLD" then

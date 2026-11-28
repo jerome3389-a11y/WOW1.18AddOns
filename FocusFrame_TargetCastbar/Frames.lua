@@ -75,9 +75,12 @@ end
 -- 创建目标施法条
 local castbar = CreateCastBar(TargetFrame, "Target_CastingBar", 151, 13, "BOTTOMLEFT", "BOTTOMLEFT", 15, -60)
 
--- 创建焦点施法条
-local Focuscastbar = CreateCastBar(FocusFrame, "Focus_CastingBar", 151, 13, "BOTTOMLEFT", "BOTTOMLEFT", 15, -60)
+-- 创建焦点施法条（FocusFrame 未加载时不建，避免挂到 UIParent 上成野条）
+local Focuscastbar
+if FocusFrame then
+    Focuscastbar = CreateCastBar(FocusFrame, "Focus_CastingBar", 151, 13, "BOTTOMLEFT", "BOTTOMLEFT", 15, -60)
+end
 
-if FocusFrameDB.strictAuras then
+if FocusFrameDB and FocusFrameDB.strictAuras then
     DEFAULT_CHAT_FRAME:AddMessage("Warn: TargetCastbar doesn't work with strict auras enabled.")
 end

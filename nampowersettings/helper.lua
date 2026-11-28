@@ -34,14 +34,21 @@ local function GetSpellMod(num)
 	return modifierTypes[num] or "UNKNOWN"
 end
 
-function PrintTable(tbl, indent)
+function PrintTable(tbl, indent, seen)
+	if type(tbl) ~= "table" then return end
 	indent = indent or 0
+	seen = seen or {}
+	if seen[tbl] then
+		print(string.rep("  ", indent) .. "(already shown, skipping cycle)")
+		return
+	end
+	seen[tbl] = true
 	local prefix = string.rep("  ", indent)
 
 	for k, v in pairs(tbl) do
 		if type(v) == "table" then
 			print(prefix .. tostring(k) .. ":")
-			PrintTable(v, indent + 1)
+			PrintTable(v, indent + 1, seen)
 		else
 			print(prefix .. tostring(k) .. ": " .. tostring(v))
 		end
@@ -49,14 +56,21 @@ function PrintTable(tbl, indent)
 end
 
 if CombatLogAdd then
-	function PrintTableToCombatLog(tbl, indent)
+	function PrintTableToCombatLog(tbl, indent, seen)
+		if type(tbl) ~= "table" then return end
 		indent = indent or 0
+		seen = seen or {}
+		if seen[tbl] then
+			CombatLogAdd(string.rep("  ", indent) .. "(already shown, skipping cycle)")
+			return
+		end
+		seen[tbl] = true
 		local prefix = string.rep("  ", indent)
 
 		for k, v in pairs(tbl) do
 			if type(v) == "table" then
 				CombatLogAdd(prefix .. tostring(k) .. ":")
-				PrintTableToCombatLog(v, indent + 1)
+				PrintTableToCombatLog(v, indent + 1, seen)
 			else
 				CombatLogAdd(prefix .. tostring(k) .. ": " .. tostring(v))
 			end
@@ -94,7 +108,7 @@ end
 function PrintSpellMods(spellId)
 	for i = 0, 28 do
 		local flatMod, percentMod, ret = GetSpellModifiers(spellId, i)
-		if ret > 0 then
+		if ret and ret > 0 then
 			print(GetSpellMod(i) .. " (" .. tostring(i) .. "): flat:" .. tostring(flatMod) .. " percent:" .. tostring(percentMod))
 		end
 	end
@@ -133,7 +147,7 @@ function LogEquippedItems()
 		target = "target"
 	end
 	local data = GetEquippedItems(target)
-	PrintTableToCombatLog(data)
+	if PrintTableToCombatLog then PrintTableToCombatLog(data) end
 end
 
 function PrintBagItems()
@@ -143,7 +157,7 @@ end
 
 function LogBagItems()
 	local data = GetBagItems()
-	PrintTableToCombatLog(data)
+	if PrintTableToCombatLog then PrintTableToCombatLog(data) end
 end
 
 if not Nampower or not Nampower:HasMinimumVersion(2, 17, 0) then

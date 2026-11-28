@@ -5,7 +5,6 @@ local parser = ShaguDPS.parser
 
 local config = ShaguDPS.config
 local textures = ShaguDPS.textures
-local playerClasses = ShaguDPS.playerClasses
 
 -- Load settings on Login
 settings:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -15,6 +14,9 @@ settings:SetScript("OnEvent", function()
       config[k] = v
     end
     if type(config.view) ~= "number" or config.view < 1 or config.view > 4 then config.view = 1 end
+    if type(config.bars) ~= "number" or config.bars < 1 then config.bars = 8 end
+    if type(config.width) ~= "number" or config.width < 1 then config.width = 180 end
+    if type(config.height) ~= "number" or config.height < 1 then config.height = 15 end
   end
 
   ShaguDPS_Config = config

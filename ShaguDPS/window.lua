@@ -10,7 +10,6 @@ local config = ShaguDPS.config
 local internals = ShaguDPS.internals
 
 local textures = ShaguDPS.textures
-local spairs = ShaguDPS.spairs
 local round = ShaguDPS.round
 
 local scroll = 0
@@ -143,6 +142,7 @@ local sort_algorithms = {
     else
       if tonumber(t[b]) and tonumber(t[a]) then return t[b] < t[a] end
     end
+    return false
   end
 }
 
@@ -192,8 +192,10 @@ end
 local function barTooltipShow()
   GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
 
-  local value = segment[this.unit]["_sum"]
-  local persec = round(segment[this.unit]["_sum"] / segment[this.unit]["_ctime"], 1)
+  local u = segment[this.unit]
+  if not u then return end
+  local value = u["_sum"]
+  local persec = round(u["_sum"] / u["_ctime"], 1)
 
   GameTooltip:AddLine(this.title .. ":")
 
@@ -201,8 +203,8 @@ local function barTooltipShow()
     GameTooltip:AddDoubleLine("|cffffffff平均伤害", "|cffffffff" .. value)
     GameTooltip:AddDoubleLine("|cffffffff当前伤害", "|cffffffff" .. persec)
   elseif config.view == 3 or config.view == 4 then
-    local evalue = segment[this.unit]["_esum"]
-    local epersec = round(segment[this.unit]["_esum"] / segment[this.unit]["_ctime"], 1)
+    local evalue = u["_esum"] or 0
+    local epersec = round(evalue / u["_ctime"], 1)
 
     GameTooltip:AddDoubleLine("|cffffffff治疗", "|cffffffff" .. evalue)
     GameTooltip:AddDoubleLine("|cffaaaaaa总体", "|cffcc8888+" .. value - evalue)

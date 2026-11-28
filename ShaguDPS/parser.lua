@@ -134,15 +134,21 @@ parser.ScanName = function(self, name)
   end
 end
 
+parser.callbacks = {
+  ["refresh"] = {}
+}
+
 parser.AddData = function(self, source, action, target, value, school, datatype)
   -- abort on invalid input
   if type(source) ~= "string" then return end
+  if type(action) ~= "string" or type(target) ~= "string" then return end
+  value = tonumber(value) or 0
 
   -- trim leading and trailing spaces
   source = trim(source)
 
-  -- clear "current" on fight start
-  if start_next_segment and data["classes"][source] and data["classes"][source] ~= "__other__" then
+  -- clear "current" on fight start: first AddData after the flag, whatever the source
+  if start_next_segment then
     data["damage"][1] = {}
     data["heal"][1] = {}
 
@@ -231,7 +237,3 @@ parser.AddData = function(self, source, action, target, value, school, datatype)
     callback()
   end
 end
-
-parser.callbacks = {
-  ["refresh"] = {}
-}

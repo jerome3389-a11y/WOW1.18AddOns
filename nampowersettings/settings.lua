@@ -11,8 +11,8 @@ Nampower:RegisterDB("NampowerSettingsDB")
 Nampower:RegisterDefaults("profile", {
 	per_character_settings = false,
 	show_queued_spell = false,
-	queued_spell_posx = 0,
-	queued_spell_posy = 0,
+	queued_spell_posx = 500,
+	queued_spell_posy = 500,
 	queued_spell_size = 16,
 	queued_spell_enable_mouse = true,
 })
@@ -50,6 +50,7 @@ Nampower.queued_spell.texture:SetTexture("Interface\\Icons\\Spell_Nature_Healing
 -- setup dragging
 Nampower.queued_spell:RegisterForDrag("LeftButton")
 Nampower.queued_spell:SetMovable(true)
+Nampower.queued_spell:SetClampedToScreen(true)
 
 Nampower.queued_spell:SetScript("OnDragStart", function()
 	this:StartMoving()
@@ -73,11 +74,11 @@ local NON_GCD_QUEUED = 4
 local NON_GCD_QUEUE_POPPED = 5
 
 local function spellQueueEvent(eventCode, spellId)
-	if eventCode == NORMAL_QUEUED or eventCode == NON_GCD_QUEUED then
+	if eventCode == NORMAL_QUEUED or eventCode == NON_GCD_QUEUED or eventCode == ON_SWING_QUEUED then
 		local _, _, texture = SpellInfo(spellId) -- superwow function
 		Nampower.queued_spell.texture:SetTexture(texture)
 		Nampower.queued_spell:Show()
-	elseif eventCode == NORMAL_QUEUE_POPPED or eventCode == NON_GCD_QUEUE_POPPED then
+	elseif eventCode == NORMAL_QUEUE_POPPED or eventCode == NON_GCD_QUEUE_POPPED or eventCode == ON_SWING_QUEUE_POPPED then
 		Nampower.queued_spell:Hide()
 	end
 end
@@ -731,7 +732,8 @@ if Nampower:HasMinimumVersion(2, 8, 6) then
 	}
 end
 
-Nampower.cmdtable.args.qol_options.args.NP_PreventRightClickTargetChange = {
+if Nampower:HasMinimumVersion(2, 8, 6) then
+	Nampower.cmdtable.args.qol_options.args.NP_PreventRightClickTargetChange = {
 	type = "toggle",
 	name = L["Prevent Right Click Target Change"],
 	desc = L["Whether to prevent right-clicking from changing your current target when in combat.  If you don't have a target right click will still change your target even with this on.  This is mainly to prevent accidentally changing targets in combat when trying to adjust your camera."],
@@ -747,7 +749,8 @@ Nampower.cmdtable.args.qol_options.args.NP_PreventRightClickTargetChange = {
 			SetCVar("NP_PreventRightClickTargetChange", "0")
 		end
 	end,
-}
+	}
+end
 
 if Nampower:HasMinimumVersion(2, 11, 0) then
 	Nampower.cmdtable.args.qol_options.args.NP_SpamProtectionEnabled = {
@@ -785,8 +788,6 @@ if Nampower:HasMinimumVersion(2, 11, 0) then
 			end
 		end,
 	}
-else
-	DEFAULT_CHAT_FRAME:AddMessage(L["update available"])
 end
 
 if Nampower:HasMinimumVersion(2, 15, 0) then
@@ -858,7 +859,7 @@ NampowerOptions.defaultMinimapPosition = 180
 NampowerOptions.independentProfile = true
 NampowerOptions.hideWithoutStandby = false
 
-NampowerOptions:RegisterDB("NampowerSettingsDB")
+NampowerOptions:RegisterDB("NampowerOptionsDB")
 
 NampowerOptions.OnMenuRequest = Nampower.cmdtable
 local args = AceLibrary("FuBarPlugin-2.0"):GetAceOptionsDataTable(NampowerOptions)
