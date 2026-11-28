@@ -96,10 +96,16 @@ SlashCmdList.FITEM = function(msg)
 
 	-- Loop through inventory (gear)
 	for i = 19, 1, -1 do
-		scantip:ClearLines()
-		scantip:SetInventoryItem("player", i, true)
-
-		local text = scantipTextLeft1:GetText()
+		local text = nil
+		local link = GetInventoryItemLink("player", i)
+		if link then
+			text = GetItemInfo(link)
+		end
+		if not text then
+			scantip:ClearLines()
+			scantip:SetInventoryItem("player", i, true)
+			text = scantipTextLeft1:GetText()
+		end
 		if text and strlower(text) == item then
 			if useOnTarget then
 				return UseInventoryItem(i)
@@ -112,10 +118,16 @@ SlashCmdList.FITEM = function(msg)
 	-- Loop through backpacks
 	for i = 0, 4 do
 		for j = 1, GetContainerNumSlots(i) do
-			scantip:ClearLines()
-			scantip:SetBagItem(i, j)
-
-			local text = scantipTextLeft1:GetText()
+			local text = nil
+			local link = GetContainerItemLink(i, j)
+			if link then
+				text = GetItemInfo(link)
+			end
+			if not text then
+				scantip:ClearLines()
+				scantip:SetBagItem(i, j)
+				text = scantipTextLeft1:GetText()
+			end
 			if text and strlower(text) == item then
 				if useOnTarget then
 					return UseContainerItem(i, j)

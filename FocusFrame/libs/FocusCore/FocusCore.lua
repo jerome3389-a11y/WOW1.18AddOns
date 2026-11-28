@@ -380,22 +380,37 @@ do
 
 	-- Store buff into spellcastingcore db
 	local function SyncBuff(unit, i, texture, stack, debuffType, isDebuff)
-		scantip:ClearLines()
-		scantipTextRight1:SetText(nil) -- ClearLines hides right text instead of clearing it
-
-		if isDebuff then
-			scantip:SetUnitDebuff(unit, i)
-		else
-			scantip:SetUnitBuff(unit, i)
+		-- Get buff name from the spell ID when SuperWoW is present; the
+		-- tooltip is the fallback (and still supplies the debuff type when
+		-- the caller did not pass one).
+		local name = nil
+		if SpellInfo then
+			local spellID = nil
+			if isDebuff then
+				local _, _, _, sid = UnitDebuff(unit, i)
+				spellID = sid
+			else
+				local _, _, sid = UnitBuff(unit, i)
+				spellID = sid
+			end
+			if spellID then name = SpellInfo(spellID) end
 		end
-
-		-- Get buff name. UnitBuff only gives texture
-		local name = scantipTextLeft1:GetText()
-		if name then
+		if not name or not debuffType or debuffType == "" then
+			scantip:ClearLines()
+			scantipTextRight1:SetText(nil) -- ClearLines hides right text instead of clearing it
+			if isDebuff then
+				scantip:SetUnitDebuff(unit, i)
+			else
+				scantip:SetUnitBuff(unit, i)
+			end
+			if not name then
+				name = scantipTextLeft1:GetText()
+			end
 			if not debuffType or debuffType == "" then
 				debuffType = scantipTextRight1:GetText()
 			end
-
+		end
+		if name then
 			NewBuff(focusTargetName, name, texture, isDebuff, debuffType, stack)
 		end
 	end
