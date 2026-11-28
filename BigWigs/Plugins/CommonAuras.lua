@@ -650,6 +650,7 @@ function BigWigsCommonAuras:OnEnable()
 
 	self:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_SELF_BUFFS")
 	self:RegisterEvent("CHAT_MSG_SPELL_AURA_GONE_SELF")
+	self:RegisterEvent("PLAYER_AURAS_CHANGED")
 
 	if UnitClass("player") == BC["Warrior"] or UnitClass("player") == BC["Druid"] then
 		self:RegisterEvent("SpellStatus_SpellCastInstant")
@@ -716,13 +717,13 @@ function BigWigsCommonAuras:SpellStatus_SpellCastInstant(sId, sName, sRank, sFul
 end
 
 function BigWigsCommonAuras:CHAT_MSG_SPELL_PERIODIC_SELF_BUFFS(msg)
-	if string.find(msg, BS["Gift of Life"]) and (UnitClass("Player") == BC["Warrior"] or UnitClass("Player") == BC["Druid"] or UnitClass("Player") == BC["Paladin"] ) then
+	if not SpellInfo and string.find(msg, BS["Gift of Life"]) and (UnitClass("Player") == BC["Warrior"] or UnitClass("Player") == BC["Druid"] or UnitClass("Player") == BC["Paladin"] ) then
 		self:TriggerEvent("BigWigs_SendSync", "BWCALG")
-	elseif string.find(msg, L["di_trigger"]) then
+	elseif not SpellInfo and string.find(msg, L["di_trigger"]) then
 		self:TriggerEvent("BigWigs_SendSync", "BWCADI")
-	elseif string.find(msg, L["invis_trigger"]) and self.db.profile.invis then
+	elseif not SpellInfo and string.find(msg, L["invis_trigger"]) and self.db.profile.invis then
 		self:Bar(L["invis_trigger"], 18, "Spell_Magic_LesserInvisibilty", true)
-	elseif string.find(msg, L["lesser_invis_trigger"]) and self.db.profile.invis then
+	elseif not SpellInfo and string.find(msg, L["lesser_invis_trigger"]) and self.db.profile.invis then
 		self:Bar(L["lesser_invis_trigger"], 15, "Spell_Magic_LesserInvisibilty", true)
 	elseif string.find(msg, L["cloaking_invis_trigger"]) and self.db.profile.invis then
 		self:Bar(L["cloaking_invis_trigger"], 10, "Spell_Magic_LesserInvisibilty", true)
@@ -730,19 +731,19 @@ function BigWigsCommonAuras:CHAT_MSG_SPELL_PERIODIC_SELF_BUFFS(msg)
 		self:Bar(L["deepwoodpipe_trigger"], 30, "ability_stealth", true)
 	elseif string.find(msg, L["lip_trigger"]) and self.db.profile.lip then
 		self:Bar(L["lip_trigger"], 6, "inv_potion_62", true)
-	elseif string.find(msg, L["bop_trigger"]) and self.db.profile.bop then
+	elseif not SpellInfo and string.find(msg, L["bop_trigger"]) and self.db.profile.bop then
 		self:Bar(L["bop_trigger"], 10, "Spell_Holy_SealOfProtection", true)
-	elseif string.find(msg, L["powerinfusion_trigger"]) and self.db.profile.powerinfusion then
+	elseif not SpellInfo and string.find(msg, L["powerinfusion_trigger"]) and self.db.profile.powerinfusion then
 		self:Bar(L["powerinfusion_trigger"], 15, "Spell_Holy_PowerInfusion", true)
 	end
 end
 
 function BigWigsCommonAuras:CHAT_MSG_SPELL_AURA_GONE_SELF(msg)
-	if string.find(msg, L["di_fades"]) then
+	if not SpellInfo and string.find(msg, L["di_fades"]) then
 		self:RemoveBar(L["di_trigger"])
-	elseif string.find(msg, L["invis_fades"]) then
+	elseif not SpellInfo and string.find(msg, L["invis_fades"]) then
 		self:RemoveBar(L["invis_trigger"])
-	elseif string.find(msg, L["lesser_invis_fades"]) then
+	elseif not SpellInfo and string.find(msg, L["lesser_invis_fades"]) then
 		self:RemoveBar(L["lesser_invis_trigger"])
 	elseif string.find(msg, L["cloaking_invis_fades"]) then
 		self:RemoveBar(L["cloaking_invis_trigger"])
@@ -750,11 +751,61 @@ function BigWigsCommonAuras:CHAT_MSG_SPELL_AURA_GONE_SELF(msg)
 		self:RemoveBar(L["deepwoodpipe_trigger"])
 	elseif string.find(msg, L["lip_fades"]) then
 		self:RemoveBar(L["lip_trigger"])
-	elseif string.find(msg, L["bop_fades"]) then
+	elseif not SpellInfo and string.find(msg, L["bop_fades"]) then
 		self:RemoveBar(L["bop_trigger"])
-	elseif string.find(msg, L["powerinfusion_fades"]) then
+	elseif not SpellInfo and string.find(msg, L["powerinfusion_fades"]) then
 		self:RemoveBar(L["powerinfusion_trigger"])
 	end
+end
+
+-- Buffs identified by spell name when SuperWoW is present. The chat handlers
+-- above stay as the fallback for clients without SuperWoW, and for the three
+-- buffs Babble-Spell does not know (Cloaking, Smoke Cloud, Invulnerability).
+local caBuffs = {
+	[BS["Gift of Life"]] = { sync = "BWCALG", classes = true },
+	[BS["Divine Intervention"]] = { sync = "BWCADI", fadeBar = L["di_trigger"] },
+	[BS["Invisibility"]] = { bar = L["invis_trigger"], duration = 18, icon = "Spell_Magic_LesserInvisibilty", profile = "invis" },
+	[BS["Lesser Invisibility"]] = { bar = L["lesser_invis_trigger"], duration = 15, icon = "Spell_Magic_LesserInvisibilty", profile = "invis" },
+	[BS["Blessing of Protection"]] = { bar = L["bop_trigger"], duration = 10, icon = "Spell_Holy_SealOfProtection", profile = "bop" },
+	[BS["Power Infusion"]] = { bar = L["powerinfusion_trigger"], duration = 15, icon = "Spell_Holy_PowerInfusion", profile = "powerinfusion" },
+}
+local caActive = {}
+
+function BigWigsCommonAuras:PLAYER_AURAS_CHANGED()
+	if not SpellInfo then return end
+	local now = {}
+	local i = 1
+	while true do
+		local texture, _, spellID = UnitBuff("player", i)
+		if not texture then break end
+		if spellID then
+			local name = SpellInfo(spellID)
+			if name and caBuffs[name] then now[name] = true end
+		end
+		i = i + 1
+	end
+	for name, cfg in pairs(caBuffs) do
+		if now[name] and not caActive[name] then
+			if cfg.sync then
+				if cfg.classes then
+					if UnitClass("player") == BC["Warrior"] or UnitClass("player") == BC["Druid"] or UnitClass("player") == BC["Paladin"] then
+						self:TriggerEvent("BigWigs_SendSync", cfg.sync)
+					end
+				else
+					self:TriggerEvent("BigWigs_SendSync", cfg.sync)
+				end
+			elseif cfg.bar and self.db.profile[cfg.profile] then
+				self:Bar(cfg.bar, cfg.duration, cfg.icon, true)
+			end
+		elseif not now[name] and caActive[name] then
+			if cfg.bar then
+				self:RemoveBar(cfg.bar)
+			elseif cfg.fadeBar then
+				self:RemoveBar(cfg.fadeBar)
+			end
+		end
+	end
+	caActive = now
 end
 
 function BigWigsCommonAuras:SpellStatus_SpellCastCastingFinish(sId, sName, sRank, sFullName, sCastTime)
