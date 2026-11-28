@@ -3,6 +3,7 @@ local module, L = BigWigs:ModuleDeclaration("Anubisath Sentinel", "Ahn'Qiraj")
 local bbanubisathsentinel = AceLibrary("Babble-Boss-2.2")["Anubisath Sentinel"]
 local bselementalvulnerability = AceLibrary("Babble-Spell-2.2")["Elemental Vulnerability"]
 local bsfirestrike = AceLibrary("Babble-Spell-2.2")["Fire Strike"]
+local BS = AceLibrary("Babble-Spell-2.2")
 
 module.revision = 30082
 module.enabletrigger = module.translatedName
@@ -498,7 +499,21 @@ function module:Event(msg)
 end
 
 function module:AbilitiesScan()
-	if knockBackFound == nil and UnitName("Target") == bbanubisathsentinel and UnitBuff("Target",1) == L["buffIcon_knockBack"] then
+	-- Scan the target's buffs once: by spell name when SuperWoW is present,
+	-- by texture otherwise. (Slot 1 only used to miss abilities.)
+	local targetBuffs = {}
+	local buffIndex = 1
+	while true do
+		local texture, _, spellID = UnitBuff("Target", buffIndex)
+		if not texture then break end
+		targetBuffs[texture] = true
+		if spellID and SpellInfo then
+			local name = SpellInfo(spellID)
+			if name then targetBuffs[name] = true end
+		end
+		buffIndex = buffIndex + 1
+	end
+	if knockBackFound == nil and UnitName("Target") == bbanubisathsentinel and targetBuffs[L["buffIcon_knockBack"]] then
 		if GetRaidTargetIndex("Target") == nil then 
 			if (IsRaidLeader() or IsRaidOfficer()) then
 				SetRaidTarget("Target", raidIcon_knockBack)
@@ -516,7 +531,7 @@ function module:AbilitiesScan()
 		
 		self:Sync(syncName.knockBack .. " "..raidIcon_knockBack)
 	
-	elseif manaBurnFound == nil and UnitName("Target") == bbanubisathsentinel and UnitBuff("Target",1) == L["buffIcon_manaBurn"] then
+	elseif manaBurnFound == nil and UnitName("Target") == bbanubisathsentinel and (targetBuffs[L["buffIcon_manaBurn"]] or targetBuffs[BS["Mana Burn"]]) then
 		if GetRaidTargetIndex("Target") == nil then 
 			if (IsRaidLeader() or IsRaidOfficer()) then
 				SetRaidTarget("Target", raidIcon_manaBurn)
@@ -535,7 +550,7 @@ function module:AbilitiesScan()
 		self:Sync(syncName.manaBurn .. " "..raidIcon_manaBurn)
 		
 		
-	elseif mendingFound == nil and UnitName("Target") == bbanubisathsentinel and UnitBuff("Target",1) == L["buffIcon_mending"] then
+	elseif mendingFound == nil and UnitName("Target") == bbanubisathsentinel and targetBuffs[L["buffIcon_mending"]] then
 		if GetRaidTargetIndex("Target") == nil then 
 			if (IsRaidLeader() or IsRaidOfficer()) then
 				SetRaidTarget("Target", raidIcon_mending)
@@ -554,7 +569,7 @@ function module:AbilitiesScan()
 		self:Sync(syncName.mending .. " "..raidIcon_mending)
 
 		
-	elseif mortalStrikeFound == nil and UnitName("Target") == bbanubisathsentinel and UnitBuff("Target",1) == L["buffIcon_mortalStrike"] then
+	elseif mortalStrikeFound == nil and UnitName("Target") == bbanubisathsentinel and (targetBuffs[L["buffIcon_mortalStrike"]] or targetBuffs[BS["Mortal Strike"]]) then
 		if GetRaidTargetIndex("Target") == nil then 
 			if (IsRaidLeader() or IsRaidOfficer()) then
 				SetRaidTarget("Target", raidIcon_mortalStrike)
@@ -573,7 +588,7 @@ function module:AbilitiesScan()
 		self:Sync(syncName.mortalStrike .. " "..raidIcon_mortalStrike)
 		
 	
-	elseif shadowStormFound == nil and UnitName("Target") == bbanubisathsentinel and UnitBuff("Target",1) == L["buffIcon_shadowStorm"] then
+	elseif shadowStormFound == nil and UnitName("Target") == bbanubisathsentinel and targetBuffs[L["buffIcon_shadowStorm"]] then
 		if GetRaidTargetIndex("Target") == nil then 
 			if (IsRaidLeader() or IsRaidOfficer()) then
 				SetRaidTarget("Target", raidIcon_shadowStorm)
@@ -592,7 +607,7 @@ function module:AbilitiesScan()
 		self:Sync(syncName.shadowStorm .. " "..raidIcon_shadowStorm)
 	
 	
-	elseif thornsFound == nil and UnitName("Target") == bbanubisathsentinel and UnitBuff("Target",1) == L["buffIcon_thorns"] then
+	elseif thornsFound == nil and UnitName("Target") == bbanubisathsentinel and (targetBuffs[L["buffIcon_thorns"]] or targetBuffs[BS["Thorns"]]) then
 		if GetRaidTargetIndex("Target") == nil then 
 			if (IsRaidLeader() or IsRaidOfficer()) then
 				SetRaidTarget("Target", raidIcon_thorns)
@@ -611,7 +626,7 @@ function module:AbilitiesScan()
 		self:Sync(syncName.thorns .. " "..raidIcon_thorns)
 	
 	
-	elseif thunderClapFound == nil and UnitName("Target") == bbanubisathsentinel and UnitBuff("Target",1) == L["buffIcon_thunderClap"] then
+	elseif thunderClapFound == nil and UnitName("Target") == bbanubisathsentinel and (targetBuffs[L["buffIcon_thunderClap"]] or targetBuffs[BS["Thunder Clap"]]) then
 		if GetRaidTargetIndex("Target") == nil then 
 			if (IsRaidLeader() or IsRaidOfficer()) then
 				SetRaidTarget("Target", raidIcon_thunderClap)
