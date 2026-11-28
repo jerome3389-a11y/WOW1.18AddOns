@@ -110,7 +110,7 @@ function M.process_auction(auction_record, pages)
 		write_record(auction_record.item_key, item_record)
 		--AuxAddon:SendCommMessage("GUILD", item_key, unit_buyout_price) relies on acecomm
 		if aux.account_data.sharing == true then
-			if pages < 15 then --to avoid sharing data when people do searches without a keyword "full scans"
+			if (pages or 0) < 15 then --to avoid sharing data when people do searches without a keyword "full scans"
 				if GetChannelName("LFT") ~= 0 then
 					ChatThrottleLib:SendChatMessage("BULK", nil, "AuxData," .. item_key .."," .. unit_buyout_price , "CHANNEL", nil, GetChannelName("LFT")) --ChatThrottleLib fixed for turtle by Candor https://github.com/trumpetx/ChatLootBidder/blob/master/ChatThrottleLib.lua
 				  	--print("sent")

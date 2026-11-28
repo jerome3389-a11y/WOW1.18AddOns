@@ -227,7 +227,7 @@ function post_auctions()
 					return
 				end
 				for i = 1, posted do
-                    record_auction(key, stack_size, unit_start_price * stack_size, unit_buyout_price, duration_code, UnitName'player')
+                    record_auction(key, stack_size, unit_start_price, unit_buyout_price, duration_code, UnitName'player')
                 end
                 update_inventory_records()
 				local same
@@ -279,7 +279,7 @@ function M.post_auctions_bind()
 					return
 				end
 				for i = 1, posted do
-                    record_auction(key, stack_size, unit_start_price * stack_size, unit_buyout_price, duration_code, UnitName'player')
+                    record_auction(key, stack_size, unit_start_price, unit_buyout_price, duration_code, UnitName'player')
                 end
                 update_inventory_records()
 				local same
@@ -361,7 +361,7 @@ function update_item_configuration()
         stack_count_slider.editbox:SetNumber(stack_count_slider:GetValue())
 
         do
-            local deposit_factor = UnitFactionGroup'npc' and .05 or .25
+            local deposit_factor = .25 -- was: UnitFactionGroup'npc' and .05 or .25 (dead branch, 'npc' is not a unit id)
             local duration_factor = UIDropDownMenu_GetSelectedValue(duration_dropdown) / 120
             local stack_size, stack_count = selected_item.max_charges and 1 or stack_size_slider:GetValue(), stack_count_slider:GetValue()
             local amount = floor(selected_item.unit_vendor_price * deposit_factor * stack_size) * stack_count * duration_factor

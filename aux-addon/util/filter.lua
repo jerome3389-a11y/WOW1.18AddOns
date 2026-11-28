@@ -43,7 +43,8 @@ M.filters = {
         input_type = 'string',
         validator = function(name)
             return function(auction_record)
-                return strlower(info.item(auction_record.item_id).name) == name
+                local ii = info.item(auction_record.item_id)
+                return ii and strlower(ii.name) == name
             end
         end
     },
@@ -187,11 +188,11 @@ M.filters = {
             return function(auction_record)
                 local vendor_price = info.merchant_info(auction_record.item_id)
 				if not vendor_price and ShaguTweaks then 
-				    vendor_price = ShaguTweaks.SellValueDB[auction_record.item_id]
+				    vendor_price = ShaguTweaks and ShaguTweaks.SellValueDB and ShaguTweaks.SellValueDB[auction_record.item_id]
 					if vendor_price then 
 						local charges = 1
 						if info.max_item_charges(auction_record.item_id) ~= nil then 
-							info.charges=info.max_item_charges(auction_record.item_id) 
+							charges = info.max_item_charges(auction_record.item_id) 
 						end
 						vendor_price= vendor_price/ charges 
 					 end
@@ -207,11 +208,11 @@ M.filters = {
             return function(auction_record)
                 local vendor_price = info.merchant_info(auction_record.item_id)
 				if not vendor_price and ShaguTweaks then 
-				    vendor_price = ShaguTweaks.SellValueDB[auction_record.item_id]
+				    vendor_price = ShaguTweaks and ShaguTweaks.SellValueDB and ShaguTweaks.SellValueDB[auction_record.item_id]
 					if vendor_price then 
 						local charges = 1
 						if info.max_item_charges(auction_record.item_id) ~= nil then 
-							info.charges=info.max_item_charges(auction_record.item_id) 
+							charges = info.max_item_charges(auction_record.item_id) 
 						end
 						vendor_price= vendor_price/ charges 
 					 end
@@ -374,7 +375,7 @@ function M.query(filter_string)
     for _, component in ipairs(filter.post) do
         if component[1] == 'operator' then
             polish_notation_counter = max(polish_notation_counter, 1)
-            polish_notation_counter = polish_notation_counter + (tonumber(component[2]) or 1) - 1
+            polish_notation_counter = polish_notation_counter + (tonumber(component[3]) or 1) - 1
         elseif component[1] == 'filter' then
             polish_notation_counter = polish_notation_counter - 1
         end
