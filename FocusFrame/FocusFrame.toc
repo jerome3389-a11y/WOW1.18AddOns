@@ -4,6 +4,7 @@
 ## Author: Wardz( https://github.com/wardz/FocusFrame ) , 宽血条+快捷设置 modify by 狗血编剧男
 ## Version: 1.3.2
 ## SavedVariables: FocusFrameDB
+## OptionalDeps: MobHealth3
 ## Title-zhCN: |CFF00FF00[|r|CFFDD66DD界面|r|CFF00FF00] FocusFrame焦点头像
 ## Notes-zhCN: Ctrl+Alt+左键点击某单位快速设置焦点头像，Ctrl+Alt+左键点击空白处清除焦点头像
 libs\FocusCore\SpellGlobals.lua

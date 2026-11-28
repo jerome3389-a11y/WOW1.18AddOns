@@ -4,7 +4,7 @@
 ## Author: weab,Artur91425
 ## Version: 1.1.2
 ## SavedVariables: AutomatonDB, AutomatonFubarDB,CHATITEMDB
-## OptionalDeps: Ace2, AbacusLib, GratuityLib, SpecialEventsEmbed
+## OptionalDeps: Ace2, AbacusLib, GratuityLib, SpecialEventsEmbed, IsBuffActive
 ## Title-zhCN: |cffFF4500[C]|R[增强] |rAutomaton工具箱强化版
 ## Notes-zhCN: |CFF33AAFFAutomaton|R|N自动完成某一些功能。|N比如：自动更换磨刀石/赞扎、自动下马、自动站立等，/auto设置。
 ## X-Category: Interface Enhancements

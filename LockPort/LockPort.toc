@@ -4,6 +4,7 @@
 ## Author: |cff02bf02Bennylava|r,|cff02bf02已汉化|r
 ## Version: 2.0.3
 ## SavedVariables: LockPortOptions lpupdateavailable
+## Dependencies: !Libs
 ## DefaultState: disabled
 LockPort.xml
 LockPort_Settings.xml
