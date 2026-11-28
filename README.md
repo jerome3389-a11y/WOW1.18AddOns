@@ -215,7 +215,7 @@ DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容
 | LootFilter | 自动拾取过滤：自动开蚌壳、自动确认拾取绑定、按黑名单自动销毁垃圾；宏里调 LoTF() 立即清理一次背包；命令 /lf。依赖：无；可选：Informant、LootLink、SellValue、PackRat。 | — | — | 未动 |
 | MCP | 登录人物后在游戏内管理插件：启用、停用、搜索、重载，不用退到选人界面；命令 /mcp，/mcp reload 重载界面。依赖：无。 | toc 删重复的 MCP.lua 行 | — | 已完成 |
 | Mendeleev | 物品提示里显示出处和用途：哪里掉、哪个专业用、能做哪个配方，学会配方后才显示具体用途；提供 Mendeleev:FindItemID("瑟银锭") 查物品链接。依赖（可选）：!!!Libs、Ace2、Babble-2.2、PeriodicTable、KC_Items、!Libs。 | GetItemInfo 解包 + GetInboxItemLink；删 deDE/koKR/zhTW 语言文件（有 GetLocale 守卫） | — | 已完成 |
-| MikScrollingBattleText | 战斗信息滚动显示：在人物周围滚动显示伤害、治疗、增益等数字和事件；其他插件可调 MikSBT.DisplayMessage("提示", 3) 发通知。依赖：无。 | ResetProfile 查过无问题（调用都走 MikSBT.ResetProfile） | — | 部分：MSBT 余项未修 |
+| MikScrollingBattleText | 战斗信息滚动显示：在人物周围滚动显示伤害、治疗、增益等数字和事件；其他插件可调 MikSBT.DisplayMessage("提示", 3) 发通知。依赖：无。 | ResetProfile 查过无问题（调用都走 MikSBT.ResetProfile） | 自定义技能图标改 DLL 读数（GetSpellIdForName→SpellInfo），原静态表/Buff 扫描/Babble-Spell 作回退 | 已完成 |
 | MikScrollingBattleTextOptions | MikScrollingBattleText 的设置界面，按需加载：调滚动位置、字体、显示内容和触发条件；主插件加载后才能打开。依赖：MikScrollingBattleText。 | — | — | 未动 |
 | MinimapButtonBag-TurtleWoW | 把小地图周围一圈插件按钮收进一个可移动的菜单按钮里，点一下展开，不用时收起来；可设置排除某些按钮；命令 /mbb。依赖：无。 | — | — | 未动 |
 | MissingTradeSkillsList | 显示本专业还缺哪些配方和技能，以及在哪学、哪买、哪个怪掉、什么声望换；多个角色的数据分开记录查看；命令 /mtsl。依赖（可选）：TomTom。 | — | — | 未动 |

@@ -1705,6 +1705,19 @@ function MikSBT.AddAnimation(animationEvent)
 	 -- DEFAULT_CHAT_FRAME:AddMessage(animationEvent.EffectName)
 	 -- DEFAULT_CHAT_FRAME:AddMessage(name)
 	 -- texture = BS:GetSpellIcon(name)
+	 -- DLL first: Nampower name->ID + SuperWoW SpellInfo ID->texture.
+	 -- Covers custom spells (e.g. Turtle) that no static table knows.
+	 -- Silent no-op when either DLL function is absent; the chain below runs unchanged.
+	 if not texture and GetSpellIdForName and SpellInfo then
+		 local spellId = GetSpellIdForName(name)
+		 if spellId then
+			 local _, _, dllTexture = SpellInfo(spellId)
+			 if dllTexture then
+				 texture = dllTexture
+				 ICON_CACHE[strlower(name)] = dllTexture
+			 end
+		 end
+	 end
 	 if ICON_CACHE[strlower(name)] then
 		texture = ICON_CACHE[strlower(name)]
 	 elseif not texture and MikSBT.FindBuff(name) then
