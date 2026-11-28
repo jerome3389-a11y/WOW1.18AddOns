@@ -153,6 +153,7 @@ end
 
 function Automaton_Gossip:ProcessQuests(...)
     local quests = {}
+    local faction = UnitFactionGroup("player")
     for i = 1, table.getn(arg), 3 do
         local title, level = arg[i], arg[i+1]
         if strfind(title,"Additional Runecloth") then

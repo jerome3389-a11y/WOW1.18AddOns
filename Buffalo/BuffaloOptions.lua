@@ -264,8 +264,8 @@ Buffalo_OptionsTable={
 					type='toggle',
 					name=L["Verbose Timers"],
 					desc=L["Replaces the default time format for timers with HH:MM or MM:SS"],
-					get= function() return Buffalo.db.profile.verboseTimers["buff"] end,
-					set = function(v) Buffalo.db.profile.verboseTimers["buff"] = v end,
+					get= function() return Buffalo.db.profile.verboseTimers["debuff"] end,
+					set = function(v) Buffalo.db.profile.verboseTimers["debuff"] = v end,
 					order=100,
 				},
 			}
@@ -392,8 +392,8 @@ Buffalo_OptionsTable={
 					type='toggle',
 					name=L["Verbose Timers"],
 					desc=L["Replaces the default time format for timers with HH:MM or MM:SS"],
-					get= function() return Buffalo.db.profile.verboseTimers["buff"] end,
-					set = function(v) Buffalo.db.profile.verboseTimers["buff"] = v end,
+					get= function() return Buffalo.db.profile.verboseTimers["weapon"] end,
+					set = function(v) Buffalo.db.profile.verboseTimers["weapon"] = v end,
 					order=100,
 				},
 			}

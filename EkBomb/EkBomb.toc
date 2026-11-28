@@ -3,7 +3,7 @@
 ## Notes: A large attention-getting warning window for certain bomb type debuffs.
 ## Author: Dargen (Guild: Eternal Keggers, Server: Norgannon)
 ## Version: 1.44
-## SavedVariables: EkBomb_Status
+## SavedVariables: EkBomb_Status, EkBomb_Opacity, EkBomb_BombsConfig, EkBomb_FlashWindow, EkBomb_Sound, EkBomb_Background, EkBomb_Scale, EkBomb_Color, EkBomb_ShowTimer
 ## DefaultState: enabled
 ## Title-zhCN: |CFFFF0000[战斗]|REkBomb炸弹类技能警报
 ## Notes-zhCN: |CFFFF0000EkBomb|R|N某些炸弹类型减益的大型警告窗口。|N命令：/ekbomb

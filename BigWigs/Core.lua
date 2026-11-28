@@ -796,9 +796,12 @@ function BigWigs:CheckForEngage(module)
 				if type(a) == "string" then
 					a = { a }
 				end
-				for k, v in pairs(a) do
-					table.insert(t, v)
-				end
+				-- copy before appending: t may be module.enabletrigger itself,
+				-- and this runs every 0.5 s (was growing unboundedly)
+				local merged = {}
+				for _, v in pairs(t) do table.insert(merged, v) end
+				for _, v in pairs(a) do table.insert(merged, v) end
+				t = merged
 			end
 
 			if UnitExists("target") and UnitAffectingCombat("target") then
@@ -1233,7 +1236,7 @@ function BigWigs:ModuleDeclaration(bossName, zoneName)
 	module.bossSync = bossName
 
 	-- zone
-	local raidZones = { "Blackwing Lair", "Ruins of Ahn'Qiraj", "Ahn'Qiraj", "Molten Core", "Naxxramas", "Emerald Sanctum", "Zul'Gurub" }
+	local raidZones = { "Blackwing Lair", "Ruins of Ahn'Qiraj", "Ahn'Qiraj", "Molten Core", "Naxxramas", "Emerald Sanctum", "Zul'Gurub", "Karazhan", "The Black Morass", "Blackrock Spire", "Dire Maul", "Onyxia's Lair" }
 	local isOutdoorraid = true
 	for i, value in ipairs(raidZones) do
 		if value == zoneName then

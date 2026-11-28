@@ -139,11 +139,19 @@ function FHH_OnEvent(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9
 				if (FHH_AbilityInfo == nil) then
 					FHH_AbilityInfo = {};
 				end
-				if (FHH_AbilityInfo[FHH_State.RealmPlayer] == nil or table.getn(FHH_AbilityInfo[FHH_State.RealmPlayer]) == 0) then
+				if (FHH_AbilityInfo[FHH_State.RealmPlayer] == nil) then
 					FHH_AbilityInfo[FHH_State.RealmPlayer] = { };
 				end
-				table.insert(FHH_AbilityInfo[FHH_State.RealmPlayer], spellName.." "..rankNum);
-				table.sort(FHH_AbilityInfo[FHH_State.RealmPlayer]);
+				-- same map form as ScanCraftFrame / the reader: [spellID] = {rank list}
+				-- (was a flat list of "Name Rank" strings, invisible to the reader,
+				-- and table.getn() on the map form returned 0, wiping learned skills)
+				rankNum = tonumber(rankNum);
+				if (FHH_AbilityInfo[FHH_State.RealmPlayer][spellID] == nil) then
+					FHH_AbilityInfo[FHH_State.RealmPlayer][spellID] = {};
+				end
+				if (rankNum and GFWTable.IndexOf(FHH_AbilityInfo[FHH_State.RealmPlayer][spellID], rankNum) == 0) then
+					table.insert(FHH_AbilityInfo[FHH_State.RealmPlayer][spellID], rankNum);
+				end
 			end
 		end
 		
@@ -385,7 +393,7 @@ function FHH_ScanCraftFrame()
 	if (FHH_AbilityInfo == nil) then
 		FHH_AbilityInfo = {};
 	end
-	if (FHH_AbilityInfo[FHH_State.RealmPlayer] == nil or table.getn(FHH_AbilityInfo[FHH_State.RealmPlayer]) == 0) then
+	if (FHH_AbilityInfo[FHH_State.RealmPlayer] == nil or GFWTable.Count(FHH_AbilityInfo[FHH_State.RealmPlayer]) == 0) then
 		FHH_AbilityInfo[FHH_State.RealmPlayer] = { };
 	end
 

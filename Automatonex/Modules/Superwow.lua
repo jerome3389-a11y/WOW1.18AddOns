@@ -105,10 +105,12 @@ Automaton_Superwow.options = {
         desc = L["Allows you to click through corpses to loot corpses underneath them."],
         get = function() return Automaton_Superwow.db.profile.clickthrough end,
         set = function(v)
-            if v == true then
-                Clickthrough(1)
-            else
-                Clickthrough(0)
+            if Clickthrough then
+                if v == true then
+                    Clickthrough(1)
+                else
+                    Clickthrough(0)
+                end
             end
             Automaton_Superwow.db.profile.clickthrough = v
         end,
@@ -267,6 +269,7 @@ end
 --      Event Handlers      --
 ------------------------------
 function Automaton_Superwow:TurnOnAutoloot()
+    if not SetAutoloot then return end
     SetAutoloot(0)
     if Automaton_Superwow.db.profile.shiftloot then        
         if not Automaton_Superwow.f then
@@ -293,7 +296,9 @@ end
 
 -- Global function to get a spell link from its exact id
 function Automaton_Superwow:GetSpellLink(id)
+    if not SpellInfo then return end
     local spellname = SpellInfo(id)
+    if not spellname then return end
     local link = "\124cffffffff\124Henchant:" .. id .. "\124h[" .. spellname .. "]\124h\124r"
     return link
 end
@@ -319,12 +324,12 @@ end
 -- Add Mouseover casting to default blizzard unitframes and all unitframe addons that use the same function
 function Automaton_Superwow:UnitFrame_OnEnter()
     self.hooks.UnitFrame_OnEnter()
-    SetMouseoverUnit(this.unit)
+    if SetMouseoverUnit then SetMouseoverUnit(this.unit) end
 end
 
 function Automaton_Superwow:UnitFrame_OnLeave()
     self.hooks.UnitFrame_OnLeave()
-    SetMouseoverUnit()
+    if SetMouseoverUnit then SetMouseoverUnit() end
 end
 
 function Automaton_Superwow:CombatText_AddMessage(message, scrollFunction, r, g, b, displayType, isStaggered)

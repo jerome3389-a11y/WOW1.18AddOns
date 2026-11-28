@@ -450,13 +450,13 @@ function StartDR(effect, unit)
 	local timerKey = drClass .. "@" .. unit
 	local timer = timers[timerKey] or {}
 
-	if not timer.DR or timer.DR < 3 then
+	if not timer.DR or timer.DR < 4 then
 		timers[timerKey] = timer
 		timer.EFFECT = key
 		timer.UNIT = unit
 		timer.START = nil
 		timer.END = nil
-		timer.DR = min(3, (timer.DR or 0) + 1)
+		timer.DR = min(4, (timer.DR or 0) + 1)
 	end
 end
 
@@ -1132,7 +1132,8 @@ function AUF:DatabasePreload()
 		local mageEff = _G.AUF_Debuff["MAGE"].EFFECT
 		local mageSpell = _G.AUF_Debuff["MAGE"].SPELL
 
-		local _, _, _, _, scorchRank = GetTalentInfo(2, 10)
+		local _, _, _, _, talent210 = GetTalentInfo(2, 10)
+		local scorchRank = talent210
 		if scorchRank == 3 and mageEff and mageSpell then
 			mageEff["痛苦诅咒"] = {
 				ICON = "Spell_Fire_SoulBurn",
@@ -1144,7 +1145,7 @@ function AUF:DatabasePreload()
 			}
 		end
 
-		local _, _, _, _, chillRank = GetTalentInfo(2, 10)
+		local chillRank = talent210
 		if chillRank == 3 and mageEff and mageEff["冰冻"] then
 			mageEff["冰冻"].DURATION = 8
 		end

@@ -257,8 +257,10 @@ end
 
 -- 图腾施放函数
 function ArchiTotem_CastTotem()
+	local totemData = ArchiTotem_TotemData[this:GetName()]
+	if not totemData or not totemData.name then return end
 	ArchiTotemCasted = 1
-	ArchiTotemCastedTotem = ArchiTotem_TotemData[this:GetName()]
+	ArchiTotemCastedTotem = totemData
 	ArchiTotemCastedElement = string.sub(this:GetName(), 18, -2)
 	ArchiTotemCastedButton = this:GetName()
 
@@ -334,6 +336,7 @@ function ArchiTotem_UpdateCooldown(Buttonname, duration)
 		local start = GetTime()
 		if duration == 0 then duration = 1.5 end
 		local enable = 1
+		CooldownFrame_SetTimer(cooldown, start, duration, enable)
 		if ArchiTotem_Options["Debug"] then 
 			ArchiTotem_Print(start .. "-" .. duration .. "-" .. enable) 
 		end
@@ -366,9 +369,10 @@ function ArchiTotem_OnUpdate(arg1)
 
 	if this.TimeSinceLastUpdate > CLOCK_UPDATE_RATE then
 		-- 处理激活图腾的持续时间
+		local expiredTotems = {}
 		for k, v in ArchiTotemActiveTotem do
 			if GetTime() > (v.casted + v.duration) then
-				v = nil
+				table.insert(expiredTotems, k)
 				_G[k .. "DurationText"]:Hide()
 			else
 				local seconds = string.format("%.0f", (v.duration + (v.casted - GetTime())))
@@ -382,6 +386,9 @@ function ArchiTotem_OnUpdate(arg1)
 				end
 				_G[k .. "DurationText"]:SetText(minutes .. ":" .. seconds)
 			end
+		end
+		for _, k in ipairs(expiredTotems) do
+			ArchiTotemActiveTotem[k] = nil
 		end
 		
 		-- 处理所有图腾的冷却时间

@@ -306,7 +306,7 @@ function FeedButton_OnClick(button, isDoubleClick)
 		else
 			FeedButton_ToggleLock();
 		end
-	elseif (FeedPetButton_Food.Name) then
+	elseif (FeedPetButton_Food and FeedPetButton_Food.Name) then
 		-- execute the feed button
 		FeedButton_ExecuteFeedPet(isDoubleClick);
 	else
@@ -422,6 +422,7 @@ function FeedButton_OnReceiveDrag()
 end
 
 function FeedButton_PlaceFood()
+	if (FeedPetButton_Food == nil) then return false end
 	if (CursorHasItem()
 		and ZubanLib.Cursor ~= nil
 		and ZubanLib.Cursor.Attributes ~= nil
@@ -453,9 +454,11 @@ end
 function FeedButton_Clear()
 	-- remove the selected food
 
-	FeedPetButton_Food.Name = nil;
-	FeedPetButton_Food.Texture = nil;
-	FeedPetButton_Food.Count = nil;
+	if (FeedPetButton_Food) then
+		FeedPetButton_Food.Name = nil;
+		FeedPetButton_Food.Texture = nil;
+		FeedPetButton_Food.Count = nil;
+	end
 	
 	SetItemButtonCount(this, 0);
 	SetItemButtonTexture(this, nil);
@@ -467,7 +470,7 @@ function FeedButton_Clear()
 end
 
 function FeedButton_ExecuteKeyPress(override)
-	if (FeedPetButton_Food.Name) then
+	if (FeedPetButton_Food and FeedPetButton_Food.Name) then
 		-- execute the feed button
 	
 		FeedButton_ExecuteFeedPet(override);
@@ -480,6 +483,7 @@ function FeedButton_ExecuteFeedPet(override)
 	if (override == nil) then
 		override = false;
 	end
+	if (not FeedPetButton_Food or not FeedPetButton_Food.Name) then return end
 
 	if (Enabled or override) then
 		local bag, slot = ZubanLib.Container.FindBagSlotByName(FeedPetButton_Food.Name);

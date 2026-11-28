@@ -620,7 +620,7 @@ end
 ------------------------------
 
 function module:IdentifyVulnerability(school)
-	if not self.db.profile.vulnerability or not type(school) == "string" then return end
+	if not self.db.profile.vulnerability or type(school) ~= "string" then return end
 	if (lastVuln + 3) > GetTime() then return end -- 5 seconds delay
 
 	vulnerability = school

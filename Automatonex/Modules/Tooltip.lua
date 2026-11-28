@@ -300,7 +300,7 @@ function GameTooltip.SetHyperlink(self, itemstring)
     if not itemstring then return end
     local name, linkstr, quality = GetItemInfo(itemstring)
     if name then
-        local hex = select(4, GetItemQualityColor(quality))
+        local _, _, _, hex = GetItemQualityColor(quality)
         GameTooltip.itemLink = hex .. '|H' .. itemstring .. '|h[' .. name .. ']|h' .. FONT_COLOR_CODE_CLOSE
         
         -- 物品数量：按链接缓存，背包变化时清空（原来每次 tooltip 都全扫背包）
@@ -312,7 +312,7 @@ function GameTooltip.SetHyperlink(self, itemstring)
                 for slot = 1, GetContainerNumSlots(container) do
                     local itemLink = GetContainerItemLink(container, slot)
                     if itemLink and itemLink == linkstr then
-                        local count = select(2, GetContainerItemInfo(container, slot))
+                        local _, count = GetContainerItemInfo(container, slot)
                         itemCount = itemCount + (count or 0)
                     end
                 end

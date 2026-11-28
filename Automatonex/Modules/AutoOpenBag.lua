@@ -65,10 +65,11 @@ function Automaton_AutoOpenBag:SpellButton_OnClick(drag)
 	if ( id > MAX_SPELLS ) then return; end
 if ( IsShiftKeyDown() ) then
 		if ( ChatFrameEditBox:IsVisible() ) then
-			local spellname = GetSpellInfo(id, SpellBookFrame.bookType)
-            spellname = spellname
+			local spellname = GetSpellInfo and GetSpellInfo(id, SpellBookFrame.bookType) or nil
+            if spellname then
             local spelllink = "|CFF71d5ff|Hspell:"..id..":0:"..UnitName("player")..":|h["..spellname.."]|h|r"
             ChatFrameEditBox:Insert(spelllink);
+            end
            -- PickupSpell(id, SpellBookFrame.bookType );
             --Print("ssssss")
             return

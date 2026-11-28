@@ -47,14 +47,20 @@ Automaton_Unlock.options = {
 
 -- 辅助函数：获取开锁技能的槽位信息（兼容多版本和多语言）
 local function GetLockpickingSpellSlot()
-    -- 1. 多语言技能名适配
-    local spellName, _, spellId = GetSpellInfo("开锁")  -- 中文技能名
-    if not spellId then
-        spellName, _, spellId = GetSpellInfo("Pick Lock")  -- 英文技能名
+    -- GetSpellInfo 是 !MyLib 的垫片 (name, rank, icon)，不是 SuperWoW 的 SpellInfo(id)；
+    -- 没加载 !MyLib 时它是 nil，直接调会报错。
+    if not GetSpellInfo then
+        print("[自动开锁] GetSpellInfo 不可用（!MyLib 未加载）")
+        return nil, nil
+    end
+    -- 1. 多语言技能名适配（只用名字匹配；第 3 个返回值是图标不是技能 ID）
+    local spellName = GetSpellInfo("开锁")  -- 中文技能名
+    if not spellName then
+        spellName = GetSpellInfo("Pick Lock")  -- 英文技能名
     end
     
     -- 验证技能是否存在
-    if not spellName or not spellId then
+    if not spellName then
         print("[自动开锁] 未找到开锁技能（可能未学习或技能名不匹配）")
         return nil, nil
     end
@@ -65,12 +71,7 @@ local function GetLockpickingSpellSlot()
         -- 过滤无效的标签页数据
         if offset and numSpells and offset >= 0 and numSpells > 0 then
             for i = offset + 1, offset + numSpells do
-                -- 优先通过技能ID匹配（更可靠）
-                local _, _, bookSpellId = GetSpellInfo(i, "spell")
-                if bookSpellId and bookSpellId == spellId then
-                    return i, "spell"
-                end
-                -- 兼容名称匹配（应对特殊情况）
+                -- 名称匹配（GetSpellInfo 第 3 个返回值是图标不是 ID，不能用来比对）
                 local bookSpellName = GetSpellName(i, "spell")
                 if bookSpellName and bookSpellName == spellName then
                     return i, "spell"
@@ -79,7 +80,7 @@ local function GetLockpickingSpellSlot()
         end
     end
     
-    print("[自动开锁] 法术书中未找到开锁技能（技能名："..spellName.."，ID："..tostring(spellId).."）")
+    print("[自动开锁] 法术书中未找到开锁技能（技能名："..spellName.."）")
     return nil, nil
 end
 

@@ -303,7 +303,7 @@ function module:WarStomp(number)
 end
 
 function module:IdentifyVulnerability(school)
-	if not self.db.profile.vulnerability or not type(school) == "string" then return end
+	if not self.db.profile.vulnerability or type(school) ~= "string" then return end
 	vulnerability = school
 	
 	if vulnerability == "Nature" and bwWyrmguardsNatureBar == false then

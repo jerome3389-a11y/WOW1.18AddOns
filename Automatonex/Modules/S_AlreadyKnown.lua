@@ -53,6 +53,8 @@ function Automaton_AlreadyKnown:OnInitialize()
 end
 
 function Automaton_AlreadyKnown:OnEnable()
+    -- hooksecurefunc 只是 !MyLib 的垫片，不是 Blizzard 1.12 的 API；没加载 !MyLib 时静默跳过
+    if not hooksecurefunc then return end
     -- 拍卖行钩子
     hooksecurefunc("AuctionFrame_LoadUI", function()
         if AuctionFrameBrowse_Update then
@@ -69,6 +71,9 @@ function Automaton_AlreadyKnown:OnEnable()
                         local _, _, _, _, canUse = GetAuctionItemInfo('list', index)
                         if (canUse and IsAlreadyKnown(GetAuctionItemLink('list', index))) then
                             texture:SetVertexColor(COLOR.r, COLOR.g, COLOR.b)
+                        else
+                            -- 按钮会被复用：未识别时把顶点色重置回白色，避免残留绿色
+                            texture:SetVertexColor(1, 1, 1)
                         end
                     end
                 end
@@ -88,7 +93,10 @@ function Automaton_AlreadyKnown:OnEnable()
             local itemButton = _G['MerchantItem' .. i .. 'ItemButton']
             if (itemButton and itemButton:IsShown()) then
                 local _, _, _, _, numAvailable, isUsable = GetMerchantItemInfo(index)
-                if (isUsable and IsAlreadyKnown(GetMerchantItemLink(index))) then
+                local itemLink = GetMerchantItemLink(index)
+                local known = isUsable and IsAlreadyKnown(itemLink)
+                local quest = isUsable and IsQuest(itemLink)
+                if (known) then
                     local r, g, b = COLOR.r, COLOR.g, COLOR.b
                     if (numAvailable == 0) then
                         r, g, b = r * 0.5, g * 0.5, b * 0.5
@@ -98,12 +106,19 @@ function Automaton_AlreadyKnown:OnEnable()
                     SetItemButtonTextureVertexColor(itemButton, r, g, b)
                     SetItemButtonNormalTextureVertexColor(itemButton, r, g, b)
                 end
-                if (isUsable and IsQuest(GetMerchantItemLink(index))) then
+                if (quest) then
                     SetItemButtonNameFrameVertexColor(merchantButton, 1, 1, 0)
                     SetItemButtonSlotVertexColor(merchantButton, 1, 1, 0)
                     SetItemButtonTextureVertexColor(itemButton, 1, 1, 0)
                     SetItemButtonNormalTextureVertexColor(itemButton, 1, 1, 0)
-                end			
+                end
+                if (not known and not quest) then
+                    -- 按钮会被复用：未识别时把顶点色重置回白色，避免残留绿色/黄色
+                    SetItemButtonNameFrameVertexColor(merchantButton, 1, 1, 1)
+                    SetItemButtonSlotVertexColor(merchantButton, 1, 1, 1)
+                    SetItemButtonTextureVertexColor(itemButton, 1, 1, 1)
+                    SetItemButtonNormalTextureVertexColor(itemButton, 1, 1, 1)
+                end
             end
         end
     end)

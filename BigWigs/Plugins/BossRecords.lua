@@ -111,7 +111,7 @@ function BigWigsBossRecords:EndBossfight(module)
 end
 
 function BigWigsBossRecords:FormatTime(time)
-	if not type(time) == "number" then return end
+	if type(time) ~= "number" then return end
 	--[[
 	input:  time in seconds
 	output: time formated as string (eg. '2min 14s')
