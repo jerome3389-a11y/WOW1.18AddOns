@@ -1874,6 +1874,31 @@ function MikSBT.FindBuff( obuff, unit, item)
 		tooltip:Hide();
 		return "track",b;
 	end
+	-- DLL first: with SuperWoW, UnitBuff/UnitDebuff return the spell ID;
+	-- SpellInfo gives the localized name, zero tooltip work.
+	-- Falls through to the tooltip scan below when SuperWoW is absent.
+	if SpellInfo then
+		local i = 1
+		while true do
+			local _, _, spellID = UnitBuff(unit, i)
+			if not spellID then break end
+			local spellName = SpellInfo(spellID)
+			if spellName and strlower(spellName) == buff then
+				return "buff", i, spellName
+			end
+			i = i + 1
+		end
+		i = 1
+		while true do
+			local _, _, _, spellID = UnitDebuff(unit, i)
+			if not spellID then break end
+			local spellName = SpellInfo(spellID)
+			if spellName and strlower(spellName) == buff then
+				return "debuff", i, spellName
+			end
+			i = i + 1
+		end
+	end
 	local c=nil;
 	for i=1, 32 do
 		tooltip:SetOwner(UIParent, "ANCHOR_NONE");

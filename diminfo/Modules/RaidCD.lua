@@ -132,6 +132,7 @@ end
 diminfo_Instance:SetAllPoints(Text)
 
 local myList = {}
+local myReset = {}
 local lastUpdateTime = 0
 
 -- =============================================================================
@@ -146,6 +147,9 @@ local function GetMySavedInstances()
         myList[id] = 0 
     end
     
+    for id, _ in pairs(RAID_CONFIG) do
+        myReset[id] = nil
+    end
     for i = 1, n do
         local instanceName, lockedId, reset = GetSavedInstanceInfo(i)
         if instanceName then
@@ -160,6 +164,7 @@ local function GetMySavedInstances()
             end
             if raidID then
                 myList[raidID] = lockedId
+                myReset[raidID] = reset
             end
         end
     end
@@ -197,8 +202,15 @@ local function ShowRaidCDTooltip()
         for _, raidId in ipairs(group.raids) do
             local raidInfo = RAID_CONFIG[raidId]
             if raidInfo then
-                local nextReset = CalculateNextResetTime(raidId)
-                local timeLeft = nextReset and (nextReset - currentTime) or 0
+                -- Locked raids: the game gives the remaining reset time directly.
+                -- Unlocked raids are not in GetSavedInstanceInfo, keep the computed cycle.
+                local timeLeft
+                if myList[raidId] ~= 0 and myReset[raidId] then
+                    timeLeft = myReset[raidId]
+                else
+                    local nextReset = CalculateNextResetTime(raidId)
+                    timeLeft = nextReset and (nextReset - currentTime) or 0
+                end
                 if myList[raidId] ~= 0 then
                     GameTooltip:AddLine("  |cffff0000" .. raidInfo.name .. "|cffff0000 - 锁定ID: " .. myList[raidId] .. " (重置: " .. FormatTimeLeft(timeLeft) .. ")")
                 else

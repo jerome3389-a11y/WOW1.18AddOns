@@ -255,7 +255,7 @@ function StatScanner_ScanPassive(line)
 			if(p.value) then
 				StatScanner_AddValue(p.effect, p.value);
 			elseif(value) then
-				if(value=="s1")then value=10; end -- cwow°þÆ¤µ¶·­Òë´íÎó
+				if(value=="s1")then value=10; end -- cwowï¿½ï¿½Æ¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 				StatScanner_AddValue(p.effect, value);
 			end
 			found = true;
@@ -420,6 +420,10 @@ function StatScanner_ScanSetProperty(line)
 end
 
 function StatCompare_CharStats_GetCritChance()
+	-- Game API gives melee crit chance directly; the tooltip parse below is the fallback.
+	if GetCritChance then
+		return GetCritChance()
+	end
 	local critChance, iCritInfo, critNum;
 	local id = 1;
 	

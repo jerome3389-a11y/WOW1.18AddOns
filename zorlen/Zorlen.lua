@@ -3081,18 +3081,10 @@ function Zorlen_GetBuffCount(buff, unit, castable, SpellName)
 		return 0
 	end
 
-	ZORLEN_Buff_Tooltip:SetUnitBuff(u, index)
-	local lines = ZORLEN_Buff_Tooltip:NumLines()
-
-	-- skip first line
-	for line=2, lines do
-		local lt = getglobal("ZORLEN_Buff_TooltipTextLeft"..line)
-		local lefttext = lt:GetText()
-		local _, _, stackText = string.find(lefttext, "(%d+)")
-		return tonumber(stackText) or 0
-	end
-
-	return 0
+	-- Game API gives the stack count directly (2nd return of UnitBuff),
+	-- same as Zorlen_GetDebuffStack does with UnitDebuff. No tooltip work.
+	local _, applications = UnitBuff(u, index)
+	return applications or 0
 end
 
 -- Returns the amount of times a buffs is stacked on the player or units, and returns 0 if the buff is not on the target.

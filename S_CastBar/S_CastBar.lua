@@ -177,7 +177,11 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		local GetBarText = tostring(CastingBarText:GetText())
 
 		--指定的技能图标
-		if DefaultIcons[GetBarText] then
+		-- Game first: icon from the game's own spell data; DefaultIcons is the fallback.
+		local gameIcon = third(GetSpellInfo(GetBarText))
+		if gameIcon then
+			S_icon = gameIcon
+		elseif DefaultIcons[GetBarText] then
 			S_icon = dir .. DefaultIcons[GetBarText]
 		elseif string.find(GetBarText, "打开") then
 			S_icon = dir .. "Spell_Nature_MoonKey"

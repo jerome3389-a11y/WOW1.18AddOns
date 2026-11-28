@@ -99,8 +99,18 @@ S_Fish.SplitLink = function(link)
 	end
 end
 
-local function FindSpellID(thisone)
+-- Name first (the game's own localized spell name), texture as fallback.
+local function FindSpellID(thisone, spellName)
 	local id = 1
+	local name = GetSpellName(id, BOOKTYPE_SPELL)
+	while name do
+		if spellName and name == spellName then
+			return id
+		end
+		id = id + 1
+		name = GetSpellName(id, BOOKTYPE_SPELL)
+	end
+	id = 1
 	local spellTexture = GetSpellTexture(id, BOOKTYPE_SPELL)
 	
 	while spellTexture do
@@ -116,7 +126,7 @@ end
 
 local function GetFishingSpellID()
 	if not FishingSpellID or not FishingSkillName then
-		FishingSpellID = FindSpellID("Interface\\Icons\\Trade_Fishing")
+		FishingSpellID = FindSpellID("Interface\\Icons\\Trade_Fishing", "钓鱼")
 	end
 	if FishingSpellID and not FishingSkillName then
 		FishingSkillName = GetSpellName(FishingSpellID, BOOKTYPE_SPELL)
