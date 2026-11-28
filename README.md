@@ -195,7 +195,7 @@ DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容
 | BaudErrorFrame | 改进的报错框：拦截插件报错弹窗并集中显示，带提示音，提示音可在设置里开关，可逐条查看、清空与复制错误信息，不再被原版弹窗打断，方便定位问题。依赖：无。 | — | — | 未动 |
 | BetterCharacterStats | 角色面板属性增强：显示基础、近战、远程、法术、防御等更多属性统计，各系法术加成与抗性也看得到，下拉菜单切换分类，数值一目了然，替代原版简陋的属性面板。依赖：无。 | — | — | 未动（审计有余项） |
 | BigWigs | 团队副本 BOSS 技能预警：首领技能计时条、警报与喊话，覆盖熔火之心、黑翼之巢等团队本，计时条样式可调。依赖：无；可选依赖：!Libs、Ace2、FuBar 等 19 个库。 | KaraFrame.xml 错引 SaySapped.lua → KaraSay.lua；MageTools args.texture；ChessFight 只认 SUPERWOW_VERSION；Core.lua:800 enabletrigger 无界增长改拼新表；raidZones 补 Karazhan/Black Morass/Blackrock Spire/Dire Maul/Onyxia's Lair；4 处 `not type(x) == "string"` 死守卫改 `type(x) ~= "string"` | — | 部分：Bars.lua:698 颜色参数（CandyBar 库不在仓库，需进游戏验证）、153 个 enUS 语言文件待中文收尾 |
-| BuffTool | 战斗增益触发监视：特效触发（如风怒、饰品）时显示大图标与倒计时，主要支持萨满、术士、牧师，饰品触发也支持，法师等职业支持还在完善中，图标醒目。依赖：无。 | `ture` → `true`；RefreshTimeBySpell 循环修了 | — | 部分：中文 token“你得奥术涌动”对不对需进游戏验证 |
+| BuffTool | 战斗增益触发监视：特效触发（如风怒、饰品）时显示大图标与倒计时，主要支持萨满、术士、牧师，饰品触发也支持，法师等职业支持还在完善中，图标醒目。依赖：无。 | `ture` → `true`；RefreshTimeBySpell 循环修了；Surge_Casted_Token“你得奥术涌动”→“你的奥术涌动”（roy 定，英文版是“Your Arcane Surge”） | — | 已完成 |
 | Buffalo | 自定义增益/减益显示：增益、减益与武器附魔分开排布，增益与减益按类型分组显示，可调位置、大小、持续时间与过滤规则，替代原版头像旁的图标。依赖：!Libs。 | BuffaloOptions 三个分类的“Verbose Timers”开关全写错键（buff），减益段改 debuff、武器段改 weapon；24–31 号按钮重复核对后不成立（ButtonIterator 各产出一次，CreateBuffButtons 只跑一次） | 驱散类型边框只对减益按钮查（原来每个按钮都查一次 GetPlayerBuffDispelType） | 已完成 |
 | BuyEmAll | 商人处批量购买：点 Max 买到上限、点 Stack 买满一整组，不用反复点击，买满一组不用数着点，买材料、箭矢、子弹时省事，商人处买东西必备。依赖：!Libs。 | GetItemInfo 解包错位（2 处） | — | 已完成 |
 | ChatMOD | 聊天增强：时间戳、频道名缩写与隐藏、彩色名字、点击名字邀请、链接、自己名字高亮、鼠标滚轮翻页、编辑框快捷键等，聊天更顺手，记录也更清晰。依赖：无。 | — | — | 未动（审计有余项） |

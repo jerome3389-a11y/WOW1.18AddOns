@@ -98,7 +98,7 @@ if (GetLocale() == "zhCN") then
     L["Arcane Power"] = "奥术强化"
     L["Arcane Surge"] = "奥术涌动"
 
-    L["Surge_Casted_Token"] = "你得奥术涌动"
+    L["Surge_Casted_Token"] = "你的奥术涌动"
 
 
     -- 盗贼
