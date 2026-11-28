@@ -99,7 +99,7 @@ else
                     return
                 end
             end
-            arg5 = arg5 / 1000
+            arg5 = (arg5 or 0) / 1000
             TargetCastBar_SpellEvents[arg1] = nil
             TargetCastBar_SpellEvents[arg1] = { target = arg2, spell = arg4, event = arg3, timer = arg5, start = GetTime() }
         end
@@ -130,7 +130,8 @@ else
             castbar:GetWidth())
         castbar.spark:SetPoint("CENTER", castbar, "LEFT", sparkPosition, 0)
 
-        local spellname, _, spellicon = SpellInfo(unitCastInfo.spell)
+        local spellname, spellicon
+        if SpellInfo then spellname, _, spellicon = SpellInfo(unitCastInfo.spell) end
         spellname = spellname or "UNKNOWN SPELL"
         spellicon = spellicon or "Interface\\Icons\\INV_Misc_QuestionMark"
 
@@ -166,7 +167,7 @@ else
         local castbar = _G.Target_CastingBar
         local _, unitGUID = UnitExists("target")
         if unitGUID then
-            local isDead = UnitIsDead(unitGUID)
+            local isDead = UnitIsDead("target")
             local unitCastInfo = TargetCastBar_SpellEvents[unitGUID]
             UpdateCastBar(castbar, unitCastInfo, TargetCastbarShow, isDead)
         end
@@ -175,9 +176,17 @@ else
     -- 焦点施法条更新
     function FocusCastBar_Update()
         local Focuscastbar = _G.Focus_CastingBar
-        local unitGUID = Focus:GetName()
+        local focusName = Focus:GetName()
         local focusIsDead = Focus:IsDead()
-        local unitCastInfo = TargetCastBar_SpellEvents[unitGUID]
+        local unitCastInfo = nil
+        if focusName and UnitName then
+            for guid, info in pairs(TargetCastBar_SpellEvents) do
+                if UnitName(guid) == focusName then
+                    unitCastInfo = info
+                    break
+                end
+            end
+        end
         UpdateCastBar(Focuscastbar, unitCastInfo, FocusCastbarShow, focusIsDead)
     end
 end

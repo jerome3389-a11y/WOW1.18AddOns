@@ -299,7 +299,7 @@ function Rares:Scan(zone)
 					msg = L["rareFoundDead"]
 					PlaySoundFile(SFX_DEAD)
 				end
-				self:Error(string.format(msg, name), alive)
+				self:Error(string.format(msg, name), rare:IsAlive())
 				self:UpdateDatabase(rare)
 				self:SetCartNote(rare)
 				if db.settings.buttonShow then self:RaresRadarAlert(rare) end
@@ -320,7 +320,7 @@ function Rares:Target(name)
 			rare = self:GetTargetData(name)
 			self.seen[name] = true
 			self.lastTarget = name
-			self.lastTargetAlive = alive
+			self.lastTargetAlive = rare:IsAlive()
 		end
 	end
 	return rare

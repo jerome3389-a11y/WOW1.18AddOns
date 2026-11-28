@@ -487,6 +487,7 @@ function Atlas_Refresh()
 	local zoneID = ATLAS_DROPDOWNS[AtlasOptions.AtlasType][AtlasOptions.AtlasZone];
 	local data = AtlasMaps;
 	local base = data[zoneID];
+	if not base then return end
 
 	AtlasMap:ClearAllPoints();
 	AtlasMap:SetWidth(512);

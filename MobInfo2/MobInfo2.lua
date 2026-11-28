@@ -2087,7 +2087,7 @@ function MI2_BuildMobInfoTooltip( mobName, mobLevel, showFullLocation )
 
 	-- add unit and xp data for hovered mob
 	MI2_GetUnitBasedMobData( MI2_MouseoverIndex, mobData, "mouseover", mobLevel )
-	if not mobData.color then mobData.color = {r=1.0;b=1.0;c=1.0} end
+	if not mobData.color then mobData.color = {r=1.0;b=1.0;g=1.0} end
 	if mobData.xp then
 		-- calculate number of mobs to next level based on mob experience
 		local xpCurrent = UnitXP("player") + mobData.xp

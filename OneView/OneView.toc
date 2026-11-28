@@ -14,7 +14,5 @@
 ## X-Website: http://www.wowace.com
 ## X-Embeds: OneStorage, TabletLib
 locals.lua
-OneStorage.lua
 OneView.xml
 OneView.lua
-OneButton.lua

@@ -336,17 +336,8 @@ end
 
 -- 检查buff/debuff状态
 function Automaton_KneelToQueen:IsBuffActive(buffName)
-    -- 这里需要根据实际情况实现buff检查
-    -- 这只是一个示例实现
-    for i=1,40 do
-        local name = UnitBuff("player", i)
-        if name and string.find(name, buffName) then
-            return true
-        end
-        name = UnitDebuff("player", i)
-        if name and string.find(name, buffName) then
-            return true
-        end
+    if IsBuffActive then
+        return IsBuffActive(buffName, "player")
     end
     return false
 end

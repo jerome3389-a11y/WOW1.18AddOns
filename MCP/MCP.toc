@@ -9,5 +9,4 @@
 ## Notes-koKR: 게임내의 애드온 관리 프로그램
 ## X-Turtle-Shell-Version: 1694130591
 localization.lua
-MCP.lua
 MCP.xml

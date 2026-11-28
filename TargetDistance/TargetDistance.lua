@@ -393,8 +393,8 @@ local function OnEvent()
   elseif event == "CHARACTER_POINTS_CHANGED" then
     DWClassic.onTalentChanged()
   elseif event == "PLAYER_ENTERING_WORLD" then
-    if not TargetDistance.unitxp and DWClassic then
-      DWClassic.onPlayerEnteringWorld()
+    if not TargetDistance.unitxp then
+      if DWClassic then DWClassic.onPlayerEnteringWorld() end
 
       return
     end

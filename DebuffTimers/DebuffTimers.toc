@@ -8,7 +8,6 @@
 ## Notes-zhCN: |CFFFF0000DebuffTimers|R|N在你的目标上的debuff位置上显示时间监视。|N命令：/DebuffTimers
 ## X-Repple: 战斗
 Debuffs.lua
-Buffs.lua
 
 DebuffTimers.lua
 

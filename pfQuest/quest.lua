@@ -685,10 +685,9 @@ QuestLog_Update = function()
   local selectedTitle = compat.GetQuestLogTitle(selected)
   local selectedSafeID = pfQuest:TurtleSafeQuestID(nil, selectedTitle)
 
+  pfHookQuestLog_Update()
   if selectedSafeID then
     QuestLog_UpdateQuestDetails(true)
-  else
-    pfHookQuestLog_Update()
   end
 
   if pfQuest_config["questloglevel"] == "1" then
@@ -738,6 +737,7 @@ QuestLog_UpdateQuestDetails = function(doNotScroll)
     local data = pfDB["quests"][lang] and pfDB["quests"][lang][questid]
 
     if data then
+      pfHookQuestLog_UpdateQuestDetails(doNotScroll)
       local QuestLogQuestTitle = EQL3_QuestLogQuestTitle or pfQuestCompat.QuestLogQuestTitle
       local QuestLogObjectivesText = EQL3_QuestLogObjectivesText or pfQuestCompat.QuestLogObjectivesText
       local QuestLogQuestDescription = EQL3_QuestLogQuestDescription or pfQuestCompat.QuestLogQuestDescription

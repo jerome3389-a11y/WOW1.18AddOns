@@ -78,11 +78,12 @@ end
 
 -- vanilla+tbc: return the player facing based on the minimap arrow
 pfQuestCompat.GetPlayerFacing = GetPlayerFacing or function()
-  if pfQuestCompat.rotateMinimap then
+  if pfQuestCompat.rotateMinimap and MiniMapCompassRing then
     return (MiniMapCompassRing:GetFacing() * -1)
-  else
+  elseif minimaparrow then
     return minimaparrow:GetFacing()
   end
+  return 0
 end
 
 -- vanilla: overwrite the out-of-memory popup on vanilla clients, to provide some help

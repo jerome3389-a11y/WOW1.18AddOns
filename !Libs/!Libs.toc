@@ -65,7 +65,6 @@ SE\SpecialEvents-Movement-2.0\SpecialEvents-Movement-2.0.lua
 
 Babble\Babble-SpellTree-2.2\Babble-SpellTree-2.2.lua
 Babble\Babble-Zone-2.2\Babble-Zone-2.2.lua
-Babble\Babble-Zone-2.3\Babble-Zone-2.3.lua
 Babble\Babble-Boss-2.2\Babble-Boss-2.2.lua
 Babble\Babble-Class-2.2\Babble-Class-2.2.lua
 Babble\Babble-Spell-2.2\Babble-Spell-2.2.lua
@@ -74,7 +73,7 @@ Babble\Babble-ItemSet-2.2\Babble-ItemSet-2.2.lua
 
 
 PT\Core\PTEmbed.lua
-PT\TradeSkills\PTTradeskillsEmbed.lua
+PT\Tradeskills\PTTradeskillsEmbed.lua
 PT\Elements\Misc\PTEmbedElemMisc.lua
 PT\Elements\EquipSets\PTEmbedElemEquipSets.lua
 PT\Elements\Food\PTEmbedElemFood.lua

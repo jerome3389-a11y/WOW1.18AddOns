@@ -500,7 +500,7 @@ function ACC_Print(msg)
 end
 
 function Accountant_ShowUsage()
-	QM_Print("/accountant log\n");
+	ACC_Print("/accountant log\n");
 end
 
 function Accountant_ResetData()

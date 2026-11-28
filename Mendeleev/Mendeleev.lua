@@ -23,7 +23,7 @@ local linkFuncs = {
 	SetTradePlayerItem = GetTradePlayerItemLink,
 	SetTradeSkillItem  = function(skill, id) return (id) and GetTradeSkillReagentItemLink(skill, id) or GetTradeSkillItemLink(skill) end,
 	SetTradeTargetItem = GetTradeTargetItemLink,
-	SetInboxItem       = function(index) return Mendeleev:FindItemID(GetInboxItem(index)) end,
+	SetInboxItem       = function(index, attachmentIndex) return Mendeleev:FindItemID(GetInboxItemLink(index, attachmentIndex or 1)) end,
 	SetLootRollItem    = function(index) return GetLootRollItemLink(index) end,
 }
 
@@ -211,7 +211,7 @@ function Mendeleev:DoTooltip(frame,link,id)
 	end
 
 	local _, iLevel, stack
-	_,_,_,_,_,_,stack = GetItemInfo(id)
+	_,_,_,iLevel,_,_,_,stack = GetItemInfo(id)
 	
 	if (not self.db.profile.stacksize) then
 		if(stack and stack > 1)then

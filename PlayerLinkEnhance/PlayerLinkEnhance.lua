@@ -97,15 +97,13 @@ local function ple_Disband()
     local raidCount = GetNumRaidMembers()
     local partyCount = GetNumPartyMembers()
     if raidCount > 0 then
-        for i = 1, raidCount do
-            if UnitName("raid"..i) == UnitName("player") then
-                i = i + 1
-            else
+        for i = raidCount, 1, -1 do
+            if UnitName("raid"..i) ~= UnitName("player") then
                 UninviteFromRaid(i)
             end
         end
     elseif partyCount > 0 then
-        for i = 1, partyCount do
+        for i = partyCount, 1, -1 do
             UninviteFromParty("party"..i)
         end
     end

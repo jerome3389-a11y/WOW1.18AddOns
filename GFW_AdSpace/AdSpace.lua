@@ -500,9 +500,9 @@ function FAS_ChatCommandHandler(msg)
 			FAS_Config.PostToRaid = not FAS_Config.PostToRaid;
 		end
 		if (FAS_Config.PostToRaid) then
-			GFWUtils.Print("Will post to raid/party chat when getting info for raid loot via "..GFWUtils.Hilite("/ads [link]")".");
+			GFWUtils.Print("Will post to raid/party chat when getting info for raid loot via "..GFWUtils.Hilite("/ads [link]")..".");
 		else
-			GFWUtils.Print("Will only print to chat window when getting info for raid loot via "..GFWUtils.Hilite("/ads [link]")".");
+			GFWUtils.Print("Will only print to chat window when getting info for raid loot via "..GFWUtils.Hilite("/ads [link]")..".");
 		end
 		return;
 	end

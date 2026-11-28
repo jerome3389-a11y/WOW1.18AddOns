@@ -395,7 +395,7 @@ function RaidProgress:ShowWeeklyQuestStatus()
     if warnings and warnings[1] then
         print("|cFFFF8800=== 重置提醒 ===|r")
         for _, warning in ipairs(warnings) do
-            print("|cFFFF8800" .. warning .. "|r")
+            print("|cFFFF8800" .. (warning[1] or "?") .. " - " .. (warning[2] or "?") .. " - " .. (warning[4] or "?") .. "|r")
         end
     end
 end
@@ -631,7 +631,7 @@ end
 function RaidProgress:OnQuestLogUpdate()
     -- 使用延迟更新来避免频繁触发
     if not self.questUpdateTimer then
-        self.questUpdateTimer = self:ScheduleEvent("UpdateWeeklyQuests", 1)
+        self.questUpdateTimer = self:ScheduleEvent(function() self:UpdateWeeklyQuests() end, 1)
     end
 end
 

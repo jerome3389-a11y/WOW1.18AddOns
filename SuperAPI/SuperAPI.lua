@@ -71,7 +71,8 @@ end
 -- HOOKS --
 -- Global function to get a spell link from its exact id
 SuperAPI.GetSpellLink = function(id)
-	local spellname = SpellInfo(id)
+	if not id or not SpellInfo then return nil end
+	local spellname = SpellInfo(id) or "Unknown Spell"
 	local link = "\124cffffffff\124Henchant:" .. id .. "\124h[" .. spellname .. "]\124h\124r"
 	return link
 end
@@ -86,9 +87,8 @@ end
 SuperAPI.SpellButton_OnClick = function(drag)
 	if ((not drag) and IsShiftKeyDown() and ChatFrameEditBox:IsVisible() and (not MacroFrame or not MacroFrame:IsVisible())) then
 		local bookId = SpellBook_GetSpellID(this:GetID());
-		local _, _, spellID = GetSpellName(bookId, SpellBookFrame.bookType)
-		local link = SuperAPI.GetSpellLink(spellID)
-		ChatFrameEditBox:Insert(link)
+		local link = SuperAPI.GetSpellLink(bookId)
+		if link then ChatFrameEditBox:Insert(link) end
 	else
 		SuperAPI.SpellButton_OnClickOriginal(drag)
 	end
@@ -101,9 +101,10 @@ SuperAPI.SetItemButtonCount = function(button, count)
 	end
 	if (count < 0) then
 		if (count < -999) then
-			count = "*";
+			getglobal(button:GetName() .. "Count"):SetText("*");
+		else
+			getglobal(button:GetName() .. "Count"):SetText(-count);
 		end
-		getglobal(button:GetName() .. "Count"):SetText(-count);
 		getglobal(button:GetName() .. "Count"):Show();
 		getglobal(button:GetName() .. "Count"):SetFontObject(NumberFontNormalYellow);
 	else

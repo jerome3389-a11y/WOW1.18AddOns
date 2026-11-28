@@ -223,7 +223,7 @@ function TB_OnEvent(event)
  	local TBAbility = "";
 	-- Execute this function whenever you get a string in the self damage spells section, or when variables are loaded.
 	if(event == "CHAT_MSG_SPELL_SELF_DAMAGE") then
-		TBRecoery = nil;
+		TBRecovery = nil;
 		if (englishClass == "WARRIOR") then
 			if (string.find(arg1, TB_tauntLine)) then 									-- Checks if your taunt was resisted
 				TBAbility = TB_GUI_Taunt;
@@ -472,7 +472,7 @@ function TB_SlashCommandHandler( msg )
 			TB_Sendmsg(TB_output_on);
 			TBSettings[TBSettingsCharRealm].status = 1;							-- Enables Tank Buddy
 			TB_register();
-			TB_CheckButton:SetChecked(1);
+			TB_EnableCheckButton:SetChecked(1);
 		end
 
 	-- Console command: /TB OFF --
@@ -483,7 +483,7 @@ function TB_SlashCommandHandler( msg )
 			TB_Sendmsg(TB_output_off);				
 			TBSettings[TBSettingsCharRealm].status = 0;							-- Disables Tank Buddy
 			TB_unregister();
-			TB_CheckButton:SetChecked(0);
+			TB_EnableCheckButton:SetChecked(0);
 		end
 
 	-- Console Command: /TB --

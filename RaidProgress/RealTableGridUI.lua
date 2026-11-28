@@ -412,7 +412,7 @@ local function CreateCharacterRow(parent, char, rowIndex)    local rowFrame = Cr
         if raid.isQuest then
             -- 处理周任务状态（支持多种状态）
             questStatus, isReset = GetQuestStatus(char.weeklyQuests, raid.id)            -- 调试信息：显示任务状态判断过程
-            if char.name and string.find(char.name, GetUnitName("player") or "") then
+            if char.name and string.find(char.name, UnitName("player") or "") then
                 -- 只为当前角色显示调试信息
                 local debugInfo = string.format("任务 %s 状态: %s, 重置: %s", 
                     raid.name or "未知", questStatus or "nil", tostring(isReset))
@@ -578,8 +578,6 @@ local function CreateRealTableGrid()
         if not tContains(UISpecialFrames, "RealTableGridFrame") then
             table.insert(UISpecialFrames, "RealTableGridFrame")
         end
-        -- 设置键盘焦点
-        this:SetFocus()
     end)
     
     -- 当窗口隐藏时从ESC序列中移除

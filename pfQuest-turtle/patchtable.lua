@@ -138,7 +138,7 @@ query:SetScript("OnHide", function()
 
   DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest|r: 共有 " .. count .. " 项任务被标记为已完成。")
 
-  pfQuest_history = this.history
+  if count > 0 then pfQuest_history = this.history end
   this.history = nil
 
   pfQuest:ResetAll()

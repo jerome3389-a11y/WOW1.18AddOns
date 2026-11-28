@@ -49,7 +49,7 @@ function ShowActionSpellCount()
 	end
 end
 
-hooksecurefunc("ActionButton_OnEvent", function(event)
+hooksecurefunc("ActionButton_OnEvent", function()
 	this:RegisterEvent("BAG_UPDATE")
 	if ( event == "BAG_UPDATE" ) then
 		ShowActionSpellCount()

@@ -60,7 +60,7 @@ elseif tmp == "zhTW" then
 	locSelf			= "自己"
 	locNotSpecified	= "未指定" -- 也許不正確？
 	locSpecified	= "變異生物"
-elseif tmp == "enUS" then
+else
 	locRare			= "Rare"
 	locTargeting	= "Targeting"
 	locYOU			= ">> U <<"
@@ -452,26 +452,6 @@ GameTooltip:SetScript("OnEvent", function()
 				isUnitTipShown = nil
 			end
 		end
-		function GetDifficultyColor(level)
-			-- this function copyed from FastQuest
-			local lDiff = level - UnitLevel("player");
-			if (lDiff >= 0) then
-				for i= 1.00, 0.10, -0.10 do
-					color = {r = 1.00, g = i, b = 0.00};
-					if ((i/0.10)==(10-lDiff)) then return color; end
-				end
-			elseif ( -lDiff < GetQuestGreenRange() ) then
-				for i= 0.90, 0.10, -0.10 do
-					color = {r = i, g = 1.00, b = 0.00};
-					if ((9-i/0.10)==(-1*lDiff)) then return color; end
-				end
-			elseif ( -lDiff == GetQuestGreenRange() ) then
-				color = {r = 0.50, g = 1.00, b = 0.50};
-			else
-				color = {r = 0.75, g = 0.75, b = 0.75};
-			end
-			return color;
-		end
 		local zOld_UnitFrame_OnEnter = UnitFrame_OnEnter
 		UnitFrame_OnEnter = function()
 			zIsOnUnitFrame = true
@@ -535,7 +515,7 @@ GameTooltip:SetScript("OnUpdate", function()
 	end
 		
 	if not UnitExists("mouseover") then
-		if zClassIcon and not strfind(GameTooltipTextLeft1:GetText(), "    ") then
+		if zClassIcon and not strfind(GameTooltipTextLeft1:GetText() or "", "    ") then
 			z_ClassIcon:Hide()
 		end	
 		if isUnitTipShown then
@@ -634,7 +614,7 @@ _G.AceLibrary:GetInstance("AceHook-2.0"):embed(acehook)
 
 _G.TinyTip_Original_GameTooltip_SetUnit = nil
 function TinyTip_SetUnit(this,unit,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10)
-	if unit ~= "mouseover" and _G.TinyTip_Original_GameTooltip_SetUnit then
+	if _G.TinyTip_Original_GameTooltip_SetUnit then
 		_G.TinyTip_Original_GameTooltip_SetUnit(this,unit,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10)
 	end
 	GameTooltip.unit = unit
@@ -671,7 +651,7 @@ local function ManaBar_Init()
 			ManaBar:SetStatusBarColor(0.5, 0.5, 0.5)
 		else
 			ManaBar:SetValue( _G.UnitMana( GameTooltip.unit ) or 100)
-			tmp = _G.ManaBarColor[ _G.UnitPowerType( GameTooltip.unit ) ]
+			tmp = _G.ManaBarColor[ _G.UnitPowerType( GameTooltip.unit ) ] or _G.ManaBarColor[0]
 			ManaBar:SetStatusBarColor( tmp.r, tmp.g, tmp.b )
 		end
 	end
@@ -684,7 +664,7 @@ local function ManaBar_OnEvent()
 		end
 	elseif _G.event == "UNIT_DISPLAYPOWER" then
 		if _G.arg1 and _G.arg1 == GameTooltip.unit and _G.UnitPowerType( GameTooltip.unit ) and _G.UnitPowerType( GameTooltip.unit ) > 0 then
-			tmp = _G.ManaBarColor[ _G.UnitPowerType( GameTooltip.unit ) ]
+			tmp = _G.ManaBarColor[ _G.UnitPowerType( GameTooltip.unit ) ] or _G.ManaBarColor[0]
 			ManaBar:SetStatusBarColor( tmp.r, tmp.g, tmp.b )
 		end
 	end

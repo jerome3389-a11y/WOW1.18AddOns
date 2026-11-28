@@ -1,4 +1,4 @@
-if not Nampower:HasMinimumVersion(2, 14, 0) then
+if not Nampower or not Nampower:HasMinimumVersion(2, 14, 0) then
 	return
 end
 
@@ -109,7 +109,7 @@ function PrintSpellData(spellId)
 	end
 end
 
-if not Nampower:HasMinimumVersion(2, 16, 0) then
+if not Nampower or not Nampower:HasMinimumVersion(2, 16, 0) then
 	return
 end
 
@@ -146,7 +146,7 @@ function LogBagItems()
 	PrintTableToCombatLog(data)
 end
 
-if not Nampower:HasMinimumVersion(2, 17, 0) then
+if not Nampower or not Nampower:HasMinimumVersion(2, 17, 0) then
 	return
 end
 

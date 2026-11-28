@@ -231,7 +231,7 @@ function AuldLangSyne:CHAT_MSG_SYSTEM(message)
 	if self.listeningForWho then
 		--local name = deformat(message, WHO_LIST_GUILD_FORMAT) or deformat(message, WHO_LIST_FORMAT)
 		local _, name, level, race, class, guild, location = deformat(message, WHO_LIST_GUILD_FORMAT)
-		if not name then _, name, level, race, class, location = deformat(message, WHO_LIST_GUILD_FORMAT) end
+		if not name then _, name, level, race, class, location = deformat(message, WHO_LIST_FORMAT) end
 		if name and self.db.realm.chars[name] ~= nil then
 			self:Debug("We know", name)
 			if guild then self.db.realm.chars[name].guild = guild end
@@ -380,6 +380,7 @@ function AuldLangSyne:ShowIgnore()
 		for i=1, IGNORES_TO_DISPLAY, 1 do
 			local ignoreIndex = i + ignoreOffset;
 			local name = GetIgnoreName(ignoreIndex);
+			if not name then break end
 			self.ignorebuttons[i].name = name
 			if self.db.realm.ignore[name] == nil or self.db.realm.ignore[name] == "" then
 				self.ignorebuttons[i]:GetNormalTexture():SetVertexColor(0.5,0.5,0.5)
@@ -396,6 +397,7 @@ function AuldLangSyne:ShowGuild()
 		for i=1, GUILDMEMBERS_TO_DISPLAY, 1 do
 			local guildIndex = i + guildOffset;
 			local name = GetGuildRosterInfo(guildIndex);
+			if not name then break end
 			self.guildbuttons[i].name = name
 			if self.db.realm.guild[name] == nil or self.db.realm.guild[name] == "" then
 				self.guildbuttons[i]:GetNormalTexture():SetVertexColor(0.5,0.5,0.5)
@@ -701,7 +703,7 @@ function AuldLangSyne:LoadFriends(slotnum)
 		slot = self.db.char.friends[slotnum]
 	end
 	if table.getn(slot) > 0 then
-		for i=1, GetNumFriends() do
+		for i=GetNumFriends(), 1, -1 do
 			RemoveFriend(i)
 		end
 		for _,name in pairs(slot) do

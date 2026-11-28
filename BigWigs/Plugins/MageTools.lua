@@ -758,7 +758,7 @@ function BigWigsMageTools:OnEnable()
 
 	if not self:IsEventRegistered("Surface_Registered") then
 		self:RegisterEvent("Surface_Registered", function()
-			self.consoleOptions.args[L["Texture"]].validate = surface:List()
+			self.consoleOptions.args.texture.validate = surface:List()
 		end)
 	end
 

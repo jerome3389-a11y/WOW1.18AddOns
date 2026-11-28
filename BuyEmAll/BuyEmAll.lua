@@ -523,14 +523,14 @@ Returns:
 ]]
 function BuyEmAll:FreeBagSpace(itemLink)
     local returns = { freeSpace = 0, specialSpace = 0 }
-    local itemID,name,_,_,_,_,itemSubType, stackSize = 
+    local itemID,name,_,_,_,_,_,itemSubType, stackSize = 
         self:GetItemInfoFromLink(itemLink)
     
     for theBag = 0,4 do
         local which, doBag = "freeSpace", true
         
         if theBag > 0 then -- 0 is always the backpack
-            local _,_,_,_,_,_,bagSubType = self:GetItemInfoFromLink(
+            local _,_,_,_,_,_,_,bagSubType = self:GetItemInfoFromLink(
                 GetInventoryItemLink("player", theBag + 19) -- Bag #1 is in inventory slot 20
             )
             if bagSubType == "Ammo Pouch" and itemSubType == "Bullet" or

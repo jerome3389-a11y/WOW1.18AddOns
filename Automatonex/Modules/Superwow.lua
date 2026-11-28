@@ -285,9 +285,10 @@ function Automaton_Superwow:TurnOnAutoloot()
             Automaton_Superwow.f:SetScript("OnUpdate", nil)
             Automaton_Superwow.f = nil
         end
+        SetAutoloot(1)
         return
     end
-    SetAutoloot(1)
+    SetAutoloot(0)
 end
 
 -- Global function to get a spell link from its exact id

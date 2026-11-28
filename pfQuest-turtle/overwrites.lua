@@ -15,9 +15,9 @@ end
 do -- quests
   -- Add "Dark Iron Gunpowder Keg" to objectives of "Vile Dwarven Pigs"
   -- The extractor scripts did not catch those, as the objetive is filled via a Gossip on use.
-  pfDB["quests"]["data-turtle"][41682]["obj"]["O"] = { 2020173 }
+  if pfDB["quests"] and pfDB["quests"]["data-turtle"] and pfDB["quests"]["data-turtle"][41682] and pfDB["quests"]["data-turtle"][41682]["obj"] then pfDB["quests"]["data-turtle"][41682]["obj"]["O"] = { 2020173 } end
 
   -- Add "Head of Geshgan" to the loot table of "Geshgan"
   -- This can be removed by the next database export
-  pfDB["items"]["data-turtle"][41783]["U"] = { [62217] = 1.0 }
+  if pfDB["items"] and pfDB["items"]["data-turtle"] and pfDB["items"]["data-turtle"][41783] then pfDB["items"]["data-turtle"][41783]["U"] = { [62217] = 1.0 } end
 end

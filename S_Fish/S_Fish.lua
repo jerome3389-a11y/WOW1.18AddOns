@@ -13,6 +13,8 @@ local function GetSetting(setting)
 		S_Fish_Player = {
 			["Settings"] = {
 				["EnhanceSoundSoundVolume"] = 1,
+			["EnhanceSoundMusicVolume"] = 1,
+			["EnhanceSoundAmbienceVolume"] = 1,
 			},
 		}
 		end
@@ -20,7 +22,7 @@ local function GetSetting(setting)
 end
 S_Fish.GetSetting = GetSetting
 
-local OldBindingKey
+local OldKeyBinding
 local function UpdateBindings(onoff)
 	if onoff then
 		if not OldKeyBinding then
@@ -45,7 +47,7 @@ local function IsFishingPole()
 	if itemTexture and string.find(itemTexture, "INV_Fishingpole") then
 		local link = GetInventoryItemLink("player", slot)
 		local _, id, _ = S_Fish.SplitLink(link)
-		return (id ~= 19944)
+		return (id and tonumber(string.match(id, "^(%d+)")) ~= 19944)
 	end
 	
 	return false

@@ -444,7 +444,7 @@ function module:DecurseReminder(player, raidTarget)
 
 	-- Set the bar to target player and cast Remove Curse when clicked
 	self:SetCandyBarOnClick("BigWigsBar " .. barText, function(name, button, playerName, target)
-		if SUPERWOW_VERSION or SetAutoloot then
+		if SUPERWOW_VERSION then
 			if playerClass == BC["MAGE"] then
 				CastSpellByName(BS["Remove Lesser Curse"], target)
 			elseif playerClass == BC["DRUID"] then

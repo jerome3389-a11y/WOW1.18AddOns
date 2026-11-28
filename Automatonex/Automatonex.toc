@@ -26,7 +26,7 @@ Modules\Invite.lua
 Modules\Loner.lua
 Modules\LootBOP.lua
 Modules\MailTo.lua
-Modules\Plates.lua
+Modules\Plates.Lua
 Modules\Purchases.lua
 Modules\Queue.lua
 Modules\Ready.lua

@@ -233,7 +233,7 @@ local BUFFTOOLTABLE = {
         resistedfresh = false, -- This buff can be refreshed by resisted hits
     },
     [L["Berserking"]] = {
-        canRefresh = ture,
+        canRefresh = true,
         texture = {'Interface\\AddOns\\BuffTool\\Images\\Aura226M'},
         x = 40,
         y = 0,
@@ -696,8 +696,7 @@ local function RefreshTimeBySpell(CombatText)
         if string.find(CombatText, spellName) then
             if not (string.find(CombatText, L["resisted"])) then
                 local ttt = auraTimersObjects[auraName]
-                if not ttt then return end
-                HandleAuraByName(auraName, true, true)
+                if ttt then HandleAuraByName(auraName, true, true) end
             end
         end
     end

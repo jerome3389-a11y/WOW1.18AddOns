@@ -231,6 +231,7 @@ end
 -- 获取法术ID
 function ArchiTotem_GetSpellId(spell)
 	local localizeSpell = L[spell]
+	if (not localizeSpell) then return 0 end
 	local spellID = 0
 	for id = 1, 360 do
 		local spellName = GetSpellName(id, BOOKTYPE_SPELL)

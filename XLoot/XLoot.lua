@@ -428,8 +428,8 @@ function XLoot:Update()
 			button:SetID(slot)
 			button.slot = slot
 			self:msg("Attaching loot["..slot.."] ["..item.."] to slot ["..curslot.."], bSlot = "..button.slot);
-			color = ITEM_QUALITY_COLORS[quality]
-			qualityTower = max(qualityTower, quality)
+			color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[0]
+			qualityTower = max(qualityTower, quality or 0)
 			SetItemButtonTexture(button, texture)
 			textobj = _G["XLootButton"..curslot.."Text"]
 			infoobj = _G["XLootButton"..curslot.."Description"]

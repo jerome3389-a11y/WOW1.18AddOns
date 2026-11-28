@@ -172,7 +172,7 @@ pfQuest.route.IsTarget = function(node)
 end
 
 local lastpos, completed = 0, 0
-local function sortfunc(a,b) return a[4] < b[4] end
+local function sortfunc(a,b) return (a[4] or 1e9) < (b[4] or 1e9) end
 pfQuest.route:SetScript("OnUpdate", function()
   local xplayer, yplayer = GetPlayerMapPosition("player")
   local wrongmap = xplayer == 0 and yplayer == 0 and true or nil

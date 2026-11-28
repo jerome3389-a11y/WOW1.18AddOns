@@ -112,17 +112,8 @@ function Automaton_AlertCombat:CheckHideAlert()
 end
 
 local function IsPlayerFeignDeath()
-    for i = 1, 40 do
-        local buffName = UnitBuff("player", i)
-        if buffName then
-            local feignNames = {
-                ["假死"] = true,
-                ["Feign Death"] = true,
-            }
-            if feignNames[buffName] then
-                return true
-            end
-        end
+    if IsBuffActive then
+        return IsBuffActive("假死", "player") or IsBuffActive("Feign Death", "player")
     end
     return false
 end

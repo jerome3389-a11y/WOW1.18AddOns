@@ -380,7 +380,9 @@ end
 --              [number]            Minimum range from the target required to cast the spell
 --              [number]            Maximum range from the target at which you can cast the spell
 local spellinfo = {}
+local _SuperWoW_GetSpellInfo = GetSpellInfo
 function GetSpellInfo(index, bookType)
+	if _SuperWoW_GetSpellInfo then return _SuperWoW_GetSpellInfo(index, bookType) end
 	local cache = spellinfo[index]
 	if cache then return cache[1], cache[2], cache[3] end
 
