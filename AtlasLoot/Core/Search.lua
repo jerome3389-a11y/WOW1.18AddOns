@@ -48,12 +48,10 @@ function AtlasLoot:Search(Text)
                         -- spell
                         elseif (v[1] ~= nil) and (v[1] ~= "") and (string.sub(v[1], 1, 1) == "s") then 
                             local spellName
-                            if not spellName then
-                                if (string.sub(v[3], 1, 2) == "=d") then  
-                                    spellName = gsub(v[3], "=ds=", "");
-                                else
-                                    spellName = gsub(v[3], "=q%d=", ""); 
-                                end
+                            if (string.sub(v[3], 1, 2) == "=d") then
+                                spellName = gsub(v[3], "=ds=", "");
+                            else
+                                spellName = gsub(v[3], "=q%d=", "");
                             end
                             local found;
                             if partial then
@@ -68,12 +66,10 @@ function AtlasLoot:Search(Text)
                         -- enchant
                         elseif (v[1] ~= nil) and (v[1] ~= "") and (string.sub(v[1], 1, 1) == "e") then 
                             local spellName
-                            if not spellName then
-                                if (string.sub(v[3], 1, 2) == "=d") then  
-                                    spellName = gsub(v[3], "=ds=", "");
-                                else
-                                    spellName = gsub(v[3], "=q%d=", ""); 
-                                end
+                            if (string.sub(v[3], 1, 2) == "=d") then
+                                spellName = gsub(v[3], "=ds=", "");
+                            else
+                                spellName = gsub(v[3], "=q%d=", "");
                             end
                             local found;
                             if partial then
