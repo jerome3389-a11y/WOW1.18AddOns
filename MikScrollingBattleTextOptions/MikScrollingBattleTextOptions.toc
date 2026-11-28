@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: MikScrollingBattleTextOptions
 ## Notes: Load on demand options for Mik's Scrolling Battle Text
 ## Version: 4.43

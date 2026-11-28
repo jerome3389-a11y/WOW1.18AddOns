@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: GFW_AdSpace
 ## Notes: Helps you save money by not buying marked-up vendor recipes at AH, points out other useful item info.
 ## Author: Gazmik Fizzwidget

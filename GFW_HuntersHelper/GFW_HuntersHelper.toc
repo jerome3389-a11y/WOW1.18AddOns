@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: GFW_HuntersHelper - Fizzwidget Hunter's Helper
 ## Notes: Helps you find tameable beasts to learn pet skills from.
 ## Author: Gazmik Fizzwidget

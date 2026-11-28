@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: Mendeleev |cff7fff7f -Ace2-|r
 ## Notes: Mendeleev adds a great deal of information to itemtooltips.
 ## Author: MoonWolf

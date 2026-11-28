@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: FocusFrame_TargetCastbar
 ## Notes: Adds an extra castbar for your current target.
 ## Author: Wardz,https://github.com/wardz/FocusFrame_TargetCastbar/releases

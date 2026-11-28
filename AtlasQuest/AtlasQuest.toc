@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: AtlasQuest |cff7fff7f TurtleWOW|r|cffFFd200吊儿啷当|r|cffff0000汉化版|r
 ## Notes: Shows quests for instances.
 ## Author:

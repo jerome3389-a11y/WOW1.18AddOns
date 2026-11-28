@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: IsBuffActive
 ## Notes: Check if a particular Buff or Debuff is Active, by Name, and return the Index.
 ## Author: Tyndral, 118修复byme

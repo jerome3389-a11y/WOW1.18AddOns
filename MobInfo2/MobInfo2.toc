@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: MobInfo2 - MobInfo-2 怪物资料库
 ## Notes: Adds information about the hovered mob to the tooltip and shows health/mana information in the target frame
 ## Version: 3.12

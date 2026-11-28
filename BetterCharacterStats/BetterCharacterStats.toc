@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: BetterCharacterStats - |CFF00FF00[|r|CFFDD66DD界面|r|CFF00FF00] 角色面板属性统计
 ## Notes: 一款简单的角色三维属性的统计插件
 ## Author: moh, Qcat, 狗血编剧男, Sunelegy, 薄言织虹

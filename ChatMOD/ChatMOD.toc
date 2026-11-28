@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: ChatMOD |cff00ffff1.1
 ## Notes: General Purpose full featured Chat Enhancement Collection
 ## Author: Marco 'solariz' Goetze, 1.12 modify by 狗血编剧男

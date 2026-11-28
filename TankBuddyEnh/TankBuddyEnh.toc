@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: TankBuddyEnh - Tank Buddy Enhanced
 ## Notes: Notices Party/Raid members when you use last stand, challenging shout/roar, shield wall, lifegiving gem or when your taunt/growl/mocking blow fails. It can also remove chosen buffs automatically, either always or only in defensive stance/bear form.
 ## Version: 3.0

@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: |cffFF4500[职业]|r[|Cfff58cba圣骑|R] PallyPower-TurtleWoW祝福助手
 ## Author: Relar
 ## SavedVariablesPerCharacter: PallyPower_Assignments, FiveMinuteBlessingOn, PP_PerUser

@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: |cff33ffcc[团队工具]|cffffffffRaidProgress副本进度检查|cffff1450[2.0]
 ## Notes: |CFFDD66DDRaidProgress|R|N聊天栏输入/rp 或者点击小地图收纳 检查所有角色的副本进度 |n|cFFFFFF00乌龟服定制版 by 吊儿啷当，德兔 - 表格界面升级版
 ## Author: 吊儿啷当，德兔

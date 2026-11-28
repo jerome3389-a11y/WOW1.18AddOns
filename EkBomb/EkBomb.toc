@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: EkBomb 炸弹类技能警报
 ## Notes: A large attention-getting warning window for certain bomb type debuffs.
 ## Author: Dargen (Guild: Eternal Keggers, Server: Norgannon)

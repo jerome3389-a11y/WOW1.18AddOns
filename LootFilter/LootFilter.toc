@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: LootFilter
 ## Notes: LootFilter - Auto loot filter, auto open clams, auto confirm BoP, and auto delete items.
 ## Author: 家雀、狗血编剧男、冰メ雨

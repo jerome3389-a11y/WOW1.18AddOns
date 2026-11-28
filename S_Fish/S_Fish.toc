@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: S_Fish 钓鱼助手
 ## Notes: a simple fish tool(orig from FishingBuddy)
 ## Author: Sutorix-Windrunner，1.12 modify by 狗血编剧男

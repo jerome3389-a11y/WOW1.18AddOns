@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: MobInfo2_Browser - MobInfo-2 浏览器
 ## Notes: Lets you browse and search a ton of data in your MobInfo database.
 ## Author: Chester & Skeeve

@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: TargetDistance
 ## Notes: An addon that displays the target's distance. It's based on TurtleWow and can be used after enabling the unitXp module.
 ## Author: 武夫, 最爱

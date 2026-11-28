@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: |CFF33AAFF[辅助]|RTargetBuffs
 ## Notes: Show target buffs and debuffs up to 24 each (6x4 grid).
 ## Author: Custom

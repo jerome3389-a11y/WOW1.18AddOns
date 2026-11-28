@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: |cffFF4500[C]|r[战斗] BuffTool
 ## Notes: BuffTool Monitor some combat buff（特效触发）
 ## Author: Mythblack

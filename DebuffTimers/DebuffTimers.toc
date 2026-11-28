@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: DebuffTimers60addons最新修复
 ## Notes: Timer Overlays for enemy buffs and debuffs
 ## Author: Renew, based on: shirsig - aurae

@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: S_AlreadyKnown
 ## Notes: Colorizes the item that is already known in some default frames.
 ## Author: 1.12 modify by 狗血编剧男

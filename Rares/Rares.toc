@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: |cFF00CCFFRares|r v0.6.0 |cFF1EFF00 -Ace2-|r
 ## Notes: Rare npcs scanner and tracker
 ## Author: nulajedan

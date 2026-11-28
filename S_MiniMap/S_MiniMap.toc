@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: S_MiniMap
 ## Notes: a simple minimap.
 ## Author: 1.12 modify

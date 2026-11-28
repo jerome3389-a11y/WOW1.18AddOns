@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: S_EasyWeaponBuff
 ## Notes: Fast to use items for Weapon BUFF.
 ## Author: 1.12 modify by 狗血编剧男

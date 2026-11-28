@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: XGuild - X-Guild
 ## Notes: X-Guild
 ## Author: Zek、Xgale

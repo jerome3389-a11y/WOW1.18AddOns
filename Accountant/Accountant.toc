@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: Accountant会计插件
 ## SavedVariables: Accountant_SaveData,Accountant_Options
 ## DefaultState: enabled

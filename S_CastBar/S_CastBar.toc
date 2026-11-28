@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: S_CastBar
 ## Notes: a simple CastBar.
 ## Author: 1.12 modify by 狗血编剧男

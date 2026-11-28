@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: MissingTradeSkillsList - Missing TradeSkills List
 ## Notes: Shows missing skills & recipes for a profession and where to get them.
 ## Author: Thumbkin

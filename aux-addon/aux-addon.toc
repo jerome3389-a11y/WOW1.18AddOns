@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: aux-addon - aux
 ## Notes: Auction House replacement
 ## Author: shirsig, Wind, Sunelegy

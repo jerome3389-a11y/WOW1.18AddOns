@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: S_ChatBar - Gustave's Neavo_ChatBar
 ## Notes: Gustave's Neavo_ChatBar
 ## Author: 1.12

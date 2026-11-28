@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: ModernMapMarkers - |cff7fff7fM|cffffffffodern |cff7fff7fM|cffffffffap |cff7fff7fM|cffffffffarkers
 ## Notes: Shows dungeon, raid, world boss, boat, zeppelin, and tram locations on the world map
 ## Author: tilr & Heallios, Hengxin

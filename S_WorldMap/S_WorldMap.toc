@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: S_WorldMap
 ## Notes: a simple function worldmap.shift+mousewheel to Change transparency,ctrl+mousewheel to change size.
 ## Author: 凡人, Sunelegy

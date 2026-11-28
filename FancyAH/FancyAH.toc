@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: FancyAH
 ## Notes: Contains a lot of functions
 ## Author: Anaron

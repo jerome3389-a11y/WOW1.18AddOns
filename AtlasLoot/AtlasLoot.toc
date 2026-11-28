@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: AtlasLoot |cff7fff7f TurtleWOW|r |cffFFd200吊儿啷当|r|cffff0000汉化版|r
 ## Notes: 显示地下城/团队首领及其它来源的可能掉落
 ## Author: Otari（重制/改版、菜单修改、漏洞修复/更新）, Lexie（Turtle WoW 修复/更新）, Pepopo, MarcelineVQ（卡拉赞 40 人战利品）, Shagu

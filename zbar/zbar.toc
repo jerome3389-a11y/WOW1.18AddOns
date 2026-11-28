@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: zBar
 ## Notes: Action Bar Enhance.|n ZeroFire's burning ceiling
 ## Author: Zero Fire

@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: |cff777777dim|rinfo
 ## Notes: Info Data Bar
 ## Author: Loshine, EK, 1.12 modify by 狗血编剧男, Sunelegy

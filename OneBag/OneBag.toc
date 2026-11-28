@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: OneBag
 ## Notes: One bag to rule them all, and in the darkness bind them.
 ## Author: Kaelten, 1.12 modify by 凡人, SortBags by shirsig

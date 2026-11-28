@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: GTCT 目标施法与打断条件判定
 ## Notes: 用法: /script if GTCT(5) then CastSpellByName("盾击") end
 ## Author: Custom

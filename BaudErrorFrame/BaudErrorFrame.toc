@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: BaudErrorFrame
 ## Notes: Improved error reporting
 ## Author: Baudzilla, wolftankk, Affli@RU-Howling Fjord, 1.12by狗血编剧男

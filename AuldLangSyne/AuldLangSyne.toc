@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: AuldLangSyne |cff7fff7f -Ace2-|r
 ## Notes: Should auld acquaintance be forgot, you'll need something to remember them by.
 ## Author: Kemayo

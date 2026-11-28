@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: zTip
 ## Notes: Enhance Unit Tooltip, and customize tip position|Nmade by Zero Fire (zero_wows@yahoo.com.cn)
 ## Author: Zero Fire

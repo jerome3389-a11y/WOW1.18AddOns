@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: Automatonex - |cffFF4500[C]|R[增强] |rAutomaton工具箱强化版
 ## Notes: |CFF33AAFFAutomaton|R|N自动完成某一些功能。|N比如：自动更换磨刀石/赞扎、自动下马、自动站立等，/auto设置。
 ## Author: weab,Artur91425

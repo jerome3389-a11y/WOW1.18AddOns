@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: MikScrollingBattleText - Mik's Scrolling Battle Text
 ## Notes: Scrolls battle information around the character model.
 ## Version: 4.43

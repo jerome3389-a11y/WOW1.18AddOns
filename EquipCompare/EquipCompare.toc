@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: EquipCompare - |cFF00FF00装备比较
 ## Notes: EquipCompare当鼠标在物品或物品链接上悬停时，会显示该物品和玩家自己装备的同类物品的比较信息。|n/eqc |cFFFFFF00|n 乌龟服定制版 by Sunelegy
 ## Author: Legorol, Sunelegy

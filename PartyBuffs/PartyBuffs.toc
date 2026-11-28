@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: |CFF33AAFF[辅助]|RPartyBuffs
 ## Notes: Show buffs/debuffs on party member frames and pet, and show HP percent
 ## Author: Whitehead

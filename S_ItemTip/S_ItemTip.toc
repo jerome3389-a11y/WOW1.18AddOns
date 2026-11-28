@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: S_ItemTip
 ## Notes: Simple tooltip infomation.
 ## Author: Shagu, MoonWolf, 狗血编剧男

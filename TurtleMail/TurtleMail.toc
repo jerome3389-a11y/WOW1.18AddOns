@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: |cffabd473Turtle|cffffffffMail
 ## Notes: Mailbox enhancement
 ## Author: shirsig/sica 游侠汉化修改

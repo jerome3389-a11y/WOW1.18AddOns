@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: HunterBar_FeedButton - HB - Feed Pet Button Mod
 ## Notes: One click to feed the selected food to your pet, and autofeed when pet less than specified happiness level
 ## Author: Original version by Zuban, modified by Ragz

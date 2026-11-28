@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: MinimapButtonBag-TurtleWoW(小地图按钮收纳)-TurtleWoW
 ## Notes: 收纳小地图按钮，通过一个菜单按钮访问它们！|nReduces minimap buttons and makes them accessible through a menu!
 ## Author: Tunhadil, LaYt (+McPewPew)

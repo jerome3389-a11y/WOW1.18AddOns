@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: BigWigs - |cff33ffcc团队工具|cffffffffBOSS技能预警|cffff1450[2.13]|R
 ## Notes: |CFFDD66DDBigWigs|R 预警并提示BOSS技能
 ## Author: Relar, Bethy, Tekkub Stoutwrithe, Ammo, Shyva, Rabbit, LYQ, Dorann, Hosq, Wind, Sunelegy

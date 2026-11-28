@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: AdvancedTradeSkillWindow2 - Advanced Trade Skill Window 2 |cffFFCC66(Babel)
 ## Notes: Upstream ATSW2 with Babel polish (chrome / UX). Not a separate Babel-series product.
 ## Version: 2.1.15-babelchrome62

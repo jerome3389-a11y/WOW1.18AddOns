@@ -1,4 +1,4 @@
-## Interface: 11200
+## Interface: 11800
 ## Title: ArchiTotem 图腾大师
 ## Notes: All totems on 4 barslots!
 ## Author: Nahoom, Sunelegy, 德兔
