@@ -223,7 +223,6 @@ DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容
 | MobInfo2_Browser | 浏览和搜索 MobInfo2 记录的怪物数据库：按名字、掉落、地点查怪；命令 /mi2b。依赖：MobInfo2；可选：MetaMap。 | — | — | 未动（依赖 MobInfo2） |
 | ModernMapMarkers | 世界地图上标出副本、团本、世界首领、飞艇、船和地铁的位置和信息，点击副本图标可链接掉落插件；命令 /mmm 打开设置。依赖（可选）：Atlas、AtlasQuest。 | — | — | 未动 |
 | MovableFrames | 让默认界面窗口可以拖动：人物、背包、技能书、天赋、任务日志、邮箱、银行、商人等，拖到顺手的位置，位置会自动保存；命令 /mf。依赖：无。 | — | — | 未动 |
-| NotGrid | 空目录，不是插件 | — | — | 空目录，无 toc，加载不了 |
 | OmniCC | 动作条、背包里的技能和物品图标上直接显示冷却剩余秒数，不用等提示，扫一眼就知道哪个好了；命令 /omnicc 打开设置。依赖：无。 | LoadVariables 有守卫（不是明确 bug）；三处 `"!OmniCC"` 改 `"OmniCC"`（ADDON_LOADED 的 arg1 永远是文件夹名 OmniCC，原写法使全新安装时 LoadVariables 永不执行） | — | 已完成 |
 | OneBag | 把身上所有背包整合到一个窗口显示，支持按分类整理背包；OneBank、OneRing、OneView 共用它的 OneCore 框架和界面规则。依赖：!Libs；可选依赖：LootFilter、MrPlow | SortBags：select(3, GetNetStats()) 改解包；MoveWithDelay/SortWithDelay 改 do-block 局部；TooltipInfo 的 mount 补 local 并进返回值；ItemSubTypeKey 错把 itemClass 当查找值改 itemSubClass；ItemInvTypeKey 补 itemClass；Item() 的 GetItemInfo 加 quality=nil 守卫；OneCore SetBorderColor 改 for k=0,5（灰色物品边框恢复） | — | 已完成 |
 | OneBank | 把银行背包整合到一个窗口显示，按需加载，打开银行自动弹出，关银行自动收起；与 OneBag 共用同一套界面和整理规则，银行里的包也能整理。依赖：OneBag、!Libs | — | — | 未动（依赖 OneBag） |
