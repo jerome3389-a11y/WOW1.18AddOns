@@ -80,6 +80,7 @@ function ArchiTotem_OnLoad()
 	this:RegisterEvent("CHAT_MSG_SPELL_FAILED_LOCALPLAYER")
 	this:RegisterEvent("CHAT_MSG_SPELL_SELF_BUFF")
 	this:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+	this:RegisterEvent("SPELLS_CHANGED")
 
 	-- 注册命令
 	SLASH_ARCHITOTEM1 = "/architotem"
@@ -192,6 +193,8 @@ function ArchiTotem_OnEvent(event)
 			-- 	end
 			-- end
 		end
+	elseif event == "SPELLS_CHANGED" then
+		ArchiTotem_ClearSpellIdCache()
 	elseif event == "SPELL_UPDATE_COOLDOWN" then
 		-- 检测召回技能的冷却状态变化
 		-- 这里可以添加额外的图腾召回检测逻辑
@@ -228,10 +231,15 @@ function ArchiTotem_OnEvent(event)
 	end
 end
 
+-- 法术ID缓存（法术书变化时清空；GetSpellId 原来每次都扫 360 个法术书槽位）
+local ArchiTotem_SpellIdCache = {}
+
 -- 获取法术ID
 function ArchiTotem_GetSpellId(spell)
 	local localizeSpell = L[spell]
 	if (not localizeSpell) then return 0 end
+	local cached = ArchiTotem_SpellIdCache[spell]
+	if cached then return cached end
 	local spellID = 0
 	for id = 1, 360 do
 		local spellName = GetSpellName(id, BOOKTYPE_SPELL)
@@ -239,7 +247,12 @@ function ArchiTotem_GetSpellId(spell)
 			spellID = id
 		end
 	end
+	ArchiTotem_SpellIdCache[spell] = spellID
 	return spellID
+end
+
+function ArchiTotem_ClearSpellIdCache()
+	for k in pairs(ArchiTotem_SpellIdCache) do ArchiTotem_SpellIdCache[k] = nil end
 end
 
 -- 图腾施放函数
@@ -271,8 +284,9 @@ function ArchiTotem_Switch(arg1, arg2)
 	_G[arg2 .. "CooldownBg"]:Hide()
 	
 	-- 安全地设置冷却时间，检查数据完整性
-	if ArchiTotem_TotemData[arg1] and ArchiTotem_GetSpellId(ArchiTotem_TotemData[arg1].name) ~= 0 then
-		local _, duration1 = GetSpellCooldown(ArchiTotem_GetSpellId(ArchiTotem_TotemData[arg1].name), BOOKTYPE_SPELL)
+	local spellId1 = ArchiTotem_TotemData[arg1] and ArchiTotem_GetSpellId(ArchiTotem_TotemData[arg1].name)
+	if spellId1 and spellId1 ~= 0 then
+		local _, duration1 = GetSpellCooldown(spellId1, BOOKTYPE_SPELL)
 		-- 确保 casted 时间存在
 		if ArchiTotem_TotemData[arg1].casted == nil then
 			ArchiTotem_TotemData[arg1].casted = GetTime() - (ArchiTotem_TotemData[arg1].cooldown or 0)
@@ -283,8 +297,9 @@ function ArchiTotem_Switch(arg1, arg2)
 		end
 	end
 	
-	if ArchiTotem_TotemData[arg2] and ArchiTotem_GetSpellId(ArchiTotem_TotemData[arg2].name) ~= 0 then
-		local _, duration2 = GetSpellCooldown(ArchiTotem_GetSpellId(ArchiTotem_TotemData[arg2].name), BOOKTYPE_SPELL)
+	local spellId2 = ArchiTotem_TotemData[arg2] and ArchiTotem_GetSpellId(ArchiTotem_TotemData[arg2].name)
+	if spellId2 and spellId2 ~= 0 then
+		local _, duration2 = GetSpellCooldown(spellId2, BOOKTYPE_SPELL)
 		-- 确保 casted 时间存在
 		if ArchiTotem_TotemData[arg2].casted == nil then
 			ArchiTotem_TotemData[arg2].casted = GetTime() - (ArchiTotem_TotemData[arg2].cooldown or 0)
@@ -347,7 +362,7 @@ end
 
 -- 更新循环
 function ArchiTotem_OnUpdate(arg1)
-	this.TimeSinceLastUpdate = this.TimeSinceLastUpdate + arg1
+	this.TimeSinceLastUpdate = (this.TimeSinceLastUpdate or 0) + arg1
 
 	if this.TimeSinceLastUpdate > CLOCK_UPDATE_RATE then
 		-- 处理激活图腾的持续时间

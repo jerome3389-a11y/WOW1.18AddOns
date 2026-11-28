@@ -153,6 +153,8 @@ local ACTION_PROCS = {
 -- 模块变量
 local alertFrames = {}
 local actionProcStates = {}
+-- spell name -> action slot cache (validated per check, rescanned on move)
+local actionProcSlotCache = {}
 local timerFrame
 
 ------------------------------
@@ -387,6 +389,7 @@ function Automaton_ProcDoc:HideAllAlerts()
         end
     end
     actionProcStates = {}
+    actionProcSlotCache = {}
 end
 
 -- 计时器更新
@@ -434,20 +437,30 @@ local function FindSpellBookIndexByName(spellName)
     return nil
 end
 
--- 动作栏查找
+-- 动作栏查找 (slot cached per spell; validated with one GetActionTexture call,
+-- full 120-slot scan only when the cached slot no longer holds the texture)
 local function FindActionSlotAndCheck(actionProc)
     local spellName = actionProc.spellName or "UnknownSpell"
     local texPath   = actionProc.texture or ""
     if texPath == "" then return end
+    local lowerWanted = string.lower(texPath)
 
     local foundSlot = nil
-    for slot = 1, 120 do
-        local actionTex = GetActionTexture(slot)
-        if actionTex then
-            local lowerActionTex = string.lower(actionTex)
-            local lowerWanted    = string.lower(texPath)
-            if lowerActionTex == lowerWanted then
+    local cachedSlot = actionProcSlotCache[spellName]
+    if cachedSlot then
+        local cachedTex = GetActionTexture(cachedSlot)
+        if cachedTex and string.lower(cachedTex) == lowerWanted then
+            foundSlot = cachedSlot
+        else
+            actionProcSlotCache[spellName] = nil
+        end
+    end
+    if not foundSlot then
+        for slot = 1, 120 do
+            local actionTex = GetActionTexture(slot)
+            if actionTex and string.lower(actionTex) == lowerWanted then
                 foundSlot = slot
+                actionProcSlotCache[spellName] = slot
                 break
             end
         end

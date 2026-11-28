@@ -34,11 +34,8 @@ C:\Projects\WoW\Bin\Interface\FrameXML\UI.xsd">
 				GameTooltip:Hide()
 				ArchiTotem_OnLeave()
 			</OnLeave>
-			<OnUpdate>
-				if ArchiTotem_OnUpdate then
-					ArchiTotem_OnUpdate(arg1)
-				end
-			</OnUpdate>
+			<!-- OnUpdate moved to ArchiTotemFrame: the per-button handler ran the same
+			     global duration/cooldown work once per visible button, every tick -->
 		</Scripts>
 		<Layers>
 			<Layer level="BACKGROUND">
@@ -87,6 +84,11 @@ C:\Projects\WoW\Bin\Interface\FrameXML\UI.xsd">
 			<OnEvent>
 				ArchiTotem_OnEvent(event, arg1)
 			</OnEvent>
+			<OnUpdate>
+				if ArchiTotem_OnUpdate then
+					ArchiTotem_OnUpdate(arg1)
+				end
+			</OnUpdate>
 		</Scripts>
 		<Frames>
 			
