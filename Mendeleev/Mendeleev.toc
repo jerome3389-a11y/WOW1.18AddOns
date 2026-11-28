@@ -12,9 +12,6 @@
 ## X-Category: Inventory
 MendeleevGlobals.lua
 MendeleevGlobals.zhCN.lua
-MendeleevGlobals.zhTW.lua
-MendeleevGlobals.koKR.lua
-MendeleevGlobals.deDE.lua
 Mendeleev.lua
 MendeleevCats.lua
 
