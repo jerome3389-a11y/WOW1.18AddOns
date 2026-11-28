@@ -2792,8 +2792,7 @@ function Zorlen_GiveSelfBuffIndex(buff, SpellName, buffFilter, DispelType, HasDu
        (not DispelType or DispelType == GetPlayerBuffDispelType(index)) then
 
       if SpellName then
-        ZORLEN_Buff_Tooltip:SetPlayerBuff(index)
-        local buffname = ZORLEN_Buff_TooltipTextLeft1:GetText()
+        local buffname = GetPlayerBuffName(index)
         if buffname and string.find(buffname, SpellName) then
           return index
         end
@@ -2868,9 +2867,18 @@ function Zorlen_GiveDebuffIndex(debuff, unit, dispelable, SpellName, SpellToolTi
     if d and not UnitDebuff(u, i, d) then
       i = i + 1
     elseif SpellName then
-      ZORLEN_Buff_Tooltip:ClearLines()
-      ZORLEN_Buff_Tooltip:SetUnitDebuff(u, i)
-      local name = ZORLEN_Buff_TooltipTextLeft1 and ZORLEN_Buff_TooltipTextLeft1:GetText()
+      local name = nil
+      if SpellInfo then
+        local _, _, _, spellID = UnitDebuff(u, i)
+        if spellID then name = SpellInfo(spellID) end
+      end
+      if not name or SpellToolTipLineTwo then
+        ZORLEN_Buff_Tooltip:ClearLines()
+        ZORLEN_Buff_Tooltip:SetUnitDebuff(u, i)
+        if not name then
+          name = ZORLEN_Buff_TooltipTextLeft1 and ZORLEN_Buff_TooltipTextLeft1:GetText()
+        end
+      end
 
       if name and string.find(name, SpellName, 1, true) then
         if SpellToolTipLineTwo then
@@ -2923,10 +2931,17 @@ function Zorlen_GiveBuffIndex(buff, unit, castable, SpellName)
       -- continue
     else
       if SpellName then
-        -- compare by buff name via tooltip (substring match, plain)
-        ZORLEN_Buff_Tooltip:ClearLines()
-        ZORLEN_Buff_Tooltip:SetUnitBuff(u, i)
-        local name = ZORLEN_Buff_TooltipTextLeft1 and ZORLEN_Buff_TooltipTextLeft1:GetText()
+        -- compare by buff name: spell ID first, tooltip as the fallback
+        local name = nil
+        if SpellInfo then
+          local _, _, spellID = UnitBuff(u, i)
+          if spellID then name = SpellInfo(spellID) end
+        end
+        if not name then
+          ZORLEN_Buff_Tooltip:ClearLines()
+          ZORLEN_Buff_Tooltip:SetUnitBuff(u, i)
+          name = ZORLEN_Buff_TooltipTextLeft1 and ZORLEN_Buff_TooltipTextLeft1:GetText()
+        end
         if name and string.find(name, SpellName, 1, true) then
           return i
         end
@@ -2960,9 +2975,16 @@ function Zorlen_GiveBuffIndex2(buff, unit, _, SpellName)
 		end
 
 		if SpellName then
-			ZORLEN_Buff_Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
-			ZORLEN_Buff_Tooltip:SetUnitBuff(u, counter)
-			local name = ZORLEN_Buff_TooltipTextLeft1:GetText()
+			local name = nil
+			if SpellInfo then
+				local _, _, spellID = UnitBuff(u, counter)
+				if spellID then name = SpellInfo(spellID) end
+			end
+			if not name then
+				ZORLEN_Buff_Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
+				ZORLEN_Buff_Tooltip:SetUnitBuff(u, counter)
+				name = ZORLEN_Buff_TooltipTextLeft1:GetText()
+			end
 			if name and string.find(name, SpellName) then
 				return counter
 			end
@@ -3032,6 +3054,9 @@ function Zorlen_checkBuffByOnlyName(name)
 end
 
 function Zorlen_buffName(index)
+	-- Game API gives the buff name directly; tooltip is the fallback.
+	local name = GetPlayerBuffName(index)
+	if name then return name end
 	ZORLEN_Buff_Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
 	ZORLEN_Buff_Tooltip:SetPlayerBuff(index)
 	return ZORLEN_Buff_TooltipTextLeft1:GetText()
@@ -6426,9 +6451,7 @@ local function Zorlen_UpdateBuffCache()
     local index = GetPlayerBuff(i, "HELPFUL")
     if index == -1 then break end
 
-	ZORLEN_Buff_Tooltip:SetOwner(UIParent, "ANCHOR_NONE")
-	ZORLEN_Buff_Tooltip:SetPlayerBuff(index)
-	local name = ZORLEN_Buff_TooltipTextLeft1:GetText()
+	local name = GetPlayerBuffName(index)
 	local texture = GetPlayerBuffTexture(index)
 	local duration = GetPlayerBuffTimeLeft(index)
 
