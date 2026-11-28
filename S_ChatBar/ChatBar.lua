@@ -1,10 +1,9 @@
-﻿-- Chatbar主框体 --
+-- Chatbar主框体 --
 local chatFrame = SELECTED_DOCK_FRAME
-local editBox = chatFrame.editBox
 COLORSCHEME_BORDER   = { 0.3,0.3,0.3,1 }
 
 function Getchannel_name()
-	local localtime, servertime = tonumber(date("%I", time())), tonumber(format("%02d", GetGameTime()))
+	local localtime, servertime = tonumber(date("%H", time())), tonumber(format("%02d", GetGameTime()))
 	if abs(localtime - servertime) > 2 then
 		channel_name = "World"
 	else
@@ -358,17 +357,17 @@ ChannelWorldText:SetPoint("CENTER", 0, 1)
 ChannelWorldText:SetTextColor(1, .8, .6) 
 
 function ChannelWorld_OnClick()
-	for k, v in pairs({GetChannelList()}) do
-		if not string.find(v, Getchannel_name()) then
-			JoinChannelByName(Getchannel_name(), nil, 1)
-		else
-			for i=0, 10 do
-				local id, name = GetChannelName(i);
-				if name == Getchannel_name() then
-					ChatFrame_OpenChat("/"..id.." ", chatFrame)
-				end
-			end	
+	local joined = false
+	for i = 1, 10 do
+		local id, name = GetChannelName(i)
+		if name == Getchannel_name() then
+			joined = true
+			ChatFrame_OpenChat("/"..id.." ", chatFrame)
+			break
 		end
+	end
+	if not joined then
+		JoinChannelByName(Getchannel_name(), nil, 1)
 	end
 end
 

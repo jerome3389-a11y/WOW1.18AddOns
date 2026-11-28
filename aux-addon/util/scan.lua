@@ -13,7 +13,7 @@ end
 
 function M.find(auction_record, status_bar, on_abort, on_failure, on_success)
 
-    local queries = T.list(T.acquire())
+    local queries = T.acquire()
 
     if auction_record.blizzard_query then
         local blizzard_query1 = aux.copy(auction_record.blizzard_query)

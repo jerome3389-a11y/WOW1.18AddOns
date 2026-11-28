@@ -7,14 +7,14 @@ function C(r, g, b, a)
 	function mt:__call(text)
 		local r, g, b, a = unpack(mt.color)
 		if text then
-			return format('|c%02X%02X%02X%02X', a, r, g, b) .. text .. FONT_COLOR_CODE_CLOSE
+			return format('|c%02X%02X%02X%02X', a*255, r, g, b) .. text .. FONT_COLOR_CODE_CLOSE
 		else
 			return r/255, g/255, b/255, a
 		end
 	end
 	function mt:__concat(text)
 		local r, g, b, a = unpack(mt.color)
-		return format('|c%02X%02X%02X%02X', a, r, g, b) .. text
+		return format('|c%02X%02X%02X%02X', a*255, r, g, b) .. text
 	end
 	return setmetatable(T.acquire(), mt)
 end

@@ -43,7 +43,8 @@ do
 	end
 
 	function M.stop()
-		get_state().stopped = true
+		local s = get_state()
+		if s then s.stopped = true end
 	end
 
 	function complete()
