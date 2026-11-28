@@ -1,11 +1,11 @@
 ## Interface: 11200
 ## Title: Attackbar
 ## Notes: Attack timers.
-## Title-zhCN:|CFFFFFF00[职业]|R|CFF2EFEF7Attackbar全职业|R攻击间隔计时条
-## Notes-zhCN:|CFFFFFF00Attackbar|R|N自动攻击摆动计时器，招架支持，猛击支持，战斗中的武器交换支持。|N命令：/abar
-## DefaultState: disabled
-## Dependencies: !Libs
 ## Author: 1.12 modify by 狗血编剧男
+## Dependencies: !Libs
+## DefaultState: disabled
+## Title-zhCN: |CFFFFFF00[职业]|R|CFF2EFEF7Attackbar全职业|R攻击间隔计时条
+## Notes-zhCN: |CFFFFFF00Attackbar|R|N自动攻击摆动计时器，招架支持，猛击支持，战斗中的武器交换支持。|N命令：/abar
 Attackbar.xml
 
 ## X-Turtle-Shell-Version: 1697020114

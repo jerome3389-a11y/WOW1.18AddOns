@@ -4,7 +4,6 @@
 ## Author: balake
 ## SavedVariablesPerCharacter: SuperAPIDB
 ## X-Embeds: Ace2, FuBarPlugin-2.0, CompostLib, DewDropLib, TabletLib
-
 libs\AceLibrary\AceLibrary.lua
 
 libs\AceOO-2.0\AceOO-2.0.lua

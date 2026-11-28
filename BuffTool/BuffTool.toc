@@ -1,7 +1,6 @@
 ## Interface: 11200
 ## Title: |cffFF4500[C]|r[战斗] BuffTool
-## Author: Mythblack
 ## Notes: BuffTool Monitor some combat buff（特效触发）
+## Author: Mythblack
 ## Version: 0.0002
-
 BuffTool.lua

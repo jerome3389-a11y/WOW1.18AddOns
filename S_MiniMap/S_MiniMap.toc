@@ -1,15 +1,14 @@
 ## Interface: 11200
 ## Title: S_MiniMap
 ## Notes: a simple minimap.
-## Title-zhCN:|CFF33AAFF[辅助]|RS_MiniMap方形小地图
-## Notes-zhCN:|CFF33AAFFS_MiniMap|R|N小地图增强。
-## X-Repple: 辅助
 ## Author: 1.12 modify
-## X-Category: Map
-## OptionalDeps: !Libs
-## Dependencies: !Libs
 ## SavedVariablesPerCharacter: S_MiniMapDB
-
+## Dependencies: !Libs
+## OptionalDeps: !Libs
+## Title-zhCN: |CFF33AAFF[辅助]|RS_MiniMap方形小地图
+## Notes-zhCN: |CFF33AAFFS_MiniMap|R|N小地图增强。
+## X-Repple: 辅助
+## X-Category: Map
 S_MiniMap.lua
 Modules\Alpha.lua
 Modules\Border.lua

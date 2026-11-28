@@ -1,13 +1,12 @@
 ## Interface: 11200
 ## Title: IsBuffActive
-## Title-zhCN: |cff33aaff[辅助]|r IsBuffActive BUFF&Debuff判断函数
 ## Notes: Check if a particular Buff or Debuff is Active, by Name, and return the Index.
-## Notes-zhCN: |cff33aaffIsBuffActive|r 内存级Buff与附魔检测 | 宏示例: /script if not IsBuffActive("切割") then CastSpellByName("切割") end (支持"target"/"mainhand"/"offhand")
 ## Author: Tyndral, 118修复byme
 ## Version: 2.0 (SuperWoW Accelerated)
-## X-Repple: 界面
-## DefaultState: Enabled
 ## LoadOnDemand: 0
-
+## DefaultState: Enabled
+## Title-zhCN: |cff33aaff[辅助]|r IsBuffActive BUFF&Debuff判断函数
+## Notes-zhCN: |cff33aaffIsBuffActive|r 内存级Buff与附魔检测 | 宏示例: /script if not IsBuffActive("切割") then CastSpellByName("切割") end (支持"target"/"mainhand"/"offhand")
+## X-Repple: 界面
 IsBuffActive.xml
 IsBuffActive.lua

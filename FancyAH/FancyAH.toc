@@ -1,13 +1,12 @@
 ## Interface: 11200
 ## Title: FancyAH
 ## Notes: Contains a lot of functions
-## Title-zhCN:|CFF33AAFF[辅助]|RFancyAH 右键快捷拍卖行
-## Notes-zhCN:|CFF33AAFFFancyAH|R|NFancyAH 拍卖行卖东西右键即可，不必拖动。
-## X-Repple: 辅助
 ## Author: Anaron
 ## Version: 1.0.0
 ## Dependencies:
-
+## Title-zhCN: |CFF33AAFF[辅助]|RFancyAH 右键快捷拍卖行
+## Notes-zhCN: |CFF33AAFFFancyAH|R|NFancyAH 拍卖行卖东西右键即可，不必拖动。
+## X-Repple: 辅助
 FancyAH.lua
 
 ## X-Turtle-Shell-Version: 1693789937

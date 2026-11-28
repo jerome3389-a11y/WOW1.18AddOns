@@ -1,19 +1,17 @@
 ## Interface: 11200
-## Title: Advanced Trade Skill Window 2 |cffFFCC66(Babel)
+## Title: AdvancedTradeSkillWindow2 - Advanced Trade Skill Window 2 |cffFFCC66(Babel)
 ## Notes: Upstream ATSW2 with Babel polish (chrome / UX). Not a separate Babel-series product.
+## Version: 2.1.15-babelchrome62
+## SavedVariables: ATSW_Characters, ATSW_Profession, ATSW_SelectedRecipe, ATSW_SortBy, ATSW_SearchString, ATSW_SubClassFilter, ATSW_InvSlotFilter, ATSW_ScrollOffset, ATSW_PreviousRecipes, ATSW_Tasks, ATSW_TimeCost, ATSW_NecessaryReagents, ATSW_ContractedCategories, ATSW_Amount, ATSW_Bags, ATSW_Bank, ATSW_Merchant, ATSW_Options, ATSW_CustomCategories, ATSW_CSOpenCategory, ATSW_CSSelected, ATSW_Attributes, ATSW_Debug
 ## Title-zhCN: |CFF00CD00[商业]|R 扩展商业制作面板 |cffFFCC66(巴别美化版)
 ## Notes-zhCN: 插件完善·巴别美化版：深色金边界面与交互优化；基于 AdvancedTradeSkillWindow 2。扩展默认制作界面，过滤与排队等；整合乌龟/水豚专业窗口。
 ## Title-zhTW: |CFF00CD00[商業]|R 擴展商業製作框體 |cffFFCC66(巴別美化版)
 ## Notes-zhTW: 插件完善·巴别美化版：介面與操作優化；基於 AdvancedTradeSkillWindow 2。
 ## X-Repple: 商业
-## Version: 2.1.15-babelchrome62
-## SavedVariables: ATSW_Characters, ATSW_Profession, ATSW_SelectedRecipe, ATSW_SortBy, ATSW_SearchString, ATSW_SubClassFilter, ATSW_InvSlotFilter, ATSW_ScrollOffset, ATSW_PreviousRecipes, ATSW_Tasks, ATSW_TimeCost, ATSW_NecessaryReagents, ATSW_ContractedCategories, ATSW_Amount, ATSW_Bags, ATSW_Bank, ATSW_Merchant, ATSW_Options, ATSW_CustomCategories, ATSW_CSOpenCategory, ATSW_CSSelected, ATSW_Attributes, ATSW_Debug
-
 ## X-ReleaseDate: $Date: 01/02/2026 $
 ## X-Email: shellyoung@protonmail.com
 ## X-Category: Tradeskill
 ## X-Website: https://github.com/Shellyoung/AdvancedTradeSkillWindow2
-
 Localization.lua
 AdvancedTradeSkillWindow2.lua
 ATSW_BabelChrome.lua

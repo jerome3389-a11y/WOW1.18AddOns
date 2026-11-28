@@ -1,24 +1,21 @@
 ## Interface: 11200
-## Title: |cff33ffcc团队工具|cffffffffBOSS技能预警|cffff1450[2.13]|R
-## Notes:|CFFDD66DDBigWigs|R 预警并提示BOSS技能
-## Title-zhCN: |cff33ffcc[团队工具]|cffffffffBigWigsBOSS技能预警|cffff1450[2.13]|R
-## Notes-zhCN:|CFFDD66DDBigWigs|R BigWigs预警并提示BOSS技能
-## X-Repple: 团队
+## Title: BigWigs - |cff33ffcc团队工具|cffffffffBOSS技能预警|cffff1450[2.13]|R
+## Notes: |CFFDD66DDBigWigs|R 预警并提示BOSS技能
 ## Author: Relar, Bethy, Tekkub Stoutwrithe, Ammo, Shyva, Rabbit, LYQ, Dorann, Hosq, Wind, Sunelegy
 ## Version: 2.13
+## SavedVariables: BigWigsDB, BigWigsFubarDB, BigWigsCommonAurasDB, BigWigsZombieFoodDB, BigWigsRespawnTimersDB, BigWigsContributeFlag
+## SavedVariablesPerCharacter: BigWigsDBPerChar, BigWigsBarClick
+## OptionalDeps: Ace2, FuBar, FuBarPlugin-2.0, Babble-2.2, CandyBar, CompostLib, DewdropLib, PaintChipsLib, TabletLib, SurfaceLib, Surfaces, MikScrollingBattleText, sct, SpellStatusLib, SpellCacheLib, GratuityLib, Deformat, SpecialEventsEmbed
+## Title-zhCN: |cff33ffcc[团队工具]|cffffffffBigWigsBOSS技能预警|cffff1450[2.13]|R
+## Notes-zhCN: |CFFDD66DDBigWigs|R BigWigs预警并提示BOSS技能
+## X-Repple: 团队
 ## X-Website: https://github.com/madScripting
 ## X-Category: Raid
 ## X-RelSite-WoWI: 5086
 ## X-RelSite-Curse: 4356
 ## X-AceForum: 1222
 ## X-FlySpray: 1
-
-## OptionalDeps: Ace2, FuBar, FuBarPlugin-2.0, Babble-2.2, CandyBar, CompostLib, DewdropLib, PaintChipsLib, TabletLib, SurfaceLib, Surfaces, MikScrollingBattleText, sct, SpellStatusLib, SpellCacheLib, GratuityLib, Deformat, SpecialEventsEmbed
 ## X-Embeds: Ace2, FuBarPlugin-2.0, Babble-2.2, CandyBar, CompostLib, DewdropLib, PaintChipsLib, TabletLib, SurfaceLib
-
-## SavedVariables: BigWigsDB, BigWigsFubarDB, BigWigsCommonAurasDB, BigWigsZombieFoodDB, BigWigsRespawnTimersDB, BigWigsContributeFlag
-## SavedVariablesPerCharacter: BigWigsDBPerChar, BigWigsBarClick
-
 LoadOnDemand.lua
 Core.lua
 Options.lua

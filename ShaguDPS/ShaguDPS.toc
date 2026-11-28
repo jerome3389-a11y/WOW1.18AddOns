@@ -1,12 +1,11 @@
 ## Interface: 11200
-## Title:|cffffcc00Shagu|cffffffffDPS
+## Title: |cffffcc00Shagu|cffffffffDPS
 ## Author: Shagu
-## Title-zhCN:|CFFFF0000[战斗]|RShaguDPS
-## Notes-zhCN:|CFFFF0000ShaguDPS|R|N统计团队玩家造成的伤害、治疗等副本数据。|N命令：/shagudps
-## X-Repple: 团队
 ## Version: 2.0
 ## SavedVariablesPerCharacter: ShaguDPS_Config
-
+## Title-zhCN: |CFFFF0000[战斗]|RShaguDPS
+## Notes-zhCN: |CFFFF0000ShaguDPS|R|N统计团队玩家造成的伤害、治疗等副本数据。|N命令：/shagudps
+## X-Repple: 团队
 # main
 core.lua
 

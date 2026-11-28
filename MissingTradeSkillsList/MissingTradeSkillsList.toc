@@ -1,17 +1,15 @@
-﻿## Interface: 11200
-## Title: Missing TradeSkills List
-## Author: Thumbkin
+## Interface: 11200
+## Title: MissingTradeSkillsList - Missing TradeSkills List
 ## Notes: Shows missing skills & recipes for a profession and where to get them.
-## Title-zhCN:|CFF00CD00[商业]|RMissing TradeSkills List配方宝典
-## Notes-zhCN:|CFF00CD00MissingTradeSkillsList|R|N显示缺少的配方，以及哪里找到到它们。
-## X-Repple: 商业
-## SavedVariables: MTSL_PLAYERS, MTSLUI_PLAYER
+## Author: Thumbkin
 ## Version: 1.13.7
-
+## SavedVariables: MTSL_PLAYERS, MTSLUI_PLAYER
+## Title-zhCN: |CFF00CD00[商业]|RMissing TradeSkills List配方宝典
+## Notes-zhCN: |CFF00CD00MissingTradeSkillsList|R|N显示缺少的配方，以及哪里找到到它们。
+## X-Repple: 商业
 #
 # Load all global variables, saved variables & locale
 #
-
 data\global_variables.lua
 
 logic\saved_variables.lua

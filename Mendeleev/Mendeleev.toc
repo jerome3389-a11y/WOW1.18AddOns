@@ -1,16 +1,15 @@
-## Interface:  11200
+## Interface: 11200
 ## Title: Mendeleev |cff7fff7f -Ace2-|r
-## Version: 1.1
 ## Notes: Mendeleev adds a great deal of information to itemtooltips.
-## Title-zhCN:|CFFDD66DD[界面]|RMendeleev物品出处数据库
-## Notes-zhCN:|CFFDD66DDMendeleev|R|N物品出处和其用途查询。|N需要注意的是，如果你的人物有制造专业，并且学会了该配方，插件才会具体显示具体用途，否则是不会显示的！
-## X-Repple: 界面
 ## Author: MoonWolf
-## DefaultState: enabled
-## OptionalDeps: !!!Libs, Ace2, Babble-2.2, PeriodicTable, KC_Items
-## X-Category: Inventory
+## Version: 1.1
 ## SavedVariables: MendeleevDB
-
+## OptionalDeps: !!!Libs, Ace2, Babble-2.2, PeriodicTable, KC_Items
+## DefaultState: enabled
+## Title-zhCN: |CFFDD66DD[界面]|RMendeleev物品出处数据库
+## Notes-zhCN: |CFFDD66DDMendeleev|R|N物品出处和其用途查询。|N需要注意的是，如果你的人物有制造专业，并且学会了该配方，插件才会具体显示具体用途，否则是不会显示的！
+## X-Repple: 界面
+## X-Category: Inventory
 MendeleevGlobals.lua
 MendeleevGlobals.zhCN.lua
 MendeleevGlobals.zhTW.lua

@@ -4,10 +4,8 @@
 ## Author: 吊儿啷当，德兔
 ## Version: 2.0
 ## SavedVariables: RaidProgressDB
-
 ## OptionalDeps: Ace2, FuBarPlugin-2.0
 ## X-Embeds: Ace2, FuBarPlugin-2.0
-
 Libs\Ace2\AceLibrary\AceLibrary.lua
 
 Libs\Ace2\AceOO-2.0\AceOO-2.0.lua

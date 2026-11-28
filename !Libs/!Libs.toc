@@ -1,17 +1,16 @@
 ## Interface: 11200
-## Title:|CFFFF0000[不可禁用]|RLibs函数库|cffff1450[2.22]|R
-## Notes:大部分插件依赖的基本函数库，为开发者提供很多方便的接口
-## Title-zhCN:|CFFFF0000[不可禁用]|RLibs函数库|cffff1450[2.22]|R
-## Notes-zhCN:大部分插件依赖的基本函数库，为开发者提供很多方便的接口
-## X-Repple: 核心
+## Title: !Libs - |CFFFF0000[不可禁用]|RLibs函数库|cffff1450[2.22]|R
+## Notes: 大部分插件依赖的基本函数库，为开发者提供很多方便的接口
 ## Author: Various，VE，凡人，Wind，Crazydru
 ## Version: 2.22
-# SE\SpecialEvents-Mail-2: bigfix in ruRU (1.0.1); Babble-Item-2.0 added (1.0.2) by CFM; Babble-Spell-2.2 added more neutral and bosses spells (1.0.3)
 ## OptionalDeps: Warmup, BugGrabber
+## Title-zhCN: |CFFFF0000[不可禁用]|RLibs函数库|cffff1450[2.22]|R
+## Notes-zhCN: 大部分插件依赖的基本函数库，为开发者提供很多方便的接口
+## X-Repple: 核心
 ## X-Category: Library
 ## X-Credits: Maus & Co. (Updating, localizing libraries)
 ## X-Website: https://vk.com/wowruru
-
+# SE\SpecialEvents-Mail-2: bigfix in ruRU (1.0.1); Babble-Item-2.0 added (1.0.2) by CFM; Babble-Spell-2.2 added more neutral and bosses spells (1.0.3)
 !MyLib\api\api.xml
 !MyLib\libs\libs.xml
 
@@ -116,11 +115,11 @@ FiveSecLib-1.0\FiveSecLib-1.0.lua
 CastLib-1.0\CastLib-1.0.lua
 ProximityLib\ProximityLib.lua
 
-## 鼠标提示增强
+# 鼠标提示增强
 EnhTooltip\Stubby.xml
 EnhTooltip\TinyMoneyFrame.xml
 EnhTooltip\Tooltip.xml
 
-## 边框美化
+# 边框美化
 LibIconBorder-1.0\LibIconBorder.lua
 MyTexture\skin.lua

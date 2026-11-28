@@ -1,11 +1,10 @@
 ## Interface: 11200
-## Version: 4.43
-## Title: Mik's Scrolling Battle Text
-## Title-zhCN: MSBT MikScrollingBattleText4.43战斗事件数值增强Q猫
+## Title: MikScrollingBattleText - Mik's Scrolling Battle Text
 ## Notes: Scrolls battle information around the character model.
-## OptionalDeps: SW_FixLogStrings
+## Version: 4.43
 ## SavedVariables: MikSBT_Save
-
+## OptionalDeps: SW_FixLogStrings
+## Title-zhCN: MSBT MikScrollingBattleText4.43战斗事件数值增强Q猫
 Libs\AceLibrary\AceLibrary.lua
 Libs\AceLocale-2.2\AceLocale-2.2.lua
 Libs\BabbleSpell-2.2\Babble-Spell-2.2.lua

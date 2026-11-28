@@ -3,5 +3,4 @@
 ## Notes: 用法: /script if GTCT(5) then CastSpellByName("盾击") end
 ## Author: Custom
 ## Version: 2.1
-
 GTCT.lua
