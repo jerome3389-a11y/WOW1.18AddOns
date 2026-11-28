@@ -1,6 +1,6 @@
 ## Interface: 11800
 ## Title: UnitXP_SP3_Addon - UnitXP SP3 Lua Addon
-## Notes: Menu to control UnitXP SP3 mod
+## Notes: UnitXP_SP3.dll 的设置菜单：控制距离、视线、镜头与姓名板等功能；DLL 提供 UnitXP() 函数，示例：UnitXP("distanceBetween","player","target")。依赖：无。
 ## Author: allfox and thankful community
 ## SavedVariables: UnitXP_SP3_Addon, UnitXP_SP3_Icon
 ## OptionalDeps: none

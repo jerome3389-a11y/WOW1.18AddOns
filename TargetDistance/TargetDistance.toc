@@ -1,11 +1,11 @@
 ## Interface: 11800
 ## Title: TargetDistance
-## Notes: An addon that displays the target's distance. It's based on TurtleWow and can be used after enabling the unitXp module.
+## Notes: 显示目标精确距离，基于 UnitXP_SP3.dll 的 UnitXP 距离函数，还可显示宠物、鼠标悬停目标距离与是否在目标身后，命令 /tdis 打开设置。依赖：无。
 ## Author: 武夫, 最爱
 ## Version: 1.5.0
 ## SavedVariablesPerCharacter: TargetDistanceCharDB
 ## Title-zhCN: |CFF33AAFF[辅助]|RTargetDistance精确距离显示
-## Notes-zhCN: |CFF33AAFFTargetDistance|R|N显示目标距离的插件，基于TurtleWow，打开unitXp模组后可用。|N命令：/tdis option
+## Notes-zhCN: 显示目标精确距离，基于 UnitXP_SP3.dll 的 UnitXP 距离函数，还可显示宠物、鼠标悬停目标距离与是否在目标身后，命令 /tdis 打开设置。依赖：无。
 TargetDistance.lua
 DW.lua
 config.lua

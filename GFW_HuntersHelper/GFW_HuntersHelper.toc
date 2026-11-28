@@ -1,12 +1,12 @@
 ## Interface: 11800
 ## Title: GFW_HuntersHelper - Fizzwidget Hunter's Helper
-## Notes: Helps you find tameable beasts to learn pet skills from.
+## Notes: 猎人专用：在野兽提示里显示它会什么技能、去哪学，方便抓宝宝学宠物技能；命令 /huntershelper、/hh。依赖：无。
 ## Author: Gazmik Fizzwidget
 ## Version: 11200.1
 ## SavedVariables: FHH_Config, FHH_AbilityInfo, FHH_NewInfo
 ## DefaultState: disabled
 ## Title-zhCN: |CFFFFFF00[职业]|R|CFFABD473GFW_HuntersHelper猎人|R野兽技能显示
-## Notes-zhCN: |CFFFFFF00GFW_HuntersHelper|R|N显示野兽所拥有的技能。
+## Notes-zhCN: 猎人专用：在野兽提示里显示它会什么技能、去哪学，方便抓宝宝学宠物技能；命令 /huntershelper、/hh。依赖：无。
 ## X-Repple: 职业
 HuntersHelper.xml
 

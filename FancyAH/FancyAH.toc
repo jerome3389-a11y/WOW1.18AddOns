@@ -1,11 +1,11 @@
 ## Interface: 11800
 ## Title: FancyAH
-## Notes: Contains a lot of functions
+## Notes: 拍卖行卖东西时，右键点击背包物品直接放入出售栏，不用拖动；只在拍卖行出售界面生效，平时右键用法不变，适合经常摆拍卖的玩家。依赖：无。
 ## Author: Anaron
 ## Version: 1.0.0
 ## Dependencies:
 ## Title-zhCN: |CFF33AAFF[辅助]|RFancyAH 右键快捷拍卖行
-## Notes-zhCN: |CFF33AAFFFancyAH|R|NFancyAH 拍卖行卖东西右键即可，不必拖动。
+## Notes-zhCN: 拍卖行卖东西时，右键点击背包物品直接放入出售栏，不用拖动；只在拍卖行出售界面生效，平时右键用法不变，适合经常摆拍卖的玩家。依赖：无。
 ## X-Repple: 辅助
 FancyAH.lua
 

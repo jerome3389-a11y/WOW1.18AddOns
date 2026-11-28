@@ -1,6 +1,6 @@
 ## Interface: 11800
 ## Title: nampowersettings - Nampower Settings
-## Notes: the companion compatibility addon to the mod of the same name.
+## Notes: nampower.dll 法术队列的设置界面：开关排队施法、调整队列与图标，DLL 提供 QueueSpellByName() 排队施法，示例：QueueSpellByName("火球术")。依赖：无。
 ## SavedVariablesPerCharacter: NampowerSettingsDB
 ## X-Embeds: Ace2, FuBarPlugin-2.0, CompostLib, DewDropLib, TabletLib
 libs\AceLibrary\AceLibrary.lua

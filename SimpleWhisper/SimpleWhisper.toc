@@ -1,6 +1,6 @@
 ## Interface: 11800
 ## Title: |CFF33AAFF[辅助]|R|cffffffffSimpleWhisper
-## Notes: |CFFDD66DD简单密语插件|R |n|cFFFFFF00乌龟服定制版 by 吊儿啷当
+## Notes: 密语助手：/w 或 /whisper 快速密语，密语记录盒子按联系人分类保存并显示未读数，支持多联系人切换查看历史密语记录，/swreset 重置盒子位置。依赖：无。
 ## Author: 吊儿啷当
 ## SavedVariablesPerCharacter: SimpleWhisper_Box, SimpleWhisper_Unread
 SimpleWhisper.lua

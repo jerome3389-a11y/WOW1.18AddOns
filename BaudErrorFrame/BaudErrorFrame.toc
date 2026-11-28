@@ -1,10 +1,10 @@
 ## Interface: 11800
 ## Title: BaudErrorFrame
-## Notes: Improved error reporting
+## Notes: 改进的报错框：拦截插件报错弹窗并集中显示，带提示音，提示音可在设置里开关，可逐条查看、清空与复制错误信息，不再被原版弹窗打断，方便定位问题。依赖：无。
 ## Author: Baudzilla, wolftankk, Affli@RU-Howling Fjord, 1.12by狗血编剧男
 ## Version: 1.5
 ## Title-zhCN: BaudErrorFrame Lua错误报告
-## Notes-zhCN: 用于收集插件或宏出现的错误。|N设置命令：/error
+## Notes-zhCN: 改进的报错框：拦截插件报错弹窗并集中显示，带提示音，提示音可在设置里开关，可逐条查看、清空与复制错误信息，不再被原版弹窗打断，方便定位问题。依赖：无。
 ## X-Repple: 界面
 BaudErrorFrame.xml
 

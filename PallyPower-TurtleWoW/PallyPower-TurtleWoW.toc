@@ -1,5 +1,6 @@
 ## Interface: 11800
 ## Title: |cffFF4500[职业]|r[|Cfff58cba圣骑|R] PallyPower-TurtleWoW祝福助手
+## Notes: 圣骑祝福助手：按职业给团队成员分配祝福，表格里点一下就能改；支持五分钟祝福和单体祝福，祝福状态一目了然，避免重复刷和漏刷，分配方案按角色保存。命令：/pp。依赖：无
 ## Author: Relar
 ## SavedVariablesPerCharacter: PallyPower_Assignments, FiveMinuteBlessingOn, PP_PerUser
 ## LoadOnDemand: 0

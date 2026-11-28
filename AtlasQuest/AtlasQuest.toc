@@ -1,6 +1,6 @@
 ## Interface: 11800
 ## Title: AtlasQuest |cff7fff7f TurtleWOW|r|cffFFd200吊儿啷当|r|cffff0000汉化版|r
-## Notes: Shows quests for instances.
+## Notes: 在 Atlas 地图上显示各副本任务：任务名、等级、接取位置与奖励，查副本任务不用翻网页。依赖：Atlas；可选依赖：AlphaMap、myAddOns、AtlasLoot。
 ## Author:
 ## Version: 4.2.2
 ## SavedVariables: AtlasQuest_Options,
@@ -9,7 +9,7 @@
 ## OptionalDeps: AlphaMap, myAddOns, AtlasLoot
 ## LoadOnDemand: 0
 ## Title-zhCN: |CFF33AAFFAtlasQuest |R副本任务 |cffff1450[4.2.0]|R
-## Notes-zhCN: AtlasQuest 提供副本任务信息。
+## Notes-zhCN: 在 Atlas 地图上显示各副本任务：任务名、等级、接取位置与奖励，查副本任务不用翻网页。依赖：Atlas；可选依赖：AlphaMap、myAddOns、AtlasLoot。
 ## Notes-ruRU: Показывает задания в подземельях и рейдах.
 ## Notes-deDE: Zeigt die Quests, die es f\195\188r die jeweiligen Instanzen gibt.
 ## Notes-koKR: Shows the Quests for the instance.

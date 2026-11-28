@@ -1,11 +1,11 @@
 ## Interface: 11800
 ## Title: !Libs - |CFFFF0000[不可禁用]|RLibs函数库|cffff1450[2.22]|R
-## Notes: 大部分插件依赖的基本函数库，为开发者提供很多方便的接口
+## Notes: 函数库，供其他插件调用：IsBuffActive(增益名，单位)、GetSpellInfo 等，内含 Ace2 等库。示例：IsBuffActive("假死", "player")。依赖：无；可选依赖：Warmup、BugGrabber。
 ## Author: Various，VE，凡人，Wind，Crazydru
 ## Version: 2.22
 ## OptionalDeps: Warmup, BugGrabber
 ## Title-zhCN: |CFFFF0000[不可禁用]|RLibs函数库|cffff1450[2.22]|R
-## Notes-zhCN: 大部分插件依赖的基本函数库，为开发者提供很多方便的接口
+## Notes-zhCN: 函数库，供其他插件调用：IsBuffActive(增益名，单位)、GetSpellInfo 等，内含 Ace2 等库。示例：IsBuffActive("假死", "player")。依赖：无；可选依赖：Warmup、BugGrabber。
 ## X-Repple: 核心
 ## X-Category: Library
 ## X-Credits: Maus & Co. (Updating, localizing libraries)

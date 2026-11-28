@@ -1,6 +1,6 @@
 ## Interface: 11800
 ## Title: |cffFF4500[C]|r[战斗] BuffTool
-## Notes: BuffTool Monitor some combat buff（特效触发）
+## Notes: 战斗增益触发监视：特效触发（如风怒、饰品）时显示大图标与倒计时，主要支持萨满、术士、牧师，饰品触发也支持，法师等职业支持还在完善中，图标醒目。依赖：无。
 ## Author: Mythblack
 ## Version: 0.0002
 BuffTool.lua

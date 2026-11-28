@@ -1,13 +1,13 @@
 ## Interface: 11800
 ## Title: EquipCompare - |cFF00FF00装备比较
-## Notes: EquipCompare当鼠标在物品或物品链接上悬停时，会显示该物品和玩家自己装备的同类物品的比较信息。|n/eqc |cFFFFFF00|n 乌龟服定制版 by Sunelegy
+## Notes: 装备比较：鼠标悬停物品时，并排显示与已装备同部位物品的属性对比，买装备、选奖励前先看。命令：/eqc。依赖：无；可选依赖：Cosmos、LootLink 等 6 个库。
 ## Author: Legorol, Sunelegy
 ## Version: 2.9.8
 ## SavedVariables: EquipCompare_Enabled, EquipCompare_ControlMode, EquipCompare_UseCV, EquipCompare_AltMode, EquipCompare_Shiftup
 ## OptionalDeps: Khaos, Cosmos, Satellite, Sky, CharactersViewer, LootLink
 ## LoadOnDemand: 0
 ## Title-zhCN: |CFF00FF00[|r|CFFDD66DD界面|r|CFF00FF00] EquipCompare装备比较
-## Notes-zhCN: EquipCompare当鼠标在物品或物品链接上悬停时，会显示该物品和玩家自己装备的同类物品的比较信息。|n/eqc |cFFFFFF00|n 乌龟服定制版 by Sunelegy
+## Notes-zhCN: 装备比较：鼠标悬停物品时，并排显示与已装备同部位物品的属性对比，买装备、选奖励前先看。命令：/eqc。依赖：无；可选依赖：Cosmos、LootLink 等 6 个库。
 localization.lua
 localization.cn.lua
 localization.post.lua

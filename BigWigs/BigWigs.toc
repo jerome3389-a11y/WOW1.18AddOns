@@ -1,13 +1,13 @@
 ## Interface: 11800
 ## Title: BigWigs - |cff33ffcc团队工具|cffffffffBOSS技能预警|cffff1450[2.13]|R
-## Notes: |CFFDD66DDBigWigs|R 预警并提示BOSS技能
+## Notes: 团队副本 BOSS 技能预警：首领技能计时条、警报与喊话，覆盖熔火之心、黑翼之巢等团队本，计时条样式可调。依赖：无；可选依赖：Ace2、FuBar 等 18 个库。
 ## Author: Relar, Bethy, Tekkub Stoutwrithe, Ammo, Shyva, Rabbit, LYQ, Dorann, Hosq, Wind, Sunelegy
 ## Version: 2.13
 ## SavedVariables: BigWigsDB, BigWigsFubarDB, BigWigsCommonAurasDB, BigWigsZombieFoodDB, BigWigsRespawnTimersDB, BigWigsContributeFlag
 ## SavedVariablesPerCharacter: BigWigsDBPerChar, BigWigsBarClick
 ## OptionalDeps: Ace2, FuBar, FuBarPlugin-2.0, Babble-2.2, CandyBar, CompostLib, DewdropLib, PaintChipsLib, TabletLib, SurfaceLib, Surfaces, MikScrollingBattleText, sct, SpellStatusLib, SpellCacheLib, GratuityLib, Deformat, SpecialEventsEmbed
 ## Title-zhCN: |cff33ffcc[团队工具]|cffffffffBigWigsBOSS技能预警|cffff1450[2.13]|R
-## Notes-zhCN: |CFFDD66DDBigWigs|R BigWigs预警并提示BOSS技能
+## Notes-zhCN: 团队副本 BOSS 技能预警：首领技能计时条、警报与喊话，覆盖熔火之心、黑翼之巢等团队本，计时条样式可调。依赖：无；可选依赖：Ace2、FuBar 等 18 个库。
 ## X-Repple: 团队
 ## X-Website: https://github.com/madScripting
 ## X-Category: Raid

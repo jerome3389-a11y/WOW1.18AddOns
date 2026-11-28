@@ -1,6 +1,6 @@
 ## Interface: 11800
 ## Title: |CFF33AAFF[辅助]|R|cffffffffMovableFrames
-## Notes: |CFFDD66DD让默认UI界面可以通过拖拽移动|R |n|cFFFFFF00乌龟服定制版 by 吊儿啷当
+## Notes: 让默认界面窗口可以拖动：人物、背包、技能书、天赋、任务日志、邮箱、银行、商人等，拖到顺手的位置，位置会自动保存；命令 /mf。依赖：无。
 ## Author: 吊儿啷当
 ## Version: 1.0
 ## SavedVariables: MovableFramesDB

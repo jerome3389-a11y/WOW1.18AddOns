@@ -1,12 +1,12 @@
 ## Interface: 11800
 ## Title: S_MiniMap
-## Notes: a simple minimap.
+## Notes: 方形小地图增强：固定在右上角，缩放、透明度和边框都能调，带追踪图标和队友喊话提示，圆角改方形更省地方，地图更贴合界面。依赖：!Libs
 ## Author: 1.12 modify
 ## SavedVariablesPerCharacter: S_MiniMapDB
 ## Dependencies: !Libs
 ## OptionalDeps: !Libs
 ## Title-zhCN: |CFF33AAFF[辅助]|RS_MiniMap方形小地图
-## Notes-zhCN: |CFF33AAFFS_MiniMap|R|N小地图增强。
+## Notes-zhCN: 方形小地图增强：固定在右上角，缩放、透明度和边框都能调，带追踪图标和队友喊话提示，圆角改方形更省地方，地图更贴合界面。依赖：!Libs
 ## X-Repple: 辅助
 ## X-Category: Map
 S_MiniMap.lua

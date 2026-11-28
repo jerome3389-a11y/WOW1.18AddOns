@@ -1,12 +1,12 @@
 ## Interface: 11800
 ## Title: Automatonex - |cffFF4500[C]|R[增强] |rAutomaton工具箱强化版
-## Notes: |CFF33AAFFAutomaton|R|N自动完成某一些功能。|N比如：自动更换磨刀石/赞扎、自动下马、自动站立等，/auto设置。
+## Notes: 自动操作工具箱：自动修理、自动释放灵魂、自动接受复活与组队邀请、自动交接任务、自动喊话组人、自动复活队友等，可在设置里开关。依赖：无；可选依赖：!Libs、Ace2 等。
 ## Author: weab,Artur91425
 ## Version: 1.1.2
 ## SavedVariables: AutomatonDB, AutomatonFubarDB,CHATITEMDB
 ## OptionalDeps: !Libs, Ace2, AbacusLib, GratuityLib, SpecialEventsEmbed
 ## Title-zhCN: |cffFF4500[C]|R[增强] |rAutomaton工具箱强化版
-## Notes-zhCN: |CFF33AAFFAutomaton|R|N自动完成某一些功能。|N比如：自动更换磨刀石/赞扎、自动下马、自动站立等，/auto设置。
+## Notes-zhCN: 自动操作工具箱：自动修理、自动释放灵魂、自动接受复活与组队邀请、自动交接任务、自动喊话组人、自动复活队友等，可在设置里开关。依赖：无；可选依赖：!Libs、Ace2 等。
 ## X-Category: Interface Enhancements
 ## X-Credits: gxam (co-author), ssayclub (koKR translations), Lichery (ruRU translations)
 ## X-Embeds: Ace2, AbacusLib, GratuityLib, SpecialEventsEmbed

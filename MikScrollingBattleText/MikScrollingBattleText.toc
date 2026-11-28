@@ -1,6 +1,6 @@
 ## Interface: 11800
 ## Title: MikScrollingBattleText - Mik's Scrolling Battle Text
-## Notes: Scrolls battle information around the character model.
+## Notes: 战斗信息滚动显示：在人物周围滚动显示伤害、治疗、增益等数字和事件；其他插件可调 MikSBT.DisplayMessage("提示", 3) 发通知。依赖（可选）：SW_FixLogStrings。
 ## Version: 4.43
 ## SavedVariables: MikSBT_Save
 ## OptionalDeps: SW_FixLogStrings

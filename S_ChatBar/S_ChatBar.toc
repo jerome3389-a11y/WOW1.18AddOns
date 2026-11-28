@@ -1,9 +1,9 @@
 ## Interface: 11800
 ## Title: S_ChatBar - Gustave's Neavo_ChatBar
-## Notes: Gustave's Neavo_ChatBar
+## Notes: 在聊天框下方显示说、喊、密语、队伍等频道按钮，点一下切换频道，不用敲斜杠命令；自动加入世界频道并屏蔽频道进出提示。依赖：无
 ## Author: 1.12
 ## Title-zhCN: S_ChatBar聊天频道与好友按钮
-## Notes-zhCN: ChatBar 在聊天框上显示聊天频道和好友按钮
+## Notes-zhCN: 在聊天框下方显示说、喊、密语、队伍等频道按钮，点一下切换频道，不用敲斜杠命令；自动加入世界频道并屏蔽频道进出提示。依赖：无
 ## X-Repple: 辅助
 ChatBar.lua
 

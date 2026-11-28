@@ -1,13 +1,13 @@
 ## Interface: 11800
 ## Title: Mendeleev |cff7fff7f -Ace2-|r
-## Notes: Mendeleev adds a great deal of information to itemtooltips.
+## Notes: 物品提示里显示出处和用途：哪里掉、哪个专业用、能做哪个配方，学会配方后才显示具体用途；提供 Mendeleev:FindItemID("瑟银锭") 查物品链接。依赖（可选）：!!!Libs、Ace2、Babble-2.2、PeriodicTable、KC_Items。
 ## Author: MoonWolf
 ## Version: 1.1
 ## SavedVariables: MendeleevDB
 ## OptionalDeps: !!!Libs, Ace2, Babble-2.2, PeriodicTable, KC_Items
 ## DefaultState: enabled
 ## Title-zhCN: |CFFDD66DD[界面]|RMendeleev物品出处数据库
-## Notes-zhCN: |CFFDD66DDMendeleev|R|N物品出处和其用途查询。|N需要注意的是，如果你的人物有制造专业，并且学会了该配方，插件才会具体显示具体用途，否则是不会显示的！
+## Notes-zhCN: 物品提示里显示出处和用途：哪里掉、哪个专业用、能做哪个配方，学会配方后才显示具体用途；提供 Mendeleev:FindItemID("瑟银锭") 查物品链接。依赖（可选）：!!!Libs、Ace2、Babble-2.2、PeriodicTable、KC_Items。
 ## X-Repple: 界面
 ## X-Category: Inventory
 MendeleevGlobals.lua

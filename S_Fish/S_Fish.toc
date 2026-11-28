@@ -1,10 +1,10 @@
 ## Interface: 11800
 ## Title: S_Fish 钓鱼助手
-## Notes: a simple fish tool(orig from FishingBuddy)
+## Notes: 钓鱼助手：装备鱼竿后右键快速抛竿，抛竿后双击右键快速收竿，全程不用点技能栏，自动找到钓鱼技能，钓鱼时自动把音乐关小。依赖：无
 ## Author: Sutorix-Windrunner，1.12 modify by 狗血编剧男
 ## SavedVariablesPerCharacter: S_Fish_Player
 ## Title-zhCN: |CFF00CD00[商业]|RS_Fish钓鱼助手
-## Notes-zhCN: |CFF00CD00S_Fish|R|N装备鱼竿后，未抛竿时右键快速抛竿（已抛竿时双击右键快速抛竿），同时关闭音乐。
+## Notes-zhCN: 钓鱼助手：装备鱼竿后右键快速抛竿，抛竿后双击右键快速收竿，全程不用点技能栏，自动找到钓鱼技能，钓鱼时自动把音乐关小。依赖：无
 ## X-Repple: 辅助
 S_Fish.lua
 

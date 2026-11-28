@@ -1,6 +1,6 @@
 ## Interface: 11800
 ## Title: S_EasyWeaponBuff
-## Notes: Fast to use items for Weapon BUFF.
+## Notes: 按住 Ctrl 点背包里的毒药、磨刀石、平衡石、巫师之油、法力之油和钓鱼物品，快速给武器上 Buff，全职业都能用；左键主手，右键副手。依赖：!Libs
 ## Author: 1.12 modify by 狗血编剧男
 ## Version: 0.5
 ## Dependencies: !Libs
@@ -8,7 +8,7 @@
 ## LoadOnDemand: 0
 ## DefaultState: disabled
 ## Title-zhCN: |CFFFFFF00[职业]|R|CFF2EFEF7全职业|RS_EasyWeaponBuff武器快速上BUFF
-## Notes-zhCN: |CFFFFFF00S_EasyWeaponBuff|R|N快速给武器上BUFF，对背包物品使用。|NCtrl+左键：主手，Ctrl+右键：副手。|N|CFF00A000毒药|R|N|CFFC79C6E磨刀石|R|N|CFFC79C6E平衡石|R|N|CFF0082FF巫师之油|R|N|CFF0082FF法力之油|R|N|CFFFFD700钓鱼物品|R
+## Notes-zhCN: 按住 Ctrl 点背包里的毒药、磨刀石、平衡石、巫师之油、法力之油和钓鱼物品，快速给武器上 Buff，全职业都能用；左键主手，右键副手。依赖：!Libs
 ## X-Repple: 职业
 S_EasyWeaponBuff.lua
 

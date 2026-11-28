@@ -1,12 +1,12 @@
 ## Interface: 11800
 ## Title: OmniCC
-## Notes: CooldownCount for Everything
+## Notes: 动作条、背包里的技能和物品图标上直接显示冷却剩余秒数，不用等提示，扫一眼就知道哪个好了；命令 /omnicc 打开设置。依赖：无。
 ## Author: Tuller
 ## Version: 6.8.30
 ## SavedVariables: OmniCC
 ## Dependencies:
 ## Title-zhCN: OmniCC 动作条技能冷却时间
-## Notes-zhCN: |CFFDD66DD!OmniCC|R|N动作条技能冷却时间。|N命令：/omnicc
+## Notes-zhCN: 动作条、背包里的技能和物品图标上直接显示冷却剩余秒数，不用等提示，扫一眼就知道哪个好了；命令 /omnicc 打开设置。依赖：无。
 ## X-Repple: 界面
 cooldown.lua
 main.lua

@@ -1,12 +1,12 @@
 ## Interface: 11800
 ## Title: AtlasLoot |cff7fff7f TurtleWOW|r |cffFFd200吊儿啷当|r|cffff0000汉化版|r
-## Notes: 显示地下城/团队首领及其它来源的可能掉落
+## Notes: 查看副本、团队、阵营、PvP 与套装掉落：各首领可能掉落的物品、掉率与来源，制作与声望物品也收录，可搜索。依赖：无；可选依赖：AtlasLoader、Ace2 等 8 个库。
 ## Author: Otari（重制/改版、菜单修改、漏洞修复/更新）, Lexie（Turtle WoW 修复/更新）, Pepopo, MarcelineVQ（卡拉赞 40 人战利品）, Shagu
 ## Version: 3.2.8
 ## SavedVariablesPerCharacter: AtlasLootCharDB
 ## OptionalDeps: Alphamap, AtlasLoader, LootLink, ItemSync, HewdropLib, Ace2, EquipCompare, EQCompare
 ## Title-zhCN: |CFF33AAFFAtlasLoot |R副本掉落 |cffff1450[3.2.8]|R
-## Notes-zhCN: |CFF33AAFFAtlasLoot |R显示地下城/团队首领及其它来源的可能掉落。|N命令：/atlasloot
+## Notes-zhCN: 查看副本、团队、阵营、PvP 与套装掉落：各首领可能掉落的物品、掉率与来源，制作与声望物品也收录，可搜索。依赖：无；可选依赖：AtlasLoader、Ace2 等 8 个库。
 ## LegacyAuthor: Daviesh（最初作者）, Pompa（Turtle WoW 世界首领）, Xerron（Turtle WoW 世界首领）, Gurky（Turtle WoW 1.16/1.16.1 副本）
 Libs\AceLibrary\AceLibrary.lua
 Libs\AceOO\AceOO-2.0.lua

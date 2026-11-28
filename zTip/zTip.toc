@@ -1,11 +1,11 @@
 ## Interface: 11800
 ## Title: zTip
-## Notes: Enhance Unit Tooltip, and customize tip position|Nmade by Zero Fire (zero_wows@yahoo.com.cn)
+## Notes: 鼠标提示增强：悬停目标显示各项基本信息，新增目标抗性与专业技能提示，让提示信息更完整，可自定义提示框位置与显示样式，支持玩家与 NPC。依赖：无（可选 Warmup）。
 ## Author: Zero Fire
 ## Version: 1.19
 ## OptionalDeps: Warmup
 ## Title-zhCN: |CFFDD66DD[界面]|RzTip炽火鼠标提示
-## Notes-zhCN: |CFFDD66DDzTip|R|N显示目标的各项基本信息，新增显示目标抗性及专业技能提示。
+## Notes-zhCN: 鼠标提示增强：悬停目标显示各项基本信息，新增目标抗性与专业技能提示，让提示信息更完整，可自定义提示框位置与显示样式，支持玩家与 NPC。依赖：无（可选 Warmup）。
 ## Author-zhCN: 炽火 Zero ℃, 1.12 modify by 狗血编剧男
 zTip.lua
 

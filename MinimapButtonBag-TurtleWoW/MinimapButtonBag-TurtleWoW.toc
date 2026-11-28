@@ -1,11 +1,11 @@
 ## Interface: 11800
 ## Title: MinimapButtonBag-TurtleWoW(小地图按钮收纳)-TurtleWoW
-## Notes: 收纳小地图按钮，通过一个菜单按钮访问它们！|nReduces minimap buttons and makes them accessible through a menu!
+## Notes: 把小地图周围一圈插件按钮收进一个可移动的菜单按钮里，点一下展开，不用时收起来；可设置排除某些按钮；命令 /mbb。依赖：无。
 ## Author: Tunhadil, LaYt (+McPewPew)
 ## Version: 0.508
 ## SavedVariablesPerCharacter: MBB_Exclude, MBB_Options
 ## Title-zhCN: |CFF0055FF[插件整合]|R|CFF7FFF7F小地图收纳按钮|R
-## Notes-zhCN: |CFF0055FFMinimapButtonFrame|R|N整合你的小地图按钮，使他们成为一个可移动的框架。|N命令：/mbb
+## Notes-zhCN: 把小地图周围一圈插件按钮收进一个可移动的菜单按钮里，点一下展开，不用时收起来；可设置排除某些按钮；命令 /mbb。依赖：无。
 ## X-Website: https://github.com/McPewPew/MinimapButtonBag-TurtleWoW
 ## X-Date: 2021-02-21
 localization-zhCN.lua

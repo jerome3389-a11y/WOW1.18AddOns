@@ -1,12 +1,12 @@
 ## Interface: 11800
 ## Title: EkBomb 炸弹类技能警报
-## Notes: A large attention-getting warning window for certain bomb type debuffs.
+## Notes: 炸弹类减益大字警报：中炸弹、活体炸弹等时弹出醒目窗口与倒计时，各炸弹提示可在设置里开关。供其他插件调用：EkBomb_Show("大字", "小字", 秒数)。依赖：无。
 ## Author: Dargen (Guild: Eternal Keggers, Server: Norgannon)
 ## Version: 1.44
 ## SavedVariables: EkBomb_Status, EkBomb_Opacity, EkBomb_BombsConfig, EkBomb_FlashWindow, EkBomb_Sound, EkBomb_Background, EkBomb_Scale, EkBomb_Color, EkBomb_ShowTimer
 ## DefaultState: enabled
 ## Title-zhCN: |CFFFF0000[战斗]|REkBomb炸弹类技能警报
-## Notes-zhCN: |CFFFF0000EkBomb|R|N某些炸弹类型减益的大型警告窗口。|N命令：/ekbomb
+## Notes-zhCN: 炸弹类减益大字警报：中炸弹、活体炸弹等时弹出醒目窗口与倒计时，各炸弹提示可在设置里开关。供其他插件调用：EkBomb_Show("大字", "小字", 秒数)。依赖：无。
 ## X-Repple: 战斗
 EkBomb.xml
 
