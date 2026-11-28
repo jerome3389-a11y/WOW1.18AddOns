@@ -315,6 +315,26 @@ function TB_OnEvent(event)
 		end
 
 	elseif (event == "PLAYER_AURAS_CHANGED" or event == "UPDATE_SHAPESHIFT_FORMS") then
+		-- DLL first: the defensive buffs are read by spell ID, not from chat text.
+		-- (The chat handler below stays as the fallback.)
+		if SpellInfo then
+			local i = 1
+			while true do
+				local _, _, spellID = UnitBuff("player", i)
+				if not spellID then break end
+				local buffName = SpellInfo(spellID)
+				if buffName then
+					if englishClass == "WARRIOR" and buffName == BS["Shield Wall"] then
+						TBAbility = TB_GUI_SW
+					elseif englishClass == "WARRIOR" and buffName == BS["Last Stand"] then
+						TBAbility = TB_GUI_LS
+					elseif buffName == BS["Gift of Life"] then
+						TBAbility = TB_GUI_LG
+					end
+				end
+				i = i + 1
+			end
+		end
 		if (TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffstatus) then
 			local TB_Buffs = TB_strsplit(",+%s*",TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffs);
 			for i = 1, getn(TB_Buffs), 1 do

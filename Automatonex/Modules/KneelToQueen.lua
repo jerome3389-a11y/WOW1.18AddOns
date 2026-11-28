@@ -74,6 +74,7 @@ end
 function Automaton_KneelToQueen:OnEnable()
     -- 模块启用时的初始化操作
     self:RegisterEvent("PLAYER_LOGIN")
+    self:RegisterEvent("PLAYER_AURAS_CHANGED")
     self:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE")
     self:RegisterEvent("CHAT_MSG_SPELL_AURA_GONE_SELF")
     self:RegisterEvent("CHAT_MSG_SPELL_CREATURE_VS_CREATURE_DAMAGE")
@@ -390,45 +391,73 @@ function Automaton_KneelToQueen:PLAYER_LOGIN()
     self:UnregisterEvent("PLAYER_LOGIN")
 end
 
-function Automaton_KneelToQueen:CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE()
-    if self:CheckMessageForDebuff(arg1, debuffName) then
-        self:DebugMessage(">>> 检测到" .. debuffName .. "效果，开始寻找目标... <<<")
-        self:ShowAlert("检测到" .. debuffName .. "！\n正在寻找" .. targetName .. "...", 3)
-        PlaySound("RAID_WARNING")
-        
-        -- 开始检查目标
-        self.updateTimer = 0
-        if not self.kneelCheckFrame then
-            self.kneelCheckFrame = CreateFrame("Frame")
-        end
-        self.kneelCheckFrame:SetScript("OnUpdate", function()
-            self.updateTimer = self.updateTimer + arg1
-            if self.updateTimer >= 0.5 then  -- 改为每0.5秒检查一次
+-- Debuff gained: start looking for the kneel target. Guarded by
+-- kneelDebuffActive so the aura event and the chat message (both fire
+-- for the same gain) cannot trigger it twice.
+function Automaton_KneelToQueen:OnDebuffGained()
+    if self.kneelDebuffActive then return end
+    self.kneelDebuffActive = true
+    self:DebugMessage(">>> 检测到" .. debuffName .. "效果，开始寻找目标... <<<")
+    self:ShowAlert("检测到" .. debuffName .. "！\n正在寻找" .. targetName .. "...", 3)
+    PlaySound("RAID_WARNING")
+
+    -- 开始检查目标
+    self.updateTimer = 0
+    if not self.kneelCheckFrame then
+        self.kneelCheckFrame = CreateFrame("Frame")
+    end
+    self.kneelCheckFrame:SetScript("OnUpdate", function()
+        self.updateTimer = self.updateTimer + arg1
+        if self.updateTimer >= 0.5 then  -- 改为每0.5秒检查一次
+            self.updateTimer = 0
+
+            -- 检查玩家是否死亡，如果死亡则停止寻找目标
+            if UnitIsDead("player") or UnitIsGhost("player") then
+                self:DebugMessage("--- 玩家已死亡，停止寻找目标 --- ")
+                self.kneelCheckFrame:SetScript("OnUpdate", nil)
                 self.updateTimer = 0
-                
-                -- 检查玩家是否死亡，如果死亡则停止寻找目标
-                if UnitIsDead("player") or UnitIsGhost("player") then
-                    self:DebugMessage("--- 玩家已死亡，停止寻找目标 --- ")
-                    self.kneelCheckFrame:SetScript("OnUpdate", nil)
-                    self.updateTimer = 0
-                    self:ShowAlert("玩家已死亡，停止寻找目标。")
-                else
-                    if self:CheckAndKneel() then
-                        self:DebugMessage("+++ 成功执行下跪动作 +++")
-                    end
+                self:ShowAlert("玩家已死亡，停止寻找目标。")
+            else
+                if self:CheckAndKneel() then
+                    self:DebugMessage("+++ 成功执行下跪动作 +++")
                 end
             end
-        end)
+        end
+    end)
+end
+
+-- Debuff faded: stop looking.
+function Automaton_KneelToQueen:OnDebuffFaded()
+    if not self.kneelDebuffActive then return end
+    self.kneelDebuffActive = false
+    self:DebugMessage(">>> " .. debuffName .. "效果已消失，停止寻找目标 <<<")
+    if self.kneelCheckFrame then
+        self.kneelCheckFrame:SetScript("OnUpdate", nil)
+    end
+    self.updateTimer = 0
+end
+
+function Automaton_KneelToQueen:CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE()
+    if self:CheckMessageForDebuff(arg1, debuffName) then
+        self:OnDebuffGained()
     end
 end
 
 function Automaton_KneelToQueen:CHAT_MSG_SPELL_AURA_GONE_SELF()
     if self:CheckMessageForDebuff(arg1, debuffName) then
-        self:DebugMessage(">>> " .. debuffName .. "效果已消失，停止寻找目标 <<<")
-        if self.kneelCheckFrame then
-            self.kneelCheckFrame:SetScript("OnUpdate", nil)
-        end
-        self.updateTimer = 0
+        self:OnDebuffFaded()
+    end
+end
+
+-- Game event gives the aura state directly (IsBuffActive reads the spell ID);
+-- the chat handlers above stay as the fallback. Guarded: if IsBuffActive
+-- is not loaded, this is a no-op and only the chat path runs.
+function Automaton_KneelToQueen:PLAYER_AURAS_CHANGED()
+    if not IsBuffActive then return end
+    if self:IsBuffActive(debuffName) then
+        self:OnDebuffGained()
+    else
+        self:OnDebuffFaded()
     end
 end
 
