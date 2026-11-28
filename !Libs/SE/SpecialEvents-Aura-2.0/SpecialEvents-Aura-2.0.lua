@@ -546,9 +546,94 @@ function TarDebuff(aura)
     end
 end
 
-function IsBuffActive(aura, unit)
-    unit=unit or "player"
-	return UnitHasAura(unit, aura)
+-- Fast IsBuffActive (merged from the standalone IsBuffActive addon, 2026-11-28):
+-- SuperWoW path reads spell IDs directly, zero tooltip work.
+-- Fallback (no SuperWoW) and weapon enchants still use auratooltip.
+-- Replaces the old version that delegated to UnitHasAura (tooltip scan on every call).
+function IsBuffActive(buffname, unit)
+	if not buffname then return nil end
+	unit = unit or "player"
+	local lowerUnit = string.lower(unit)
+
+	-- 1. Weapon enchant (mainhand/offhand): scan the weapon tooltip.
+	if lowerUnit == "mainhand" or lowerUnit == "offhand" then
+		local slotName = (lowerUnit == "mainhand") and "MainHandSlot" or "SecondaryHandSlot"
+		local slotId = GetInventorySlotInfo(slotName)
+		if not slotId then return false end
+		auratooltip:SetOwner(UIParent, "ANCHOR_NONE")
+		auratooltip:ClearLines()
+		auratooltip:SetInventoryItem("player", slotId)
+		for i = 1, auratooltip:NumLines() do
+			local line = _G["auratooltipTextLeft" .. i]
+			local text = line and line:GetText()
+			if text and string.find(text, buffname, 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+
+	-- 2. SuperWoW: spell-ID lookup, no tooltip.
+	if SpellInfo then
+		local isNum = (type(buffname) == "number")
+		local i = 1
+		while true do
+			local tex, _, spellID = UnitBuff(unit, i)
+			if not tex then break end
+			if spellID then
+				if isNum and spellID == buffname then
+					return true, i
+				elseif not isNum then
+					local name = SpellInfo(spellID)
+					if name and string.find(name, buffname, 1, true) then
+						return true, i
+					end
+				end
+			end
+			i = i + 1
+		end
+		i = 1
+		while true do
+			local tex, _, _, spellID = UnitDebuff(unit, i)
+			if not tex then break end
+			if spellID then
+				if isNum and spellID == buffname then
+					return true, i
+				elseif not isNum then
+					local name = SpellInfo(spellID)
+					if name and string.find(name, buffname, 1, true) then
+						return true, i
+					end
+				end
+			end
+			i = i + 1
+		end
+		return nil
+	end
+
+	-- 3. Fallback (no SuperWoW): tooltip scan per buff.
+	auratooltip:SetOwner(UIParent, "ANCHOR_NONE")
+	local i = 1
+	while UnitBuff(unit, i) do
+		auratooltip:ClearLines()
+		auratooltip:SetUnitBuff(unit, i)
+		local text = auratooltipTextLeft1 and auratooltipTextLeft1:GetText()
+		if text and string.find(text, buffname, 1, true) then
+			return true, i
+		end
+		i = i + 1
+	end
+	i = 1
+	while UnitDebuff(unit, i) do
+		auratooltip:ClearLines()
+		auratooltip:SetUnitDebuff(unit, i)
+		local text = auratooltipTextLeft1 and auratooltipTextLeft1:GetText()
+		if text and string.find(text, buffname, 1, true) then
+			return true, i
+		end
+		i = i + 1
+	end
+	return nil
 end
 
 function GetPlayerAuraIndex(aura)
