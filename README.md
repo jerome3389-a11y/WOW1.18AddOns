@@ -5,15 +5,13 @@
 
 客户端启动时注入以下 DLL（不在仓库内，需自行放入游戏目录并通过启动器加载）：
 
-- domspellfix.dll
 - Interact.dll
 - nampower.dll
 - SuperWoWhook.dll
 - UnitXP_SP3.dll
 - VfPatcher.dll
-- WhaleWow.dll
 
-只有 SuperWoW、UnitXP SP3、Nampower 向插件提供 Lua 接口；其余四个没有 Lua 接口（见下）。
+只有 SuperWoW、UnitXP SP3、Nampower 向插件提供 Lua 接口；其余两个没有 Lua 接口（见下）。
 
 所有用到 DLL 功能的插件都保留原版回退：DLL 不在时功能降级，不报错、不破坏原版行为。
 
@@ -108,10 +106,6 @@
 ## VfPatcher.dll（VanillaFixes，hannesmann）
 
 纯二进制补丁：修卡顿和动画延迟，启动时改高精度计时器，到登录界面就已卸载。也是其他 DLL 的加载器（通过 `dlls.txt`）。**没有 Lua 接口**，无法从 Lua 检测。
-
-## domspellfix.dll / WhaleWow.dll
-
-**未识别**。2026-11-28 多次检索未找到任何公开来源（仓库、wiki、论坛、启动器清单均无）。没有已知的 Lua 接口。不要对它俩写代码；当作无 Lua 接口的二进制补丁处理，插件按原版行为运行。
 
 ## 兼容写法（插件内统一用的门控模式）
 
@@ -272,8 +266,6 @@ DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容
 | zTip | 鼠标提示增强：悬停目标显示各项基本信息，新增目标抗性与专业技能提示，让提示信息更完整，可自定义提示框位置与显示样式，支持玩家与 NPC。依赖：无。 | strfind 判空、ManaBarColor 回退、TinyTip_SetUnit 总调原函数、删有问题的 GetDifficultyColor 覆盖、语言 else 修了 | — | 已完成 |
 | zbar | 炽火动作条：自定义 5 条动作条的数量、横竖排列、透明度与快捷键绑定，带快速绑定功能，布局自由，命令 /zbar 打开设置。依赖：无。 | 新装首次加载 `Bars[12]` 空索引崩溃（只有 1/2/3/4/9 号条）；9 处判空；删死代码（`key == 15` 分支、重复赋值的 ZBAR_IS_WARRIOR）；设置面板复选框 `and` 改 `or`（原来永远为假）；`value` 改局部；zBarOption：删隐藏复选框死掉的 GetID()==15 分支、zBarOption_OpenForBar 加守卫、删滑块初始化死掉的 index==14 分支、重置位置按钮分支改无条件隐藏、删 11/13/14/15 号条整段禁用分支、zBarRadioButton_OnClick 加 ZBARS 守卫；QuickBind.lua 通读：FindInTable/SplitString/GetButtonNameAndNumber/ResetBindingForButton/AddKeyToBinding 各加判空 | — | 已完成 |
 | zorlen | 宏函数库：提供 200 多个 Zorlen_ 函数供宏调用，缩短宏长度，支持乌龟服自定义法术；示例：Zorlen_IsBuffActive("奥术智慧")。依赖：无（可选 myAddOns）。 | Hunter OnEvent else 分支查过是故意的；加载顺序核对正确：EN 最先建表，CN 第 5 位守卫通过时覆盖，TW/RU 在 zhCN 客户端提前 return；中文完整度：EN 712 键、CN 705 键，缺 7 个均为 Turtle 自定义技能名（CostTable、CrusaderStrike、HolyMight、HolyStrike、KillCommand、Redoubt、Zeal） | — | 已完成（CN 缺 7 个键需进游戏确认翻译是否该补） |
-| domspellfix | DLL，功能未确认（无配套插件） | — | — | 不动（roy 定；DLL 未识别，无 Lua 接口） |
-| WhaleWow | DLL，功能未确认（无配套插件） | — | — | 不动（roy 定；DLL 未识别，无 Lua 接口） |
 
 ### 全局项（不属于单个插件）
 
@@ -282,6 +274,6 @@ DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容
 | TOC 统一 | 86 个 toc 按同一字段顺序重写；Interface 统一 11800；修 18 处引用不存在文件的 toc 行；删死嵌套 `RaidProgress/Libs/IsBuffActive/` | 已完成 |
 | 删除 | 旧 PallyPower、测试用的 isbuff、非插件的 Turtle_General/Turtle_GroupUI（各只有 257 字节 binary.pub） | 已完成 |
 | 语法检查 | 938 个 lua 文件 0 真错误（74 个是 luaparser 误报：BOM、Lua 5.0 宽松转义、`local goto`）；113 个 xml 0 错 | 已完成 |
-| DLL 研究 | SuperWoW / UnitXP / Nampower 接口、检测、原版回退、版本门控；Interact 只有按键绑定、VfPatcher 只有二进制补丁；domspellfix / WhaleWow 未识别 | 已完成（页面：DLL 特性一览） |
+| DLL 研究 | SuperWoW / UnitXP / Nampower 接口、检测、原版回退、版本门控；Interact 只有按键绑定、VfPatcher 只有二进制补丁 | 已完成（页面：DLL 特性一览） |
 | 只留中文 | 删 4 个确认无用的非中文语言文件；AceLocale 插件的 enUS 是基础表，中文补全前不能删 | 停（roy 定 2026-11-28：中文先停） |
 | 性能优化 | 11 批：TargetDistance、aux、nampowersettings、Attackbar、Buffalo、EkBomb、DebuffTimers、HunterBar、Automatonex、ArchiTotem（见上表） | 部分：见各插件“部分”项；FocusFrame 几处已节流，施法条每帧是设计 |
