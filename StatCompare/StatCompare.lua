@@ -1350,6 +1350,19 @@ function InspectFrameTalentsTab_OnClick()
 end
 
 function GetDruidForm()
+	-- Game API gives the shapeshift form directly; texture matching is the fallback.
+	-- The game names map to this function's existing return values.
+	if GetShapeshiftForm then
+		local form = GetShapeshiftForm()
+		if form then
+			if form == 0 then return "人形态" end
+			local _, name = GetShapeshiftFormInfo(form)
+			if name == "熊形态" then return "熊形态" end
+			if name == "猎豹形态" then return "猎豹形态" end
+			if name == "生命之树" then return "生命之树形态" end
+			if name == "旅行形态" then return "迅捷旅行形态" end
+		end
+	end
 	local forms = {
 		["Interface\\Icons\\Ability_Racial_BearForm"] = "熊形态",
 		["Interface\\Icons\\Ability_Druid_CatForm"] = "猎豹形态",

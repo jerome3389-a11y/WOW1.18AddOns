@@ -2,6 +2,7 @@
 local module, L = BigWigs:ModuleDeclaration("Thaddius", "Naxxramas")
 local bbfeugen = AceLibrary("Babble-Boss-2.2")["Feugen"]
 local bbstalagg = AceLibrary("Babble-Boss-2.2")["Stalagg"]
+local BS = AceLibrary("Babble-Spell-2.2")
 
 module.revision = 30090
 module.enabletrigger = {module.translatedName, feugen, stalagg}
@@ -443,8 +444,19 @@ function module:PLAYER_AURAS_CHANGED(msg)
 	local chargetype = nil
 	local iIterator = 1
 	while UnitDebuff("Player", iIterator) do
-		local texture, applications = UnitDebuff("Player", iIterator)
-		if texture == "Interface\\Icons\\Spell_ChargePositive" or texture == "Interface\\Icons\\Spell_ChargeNegative" then
+		local texture, applications, _, spellID = UnitDebuff("Player", iIterator)
+		-- DLL first: identify the charge by spell name; texture is the fallback.
+		-- chargetype stays the texture path: NewPolarity compares against it.
+		local isCharge = false
+		if spellID and SpellInfo then
+			local name = SpellInfo(spellID)
+			if name == BS["Positive Charge"] or name == BS["Negative Charge"] then
+				isCharge = true
+			end
+		else
+			isCharge = (texture == "Interface\\Icons\\Spell_ChargePositive" or texture == "Interface\\Icons\\Spell_ChargeNegative")
+		end
+		if isCharge then
 			if applications > 1 then
 				return
 			end
