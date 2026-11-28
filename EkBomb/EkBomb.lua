@@ -336,7 +336,7 @@ function EkBomb_OnLoad()
 
 	this:RegisterEvent("PLAYER_LOGIN");
 end
---ºËÐÄ³ÌÐò
+--ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½
 function EkBomb_OnEvent(event)
 	-- ----------------
 	-- Event routine
@@ -647,6 +647,9 @@ function EkBomb_WarningFrame_OnUpdate(elapsed)
 			elseif (EkBomb_FlashWindow == 1) then
 				EkBomb_FlashTimer = 1;
 				EkBomb_FlashState = 1;
+			else
+				-- flashing disabled: stop the timer, or SetOpacity runs every frame
+				EkBomb_FlashTimer = nil;
 			end
 		end
 	end

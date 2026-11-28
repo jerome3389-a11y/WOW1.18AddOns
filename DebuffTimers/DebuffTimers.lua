@@ -261,6 +261,7 @@ do
 
 	local pendingFrame = CreateFrame("Frame")
 	pendingFrame:SetScript("OnUpdate", function()
+		if not next(pending) then return end
 		local now = GetTime()
 		for effect, info in pairs(pending) do
 			if info and now >= info.time then
@@ -809,15 +810,26 @@ function AUF:UpdateDebuffs()
 	local targetName = AUF.UnitName("target")
 	local now = GetTime()
 
+	-- Scan the target's debuffs once (16 tooltip reads max), then match timers
+	-- against the lookup. Was: up to 16 tooltip reads per timer, every 0.1 s.
+	local debuffBySlot = {}
+	for i = 1, 16 do
+		local dAnchor = getglobal(AUF.DebuffAnchor .. i)
+		if dAnchor then
+			local debuffName = UnitDebuffText("target", i)
+			if debuffName then
+				debuffBySlot[i] = ResolveEffectKey(debuffName) or debuffName
+			end
+		end
+	end
+
 	for _, timer in pairs(timers) do
 		if not timer.DR and timer.END and timer.END > now and targetName == timer.UNIT then
 			local effInfo, resolvedKey = GetSafeEffectInfo(timer.EFFECT)
 			local matchKey = resolvedKey or timer.EFFECT
 			for i = 1, 16 do
 				local dAnchor = getglobal(AUF.DebuffAnchor .. i)
-				local debuffName = dAnchor and UnitDebuffText("target", i)
-				local resolvedDebuff = ResolveEffectKey(debuffName) or debuffName
-				if dAnchor and resolvedDebuff == matchKey and not AUF.DoubleCheck[matchKey] then
+				if dAnchor and debuffBySlot[i] == matchKey and not AUF.DoubleCheck[matchKey] then
 					if matchKey ~= "破胆怒吼" then
 						AUF.DoubleCheck[matchKey] = true
 					end

@@ -267,8 +267,12 @@ function Buffalo:BuffaloButton_Update(button)
  	icon:SetTexture(GetPlayerBuffTexture(buffIndex))	
 
  	-- Set color of debuff border based on dispel class.
+ 	-- (buff buttons never need this: their HARMFUL lookup returns -1/nil)
  	local color
- 	local debuffType = GetPlayerBuffDispelType(GetPlayerBuff(button:GetID(), "HARMFUL"))
+ 	local debuffType
+ 	if button.buffFilter == "HARMFUL" then
+ 		debuffType = GetPlayerBuffDispelType(GetPlayerBuff(button:GetID(), "HARMFUL"))
+ 	end
  	local debuffSlot = getglobal(button:GetName().."Border")
  	if debuffType == "Magic" then
 		color = {r=0, g=1, b=1, a=1}

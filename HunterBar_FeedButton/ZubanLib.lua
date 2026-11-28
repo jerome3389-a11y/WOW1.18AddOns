@@ -115,22 +115,8 @@ function ZubanLib.Action.GoToPage(page)
 	end
 end
 
-function ZubanLib.Action.FindSlotByName(name, rank)
-	local textName, textRank;
-
-	for slot = 1, ZubanLib.Action.NUM_SLOTS do
-		GameTooltip:SetAction(slot);
-		textName = GameTooltipTextLeft1:GetText();
-		textRank = GameTooltipTextRight1:GetText();
-
-		if (textName == name and (rank == nil or rank == "" or textRank == rank)) then
-			return slot;
-		end		
-	end
-	
-	return nil;
-end
-
+-- NOTE: ZubanLib.Action.FindSlotByName was deleted 2026-11-28 (dead code, no callers;
+-- it scanned all 120 action slots through the GameTooltip and clobbered its contents).
 function ZubanLib.Action.FindSlotByTexture(name)
 	local count, text, texture;
 
@@ -192,6 +178,8 @@ function ZubanLib.Container.CountByName(name)
 	local total = 0;
 	local itemLink;
 	local itemcount;
+	-- parse the wanted name once (was re-parsed for every bag slot)
+	local _, _, wantedName = string.find(name, "^.*%[(.*)%].*$");
 	
 	for bag = 0, NUM_BAG_FRAMES do
 		for slot = 1, GetContainerNumSlots(bag) do
@@ -199,9 +187,8 @@ function ZubanLib.Container.CountByName(name)
 
 			if (itemLink ~= nil) then
 				local _,_,itemLink = string.find(itemLink, "^.*%[(.*)%].*$");
-				local _,_,name = string.find(name, "^.*%[(.*)%].*$");
 
-				if  (itemLink == name) then
+				if  (itemLink == wantedName) then
 					_, itemcount = GetContainerItemInfo(bag, slot);
 					total = total + itemcount;
 				end

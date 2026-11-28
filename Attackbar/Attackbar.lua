@@ -161,26 +161,37 @@ local function Abar_GetAimedCastTime()
     local baseCast = 3.0
     local mult = 1.0
 
+    -- buffs: stop at the end of the list, or once all 4 speed buffs are found
+    local found = 0
     for i = 1, 32 do
         local buffTex = UnitBuff("player", i)
-        if buffTex then
-            if buffTex == "Interface\\Icons\\Ability_Warrior_InnerRage" then
-                mult = mult * 1.3
-            elseif buffTex == "Interface\\Icons\\Ability_Hunter_RunningShot" then
-                mult = mult * 1.4
-            elseif buffTex == "Interface\\Icons\\Racial_Troll_Berserk" then
-                local hpMax = UnitHealthMax("player")
-                local hpRatio = (hpMax and hpMax > 0) and (UnitHealth("player") / hpMax) or 1
-                local berserkBonus = (hpRatio >= 0.40) and ((1.30 - hpRatio) / 3) or 0.30
-                mult = mult * (1 + berserkBonus)
-            elseif buffTex == "Interface\\Icons\\Inv_Trinket_Naxxramas04" then
-                mult = mult * 1.2
-            end
+        if not buffTex then break end
+        if buffTex == "Interface\\Icons\\Ability_Warrior_InnerRage" then
+            mult = mult * 1.3
+            found = found + 1
+        elseif buffTex == "Interface\\Icons\\Ability_Hunter_RunningShot" then
+            mult = mult * 1.4
+            found = found + 1
+        elseif buffTex == "Interface\\Icons\\Racial_Troll_Berserk" then
+            local hpMax = UnitHealthMax("player")
+            local hpRatio = (hpMax and hpMax > 0) and (UnitHealth("player") / hpMax) or 1
+            local berserkBonus = (hpRatio >= 0.40) and ((1.30 - hpRatio) / 3) or 0.30
+            mult = mult * (1 + berserkBonus)
+            found = found + 1
+        elseif buffTex == "Interface\\Icons\\Inv_Trinket_Naxxramas04" then
+            mult = mult * 1.2
+            found = found + 1
         end
+        if found == 4 then break end
+    end
 
+    -- debuffs: only Curse of Tongues matters, stop when found or list ends
+    for i = 1, 32 do
         local debuffTex = UnitDebuff("player", i)
+        if not debuffTex then break end
         if debuffTex == "Interface\\Icons\\Spell_Shadow_CurseOfTounges" then
             mult = mult * 0.5
+            break
         end
     end
 
