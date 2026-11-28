@@ -26,12 +26,15 @@ end
 
 do
 	function UPDATE()
+		local needed = {}
 		for _, listener in listeners do
-			local event, needed = listener.event, false
-			for _, listener in listeners do
-				needed = needed or listener.event == event and not listener.killed
-			end
-			if not needed then
+			if not listener.killed then needed[listener.event] = true end
+		end
+		local seen = {}
+		for _, listener in listeners do
+			local event = listener.event
+			if not needed[event] and not seen[event] then
+				seen[event] = true
 				event_frame:UnregisterEvent(event)
 			end
 		end

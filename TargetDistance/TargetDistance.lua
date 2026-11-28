@@ -301,8 +301,14 @@ local function SetDistanceText()
 end
 
 -- OnUpdate 事件处理函数
+local updateLimit = 0.1 -- 1秒约等于10次更新
+local updateNextTime = 0
 local function OnUpdate()
-  SetDistanceText()
+  local ttime = GetTime()
+  if ttime >= updateNextTime then
+    SetDistanceText()
+    updateNextTime = ttime + updateLimit
+  end
 end
 
 local dwUpdateLimit = 0.1 -- 1秒约等于10次更新

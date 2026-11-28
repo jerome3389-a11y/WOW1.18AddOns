@@ -2,8 +2,7 @@ if not Nampower or not Nampower:HasMinimumVersion(2, 14, 0) then
 	return
 end
 
-local function GetSpellMod(num)
-	local modifierTypes = {
+local modifierTypes = {
 		[0] = "DAMAGE",
 		[1] = "DURATION",
 		[2] = "THREAT",
@@ -30,7 +29,8 @@ local function GetSpellMod(num)
 		[24] = "SPELL_BONUS_DAMAGE",
 		[27] = "MULTIPLE_VALUE",
 		[28] = "RESIST_DISPEL_CHANCE"
-	}
+}
+local function GetSpellMod(num)
 	return modifierTypes[num] or "UNKNOWN"
 end
 
