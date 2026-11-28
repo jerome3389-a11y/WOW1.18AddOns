@@ -65,9 +65,18 @@ function SaySapped_OnEvent(event)
     if event == PLAYER_AURAS_CHANGED then
         local i = 1;
         while UnitDebuff("player",i) do
-            SaySappedTooltipTextLeft1:SetText("");
-            SaySappedTooltip:SetUnitDebuff("player",i);
-            local tooltipName = SaySappedTooltipTextLeft1:GetText();
+            -- DLL first: with SuperWoW, UnitDebuff returns the spell ID;
+            -- SpellInfo gives the localized name, zero tooltip work.
+            local tooltipName
+            if SpellInfo then
+                local _, _, _, spellID = UnitDebuff("player", i)
+                if spellID then tooltipName = SpellInfo(spellID) end
+            end
+            if not tooltipName then
+                SaySappedTooltipTextLeft1:SetText("");
+                SaySappedTooltip:SetUnitDebuff("player",i);
+                tooltipName = SaySappedTooltipTextLeft1:GetText();
+            end
 
             if tooltipMap[tooltipName] then
                 for k, v in pairs(tooltipMap[tooltipName]) do

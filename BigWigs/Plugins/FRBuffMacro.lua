@@ -28,11 +28,25 @@ L:RegisterTranslations("zhCN", function() return {
 
 local function FR_FindBuff(obuff, unit)
 	local buff=strlower(obuff);
-	local tooltip=frBuffTooltip;
-	local textleft1=getglobal(tooltip:GetName().."TextLeft1");
 	if ( not unit ) then
 		unit ='player';
 	end
+	-- DLL first: with SuperWoW, UnitBuff returns the spell ID;
+	-- SpellInfo gives the localized name, zero tooltip work.
+	if SpellInfo then
+		local i = 1
+		while true do
+			local _, _, spellID = UnitBuff(unit, i)
+			if not spellID then break end
+			local spellName = SpellInfo(spellID)
+			if spellName and strfind(strlower(spellName), buff) then
+				return "buff", i, spellName
+			end
+			i = i + 1
+		end
+	end
+	local tooltip=frBuffTooltip;
+	local textleft1=getglobal(tooltip:GetName().."TextLeft1");
 
 	for i=1, 16 do
 		tooltip:SetOwner(UIParent, "ANCHOR_NONE");

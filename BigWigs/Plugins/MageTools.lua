@@ -13,6 +13,7 @@ local BC = AceLibrary("Babble-Class-2.2")
 local paint = AceLibrary("PaintChips-2.0")
 local candybar = AceLibrary("CandyBar-2.2")
 local surface = AceLibrary("Surface-1.0")
+local BS = AceLibrary("Babble-Spell-2.2")
 
 local timer = {
 	scorch = 30,
@@ -38,6 +39,9 @@ local syncName = {
 
 local scorchIcon = "Interface\\Icons\\Spell_Fire_SoulBurn"
 local igniteIcon = "Interface\\Icons\\Spell_Fire_Incinerate"
+-- Localized spell names via Babble-Spell (Scorch = 灼烧, Ignite = 点燃 on zhCN).
+local scorchName = BS["Scorch"]
+local igniteName = BS["Ignite"]
 local threatIcon = "Interface\\Icons\\inv_misc_bone_orcskull_01"
 
 local scorchBarPrefix = "ScorchTimerBar"
@@ -1043,12 +1047,14 @@ function BigWigsMageTools:ResyncStacks()
 		local foundIgnite = false
 		-- check debuffs
 		for i = 1, 24 do
-			local texture, stacks = UnitDebuff("target", i)
+			local texture, stacks, _, spellID = UnitDebuff("target", i)
 			if (texture and stacks) then
-				if texture == scorchIcon then
+				-- DLL first: identify by spell name via SpellInfo; texture is the fallback.
+				local name = (spellID and SpellInfo) and SpellInfo(spellID) or nil
+				if name == scorchName or (not name and texture == scorchIcon) then
 					self.scorchStacks[target] = tonumber(stacks)
 					foundScorch = true
-				elseif texture == igniteIcon then
+				elseif name == igniteName or (not name and texture == igniteIcon) then
 					self.igniteStacks[target] = tonumber(stacks)
 					foundIgnite = true
 				end
@@ -1060,11 +1066,13 @@ function BigWigsMageTools:ResyncStacks()
 		-- if we didn't find it check buffs as well
 		if not foundScorch or not foundIgnite then
 			for i = 1, 24 do
-				local texture, stacks = UnitBuff("target", i)
+				local texture, stacks, spellID = UnitBuff("target", i)
 				if (texture and stacks) then
-					if texture == scorchIcon then
+					-- DLL first: identify by spell name via SpellInfo; texture is the fallback.
+					local name = (spellID and SpellInfo) and SpellInfo(spellID) or nil
+					if name == scorchName or (not name and texture == scorchIcon) then
 						self.scorchStacks[target] = tonumber(stacks)
-					elseif texture == igniteIcon then
+					elseif name == igniteName or (not name and texture == igniteIcon) then
 						self.igniteStacks[target] = tonumber(stacks)
 					end
 				else
