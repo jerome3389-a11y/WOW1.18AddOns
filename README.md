@@ -244,7 +244,7 @@ DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容
 | S_ActionCount | 删遮蔽的 `event` 参数 | — | 已完成 |
 | S_AlreadyKnown | OnEnable 开头加守卫 `if not hooksecurefunc then return end`；拍卖行分支加 else 白色重置；商人分支重构为一次求值（原来 GetMerchantItemLink 调 3 次、tooltip 扫描最多 2 次），已知染绿、任务物品染黄、两者皆否时顶点色全重置；文件里没有 select() 调用（审计计数错） | — | 已完成 |
 | S_AutoDruidShape | 首行 select(2, UnitClass) 与 select(3, GetShapeshiftFormInfo) 改解包；mysplit 加 local | — | 已完成 |
-| S_CastBar | OnUpdate 改走 CastingBarFrameStatusBar（原来对普通 Frame 调状态条方法，每帧报错）；渐变 r/g/b 改局部；`spellname` 拼错、`spellBookFrame` 大小写、频道跳数用 arg2、InCasting_SpellName 判空；Lua 5.0 无 select()，加 `third()` 垫片替了 5 处；string.byte(GetBarText) 加空值回退 | — | 未修：Clique 支持（表迭代错，需 Clique 数据结构）、SetPoint/ClearAllPoints 覆盖（需包一层框架重构） |
+| S_CastBar | OnUpdate 改走 CastingBarFrameStatusBar（原来对普通 Frame 调状态条方法，每帧报错）；渐变 r/g/b 改局部；`spellname` 拼错、`spellBookFrame` 大小写、频道跳数用 arg2、InCasting_SpellName 判空；Lua 5.0 无 select()，加 `third()` 垫片替了 5 处；string.byte(GetBarText) 加空值回退 | — | 未修：Clique 支持（表迭代错，需 Clique 数据结构）、SetPoint/ClearAllPoints 覆盖（需包一层框架重构）；roy 实测用着没问题 |
 | S_ChatBar | 去 UTF-8 BOM、删死代码、时钟 12 小时改 24 小时、世界频道重复加入重写；登录自动加世界频道前先 GetChannelName 查是否已加入 | — | 已完成 |
 | S_EasyWeaponBuff | DressUpFrameCloseButton 改两框都存在才 Click()；两处 EquipCursorItem(slot) 改无参 EquipCursorItem() | — | 已完成 |
 | S_Fish | IsFishingPole 数字 ID 解析、缺音量默认值、OldKeyBinding 拼错 | — | 已完成 |
