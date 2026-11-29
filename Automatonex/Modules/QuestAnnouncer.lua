@@ -35,11 +35,9 @@ end
 function FromatQuestsMsg(message)
     local strUnitname, strItemName, iNumItems, iNumNeeded
     local outstr = message
-    -- 尝试匹配任务怪物击杀进度
-    if strfind(message, "已杀死") then
-        strUnitname, iNumItems, iNumNeeded = Automaton.Deformat:Deformat(message, QUEST_MONSTERS_KILLED)
-    else
-    -- 尝试匹配任务物品收集进度
+    -- 先试怪物击杀进度（游戏全局格式串，不分语言），不匹配再试物品收集进度
+    strUnitname, iNumItems, iNumNeeded = Automaton.Deformat:Deformat(message, QUEST_MONSTERS_KILLED)
+    if not strUnitname then
         strItemName, iNumItems, iNumNeeded = Automaton.Deformat:Deformat(message, QUEST_OBJECTS_FOUND)
     end
 
