@@ -35,13 +35,13 @@ local Side = "Left"
 local AutoShow = true
 local CurrentPage = 1
 local PlayerName = UnitName("player")
-local _, Race = UnitRace("player")
 local LastSelectedQuest
 local SearchPattern = gsub(ERR_QUEST_COMPLETE_S, "%%s", "(.+)")
 local CurrentFaction = 1
 local PlayerFaction = 1
 
-if ( Race == "Orc" or Race == "Troll" or Race == "Scourge" or Race == "Tauren" or Race == "Goblin" ) then
+-- 阵营直接读游戏 API，不再按种族名硬编码（乌龟自定义种族也不用再补表）
+if ( UnitFactionGroup("player") == "Horde" ) then
 	CurrentFaction = 2
 	PlayerFaction = 2
 end
@@ -52,6 +52,18 @@ local AtlasQuest_Defaults = {
 		["AtlasAutoShow"] = true,
 	},
 }
+
+-- 拆分隔符分隔的字符串（TWQUEST 频道发来的已完成任务 ID 列表）。
+-- 本地实现：explode 不是 1.12 全局，全仓库无定义，之前收到 TWQUEST 消息就报错。
+local function AQ_Split(str, sep)
+	local parts = {}
+	if ( str ) then
+		for part in string.gfind(str, "([^"..sep.."]+)") do
+			table.insert(parts, part)
+		end
+	end
+	return parts
+end
 
 function AQ_OnLoad()
 	this:RegisterEvent("VARIABLES_LOADED")
@@ -114,7 +126,7 @@ function AtlasQuest_OnEvent()
 			end
 		end
 	elseif ( event == "CHAT_MSG_ADDON" and arg1 == "TWQUEST" ) then
-		local completedQuests = explode(arg2, " ")
+		local completedQuests = AQ_Split(arg2, " ")
 		for _, id in pairs(completedQuests) do
 			id = tonumber(id)
 			if id then
@@ -393,6 +405,7 @@ function AtlasQuest_GetDungeonIndex()
 		local map = gsub(AtlasMap:GetTexture() or "", pathAtlas, "")
 		return AtlasQuest.AtlasMapToDungeon[map] or -1
 	end
+	return -1
 end
 
 -----------------------------------------------------------------------------

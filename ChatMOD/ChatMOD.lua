@@ -5,7 +5,7 @@ SCCN_PURGEWEEKS = 4;
 -------------------------------------------------
 -- DEFAULT VARIABLES
 -------------------------------------------------
-	if( not SCCN_storage ) then SCCN_storage = { Skyhawk = { c=7, t=123} }; end;
+	if( not SCCN_storage ) then SCCN_storage = {}; end; -- 默认空表，不预置任何角色名
 	if( not SCCN_mousescroll ) then SCCN_mousescroll   = 1; end;
 	if( not SCCN_hidechanname ) then SCCN_hidechanname = 0; end;
 	if( not SCCN_shortchanname ) then SCCN_shortchanname = 1; end;
@@ -458,7 +458,6 @@ function S_AddMessage(this,text,r,g,b,id)
 	--  end
 	----------------------------- 以下新增 -----------------------------------
         if(SCCN_HC == 1 and text ~= nil) then
-			SCCN_HC_CHARACTER = nil;
 			for k,v in pairs(Hardcore) do
 				text = string.gsub(text, k, v);
 			end
@@ -1072,19 +1071,6 @@ function solColorChatNicks_ClassToNum(class)
 	return 0;
 end
 
-function solColorChatNicks_ClassNumToRGB(classnum)
-	if(classnum == 1) then return {r=100,g=0,b=112}
-	elseif(classnum == 2) then return {r=81,g=140,b=11}
-	elseif(classnum == 3) then return {r=1,g=1,b=1}
-	elseif(classnum == 4) then return {r=255,g=0,b=255}
-	elseif(classnum == 5) then return {r=0,g=180,b=240}
-	elseif(classnum == 6) then return {r=220,g=200,b=0}
-	elseif(classnum == 7) then return {r=240,g=136,b=0}
-	elseif(classnum == 8) then return {r=255,g=0,b=255}
-	elseif(classnum == 9) then return {r=147,g=112,b=67}
-	else return {r=0,g=0,b=0}; end
-end
-
 function solColorChatNicks_GetClassColor(class)
 	if(class == 1) 		then return SCCN_RAID_COLORS["WARLOCK"];
 	elseif(class == 2) 	then return SCCN_RAID_COLORS["HUNTER"];
@@ -1143,14 +1129,6 @@ function SCCN_SetItemRef(link, text, button)
 	else
 		SCCN_Org_SetItemRef(link, text, button);
 	end
-end
-
-function SCCN_ChanRewrite(before, msg, after)
-	-- maybe doing something special herein later
-	-- my Idea is to switch from highlighting to hiding or shortening
-	
---	after = string.gsub(after , "]", "");
-	return before..after;
 end
 
 function SCCN_ClickInvite(msg,trail)

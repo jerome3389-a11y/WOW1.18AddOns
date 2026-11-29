@@ -119,13 +119,6 @@ function BaudErrorFrameClearButton_OnClick()
 	this:GetParent():Hide();
 end
 
-function BaudErrorFrameScrollValue()
-	if BaudErrorList and type(BaudErrorList)=="table"then
-		local value=getn(BaudErrorList)
-		return value
-	end
-end
-
 function BaudErrorFrameScrollBar_Update()
 	if not BaudErrorFrame:IsShown() then return end
 	local Index, Button, ButtonText, Text;

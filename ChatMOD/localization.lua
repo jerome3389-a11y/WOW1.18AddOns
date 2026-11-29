@@ -5,7 +5,6 @@ SCCN_STRIPCHAN = {};
 SCCN_CUSTOM_INV = {};
 SCCN_LOCAL_ZONE = {};
 SCCN_TRANSLATE  = {};
-SCCN_ILINK  = {};
 -- key binding header
 BINDING_HEADER_SCCNKEY			= "|cffaad372".."Chat".."|cfffff468".."MOD".."|cffffffff Key Bindings";
 BINDING_NAME_SAYMESSAGE      	= "/say";
@@ -44,7 +43,6 @@ SCCN_LASTCHANGED = SCCN_LASTCHANGED.."|cff10ff10";
 SCCN_LASTCHANGED = SCCN_LASTCHANGED.."";
 
 if ( GetLocale() == "zhCN" ) then
-	SCCN_INIT_CHANNEL_LOCAL			= "General";
 	SCCN_GUI_HIGHLIGHT1				= "输入您需要高亮显示的信息";
 	SCCN_LOCAL_CLASS["WARLOCK"] 	= "术士";
 	SCCN_LOCAL_CLASS["HUNTER"] 	= "猎人";
@@ -119,11 +117,6 @@ if ( GetLocale() == "zhCN" ) then
 	SCCN_STRIPCHAN[4]		= "世界防务";
 	SCCN_STRIPCHAN[5]		= "官员";
 -- ItemLink Channels
-    SCCN_ILINK[1]                   = "General -"
-    SCCN_ILINK[2]                   = "Trade -"
-    SCCN_ILINK[3]                   = "LookingForGroup -"
-    SCCN_ILINK[4]                   = "LocalDefense -"
-    SCCN_ILINK[5]                   = "WorldDefense"	
 	-- some general channel name translation for the GUI
 	SCCN_TRANSLATE[1]				= "工会";
 	SCCN_TRANSLATE[2]				= "官员";
@@ -148,7 +141,6 @@ ERRORREDIRECT_COMBOTEXT = { "不启用屏蔽", "屏蔽部分 (预设)", "在综�
 --=   ENGLISH  =
 --==============
 else
-	SCCN_INIT_CHANNEL_LOCAL			= "General";
 	SCCN_GUI_HIGHLIGHT1				= "In this Dialogue you can enter Words which ChatMOD should Highlight. Each Line is one Word.";
 	SCCN_LOCAL_CLASS["WARLOCK"] 	= "Warlock";
 	SCCN_LOCAL_CLASS["HUNTER"] 		= "Hunter";
@@ -223,11 +215,6 @@ else
 	SCCN_STRIPCHAN[7]				= "Trade";
 	SCCN_STRIPCHAN[8]				= "General";
 	-- ItemLink Channels
-    SCCN_ILINK[1]                   = "General -"
-    SCCN_ILINK[2]                   = "Trade -"
-    SCCN_ILINK[3]                   = "LookingForGroup -"
-    SCCN_ILINK[4]                   = "LocalDefense -"
-    SCCN_ILINK[5]                   = "WorldDefense"
 	-- some general channel name translation for the GUI
 	SCCN_TRANSLATE[1]				= "Guild";
 	SCCN_TRANSLATE[2]				= "Officer";

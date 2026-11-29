@@ -891,7 +891,7 @@ function EquipCompare_SlashCommand(msg)
 			Khaos.setSetKey("EquipCompareConfigSet", "EquipCompareOptionAltMode",
 				{ checked = EquipCompare_AltMode });
 			Khaos.setSetKey("EquipCompareConfigSet", "EquipCompareOptionShiftupMode",
-				{ checked = EquipCompare_ShiftupMode });
+				{ checked = EquipCompare_Shiftup });
 		end
 		Khaos.refresh();
 	-- update Cosmos configuration settings
