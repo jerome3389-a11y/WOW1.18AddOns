@@ -361,7 +361,7 @@ function update_item_configuration()
         stack_count_slider.editbox:SetNumber(stack_count_slider:GetValue())
 
         do
-            local deposit_factor = .25 -- was: UnitFactionGroup'npc' and .05 or .25 (dead branch, 'npc' is not a unit id)
+            local deposit_factor = .05 -- faction AH rate (2h 5%, 8h 20%, 24h 60% of vendor price); neutral AH is 5x (25%/100%/300%) but roy uses faction AH
             local duration_factor = UIDropDownMenu_GetSelectedValue(duration_dropdown) / 120
             local stack_size, stack_count = selected_item.max_charges and 1 or stack_size_slider:GetValue(), stack_count_slider:GetValue()
             local amount = floor(selected_item.unit_vendor_price * deposit_factor * stack_size) * stack_count * duration_factor

@@ -44,7 +44,6 @@ Modules\Trainer.lua
 Modules\Tooltip.lua
 Modules\pfQuestSendLink.lua
 Modules\SelfName.lua
-Modules\ShaguStance.lua
 Modules\ErrClear.lua
 Modules\Superwow.lua
 Modules\CancelTiger.lua

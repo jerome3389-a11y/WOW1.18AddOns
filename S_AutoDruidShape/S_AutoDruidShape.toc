@@ -1,8 +1,0 @@
-## Interface: 11800
-## Title: S_AutoDruidShape
-## Notes: 德鲁伊施法时根据法术自动变身或取消变身，比如治疗自动变回人形，乌龟服也能用，不用手动切换形态，打断和治疗更顺手。依赖：无
-## Author: 狗血编剧男
-## DefaultState: disabled
-## Title-zhCN: |CFFFFFF00[职业]|R|CFFFF7D0AS_AutoDruidShape德鲁伊|R德鲁伊变形助手
-## Notes-zhCN: 德鲁伊施法时根据法术自动变身或取消变身，比如治疗自动变回人形，乌龟服也能用，不用手动切换形态，打断和治疗更顺手。依赖：无
-S_AutoDruidShape.lua
