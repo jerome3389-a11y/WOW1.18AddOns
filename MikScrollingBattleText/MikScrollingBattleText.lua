@@ -1659,29 +1659,38 @@ function MikSBT.AddAnimation(animationEvent)
 	 end
 	 if ICON_CACHE[strlower(name)] then
 		texture = ICON_CACHE[strlower(name)]
-	 elseif not texture and MikSBT.FindBuff(name) then
-		local bufftype,index,_ = MikSBT.FindBuff(name)
-		local icon
-		if bufftype == "buff" then
-			icon = UnitBuff("player", index)
-			ICON_CACHE[strlower(name)] = icon
-			texture = icon
-		elseif bufftype == "debuff" then
-			icon = UnitDebuff("player", index)
-			ICON_CACHE[strlower(name)] = icon
-			texture = icon
-		else
-			texture = nil
-			NO_ICON_CACHE[strlower(name)] = 1
-		end
-	 elseif not texture and BS:GetSpellIcon(name) then
-		texture = BS:GetSpellIcon(name)
-	 elseif not texture and MikSBT.FindItemIcon(name) then
-		texture = MikSBT.FindItemIcon(name)
-		ICON_CACHE[strlower(name)] = MikSBT.FindItemIcon(name)
 	 elseif not texture then
-		texture = nil
-		NO_ICON_CACHE[strlower(name)] = 1
+		-- Perf: each lookup below is called once and its result reused.
+		-- FindBuff scans all buffs/debuffs (tooltip fallback without
+		-- SuperWoW) and FindItemIcon scans equipped slots + all bags;
+		-- the old chain called them 2x/3x per uncached combat icon.
+		local bufftype, buffindex = MikSBT.FindBuff(name)
+		if bufftype then
+			local icon
+			if bufftype == "buff" then
+				icon = UnitBuff("player", buffindex)
+				ICON_CACHE[strlower(name)] = icon
+				texture = icon
+			elseif bufftype == "debuff" then
+				icon = UnitDebuff("player", buffindex)
+				ICON_CACHE[strlower(name)] = icon
+				texture = icon
+			else
+				texture = nil
+				NO_ICON_CACHE[strlower(name)] = 1
+			end
+		elseif BS:GetSpellIcon(name) then
+			texture = BS:GetSpellIcon(name)
+		else
+			local itemTexture = MikSBT.FindItemIcon(name)
+			if itemTexture then
+				texture = itemTexture
+				ICON_CACHE[strlower(name)] = itemTexture
+			else
+				texture = nil
+				NO_ICON_CACHE[strlower(name)] = 1
+			end
+		end
 	 end
  end
  

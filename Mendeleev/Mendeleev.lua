@@ -23,7 +23,7 @@ local linkFuncs = {
 	SetTradePlayerItem = GetTradePlayerItemLink,
 	SetTradeSkillItem  = function(skill, id) return (id) and GetTradeSkillReagentItemLink(skill, id) or GetTradeSkillItemLink(skill) end,
 	SetTradeTargetItem = GetTradeTargetItemLink,
-	SetInboxItem       = function(index, attachmentIndex) return Mendeleev:FindItemID(GetInboxItemLink(index, attachmentIndex or 1)) end,
+	SetInboxItem       = function(index, attachmentIndex) return GetInboxItemLink(index, attachmentIndex or 1) end,
 	SetLootRollItem    = function(index) return GetLootRollItemLink(index) end,
 }
 

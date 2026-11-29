@@ -475,9 +475,12 @@ function ExtractLinkID(link)
 end
 
 function IsClam(link)
+	-- Perf: plain find beats ExtractLinkID's pattern find with captures
+	-- (5x per link, once per clam ID). "Hitem:<id>:" matches the id once
+	-- per link; the trailing colon keeps 5523 from matching 55230.
 	local index
 	for index = 1, table.getn(auto_clams) do
-		if (ExtractLinkID(link) == auto_clams[index]) then
+		if string.find(link, "Hitem:"..auto_clams[index]..":", 1, true) then
 			return true
 		end
 	end
@@ -573,8 +576,17 @@ local function EzTOnEvent()
 	if EzTCONFIG.OpenClam == 0 then
 		if event == "LOOT_CLOSED" or event == "MAIL_CLOSED" or event == "TRADE_CLOSED" or event == "BANKFRAME_CLOSED" or event == "BAG_UPDATE" then
 			if (not ForbiddenFrame()) then
+				-- Perf: BAG_UPDATE carries the changed bag in arg1; scan
+				-- only that bag instead of all five (the event fires in
+				-- bursts while looting). Close events have no arg1 and
+				-- keep the full scan, so a clam in any bag is still
+				-- opened when loot/mail/trade/bank closes.
+				local firstBag, lastBag = 0, 4
+				if event == "BAG_UPDATE" and arg1 and arg1 >= 0 and arg1 <= 4 then
+					firstBag, lastBag = arg1, arg1
+				end
 				local bag, slot
-				for bag = 0, 4 do
+				for bag = firstBag, lastBag do
 					for slot = 1, GetContainerNumSlots(bag) do
 						local link = GetContainerItemLink(bag, slot)
 						if (link and IsClam(link) and CanClam(bag, slot)) then
