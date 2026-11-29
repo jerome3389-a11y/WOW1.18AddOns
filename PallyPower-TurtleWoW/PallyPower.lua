@@ -1055,17 +1055,6 @@ function PallyPowerBuffButton_OnClick(btn, mousebtn)
     PP_Debug("Casting " .. btn.buffID .. " on " .. btn.classID)
     CastSpell(AllPallys[UnitName("player")][btn.buffID]["id"], BOOKTYPE_SPELL);
     local RecentCast = false
-	--[[
-	if (FiveMinBlessing == true) then
-		if LastCast[btn.buffID .. btn.classID] and LastCast[btn.buffID .. btn.classID] > (5 * 60) - 30 then
-			RecentCast = true
-		end
-	else
-		if LastCast[btn.buffID .. btn.classID] and LastCast[btn.buffID .. btn.classID] > (15 * 60) - 30 then
-			RecentCast = true
-		end
-	end
-	]]--
     for unit, stats in CurrentBuffs[btn.classID] do
         if SpellCanTargetUnit(unit) and not (RecentCast and string.find(table.concat(LastCastOn[btn.classID], " "), unit)) then
             PP_Debug("Trying to cast on " .. unit);

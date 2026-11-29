@@ -4863,33 +4863,47 @@ function Zorlen_GiveContainerItemSlotNumberByName(name, find, notname, mode, id)
 							local RequiredLevelNumberToHigh = nil
 							if PlayerLevel ~= Zorlen_MaxPlayerLevel then
 								local RequiredLevelNumber = nil
-								local hasCooldown, repairCost = ZORLEN_Tooltip:SetBagItem(bag, slot)
-								local Lines = ZORLEN_Tooltip:NumLines()
-								Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Total Toool Tip Lines: "..Lines, 2)
-								for line=2,Lines do
-									local lt = getglobal("ZORLEN_TooltipTextLeft"..line)
-									local lefttext = nil
-									if lt:IsShown() then
-										lefttext = lt:GetText()
-										if lefttext == "" then
-											lefttext = nil
+								if d then
+									local _, _, _, _, reqLevel = GetItemInfo(d)
+									if reqLevel then
+										RequiredLevelNumber = reqLevel
+										if RequiredLevelNumber > PlayerLevel then
+											Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Required Level: "..RequiredLevelNumber.." is to high!")
+											RequiredLevelNumberToHigh = 1
+										else
+											Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Required Level: "..RequiredLevelNumber, 2)
 										end
 									end
-									if lefttext then
-										Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Lefttext Line#"..line..": "..lefttext, 2)
-										if string.find(lefttext, LOCALIZATION_ZORLEN.RequiresLevel) then
-											local found, _, RequiredLevel = string.find(lefttext, "(%d+)")
-											if found then
-												RequiredLevelNumber = tonumber(RequiredLevel)
-												if RequiredLevelNumber and RequiredLevelNumber > PlayerLevel then
-													Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Required Level: "..RequiredLevelNumber.." is to high!")
-													RequiredLevelNumberToHigh = 1
+								end
+								if not RequiredLevelNumber then
+									local hasCooldown, repairCost = ZORLEN_Tooltip:SetBagItem(bag, slot)
+									local Lines = ZORLEN_Tooltip:NumLines()
+									Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Total Toool Tip Lines: "..Lines, 2)
+									for line=2,Lines do
+										local lt = getglobal("ZORLEN_TooltipTextLeft"..line)
+										local lefttext = nil
+										if lt:IsShown() then
+											lefttext = lt:GetText()
+											if lefttext == "" then
+												lefttext = nil
+											end
+										end
+										if lefttext then
+											Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Lefttext Line#"..line..": "..lefttext, 2)
+											if string.find(lefttext, LOCALIZATION_ZORLEN.RequiresLevel) then
+												local found, _, RequiredLevel = string.find(lefttext, "(%d+)")
+												if found then
+													RequiredLevelNumber = tonumber(RequiredLevel)
+													if RequiredLevelNumber and RequiredLevelNumber > PlayerLevel then
+														Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Required Level: "..RequiredLevelNumber.." is to high!")
+														RequiredLevelNumberToHigh = 1
+														break
+													end
+												end
+												if RequiredLevelNumber then
+													Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Required Level: "..RequiredLevelNumber, 2)
 													break
 												end
-											end
-											if RequiredLevelNumber then
-												Zorlen_debug("Bag Item: ( "..n.." )  Bag#: "..bag.."  Slot#: "..slot.."  Required Level: "..RequiredLevelNumber, 2)
-												break
 											end
 										end
 									end
