@@ -82,16 +82,6 @@ local config = {
 		"又慢又稳......",
     },
     
-    -- 需要取消的形态图标（小写匹配）
-    shapeshiftIcons = {
-        "ability_racial_bearform",        -- 熊形态
-        "ability_druid_catform",          -- 猎豹形态
-        "ability_druid_travelform",       -- 旅行形态
-        "spell_nature_spiritwolf",        -- 幽灵狼
-        "spell_shadow_shadowform",        -- 暗影形态（牧师）
-        "ability_druid_aquaticform",      -- 水栖形态
-    },
-    
     -- 触发下马的错误消息列表
     errorMessages = {
         SPELL_FAILED_NOT_MOUNTED,         -- 未上马时尝试下马
@@ -109,6 +99,12 @@ scanner:SetOwner(UIParent, "ANCHOR_NONE")
 
 -- 核心下马逻辑
 local function SmartDismount(msg)
+    -- 用游戏 API 读当前形态图标（覆盖全部形态，含枭兽/生命之树）
+    local formTexture = nil
+    local form = GetShapeshiftForm()
+    if form and form > 0 then
+        formTexture = GetShapeshiftFormInfo(form)
+    end
     for i = 0, 31 do -- 遍历所有buff栏位
         local texture = GetPlayerBuffTexture(i)
 
@@ -126,16 +122,11 @@ local function SmartDismount(msg)
                 end
             end
 			
-			if msg and strfind(msg, "你正在变形状态下") then
-				-- 匹配形态图标
-				local lowerTexture = string.lower(texture)
-				for _, icon in ipairs(config.shapeshiftIcons) do
-					if string.find(lowerTexture, icon) then
-						CancelPlayerBuff(i)
-						return
-					end
-				end
-			end            
+            -- 形态：buff 图标等于当前形态图标即取消
+            if formTexture and string.lower(texture) == string.lower(formTexture) then
+                CancelPlayerBuff(i)
+                return
+            end
         end
     end
 end
