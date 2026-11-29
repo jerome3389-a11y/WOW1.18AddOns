@@ -23,6 +23,18 @@ local Clique_Click_Frame = {
 	"NotGridContainer",
 }
 
+-- 施法条外框：位置与拖动都挂在外框上，CastingBarFrame 只做内容显示，不再覆盖 SetPoint/ClearAllPoints
+local S_CastBar_Wrapper = CreateFrame("Frame", "S_CastBarWrapper", UIParent)
+S_CastBar_Wrapper:SetMovable(true)
+S_CastBar_Wrapper:EnableMouse(true)
+S_CastBar_Wrapper:RegisterForDrag("LeftButton")
+S_CastBar_Wrapper:SetScript("OnDragStart", function()
+	if not UnitAffectingCombat("player") then
+		this:StartMoving()
+	end
+end)
+S_CastBar_Wrapper:SetScript("OnDragStop", function() this:StopMovingOrSizing() end)
+
 --引导法术增加跳数（表里 4 条是核实过的值，优先用；表外的引导法术从 DBC 算）
 SpellToTicks = {
     -- 术士
@@ -159,22 +171,16 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 	end
 		
 	if event == "VARIABLES_LOADED" then
-		--默认位置
+		--默认位置：外框定位置，施法条挂在外框中央；不再覆盖 SetPoint/ClearAllPoints
+		S_CastBar_Wrapper:SetFrameStrata(CastingBarFrame:GetFrameStrata())
+		S_CastBar_Wrapper:SetWidth(CastingBarFrame:GetWidth())
+		S_CastBar_Wrapper:SetHeight(CastingBarFrame:GetHeight())
+		S_CastBar_Wrapper:ClearAllPoints()
+		S_CastBar_Wrapper:SetPoint("BOTTOM", UIParent, "BOTTOM", 15, 140)
+		CastingBarFrame:SetParent(S_CastBar_Wrapper)
 		CastingBarFrame:ClearAllPoints()
-		CastingBarFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", 15, 140)
-		CastingBarFrame.SetPoint = function() end
-		CastingBarFrame.ClearAllPoints = function() end
-		
-		--可移动施法条
-		CastingBarFrame:RegisterForDrag("LeftButton")
-		CastingBarFrame:SetMovable(true)
-		CastingBarFrame:EnableMouse(true)
-		CastingBarFrame:SetScript("OnDragStart", function()
-			if not UnitAffectingCombat("player") then
-				this:StartMoving()
-			end
-		end)
-		CastingBarFrame:SetScript("OnDragStop", function() this:StopMovingOrSizing() end)
+		CastingBarFrame:SetPoint("CENTER", S_CastBar_Wrapper, "CENTER")
+		CastingBarFrame:EnableMouse(false)
 	end
 
 	if CastingBarFrame.casting or CastingBarFrame.channeling then
@@ -193,26 +199,40 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 			S_icon = dir .. "INV_Misc_QuestionMark"
 		end
 
-		--支持Clique点击施法插件显示技能图标		
-		if IsAddOnLoaded("Clique") then
-			for _,v in Clique.db.char do
-				for i=1, table.getn(Clique_Click_Frame) do
-					if string.find(GetFocus_Frame, Clique_Click_Frame[i]) then
-						for _,entry in ipairs(v) do
-							Clique_spellname = entry.name
-							if entry.rank then
-								Clique_spellrank = LEVEL.." "..entry.rank
-							else
-								Clique_spellrank = ""
-							end
-							break
-						end
-					end
+		--支持Clique点击施法插件显示技能图标（Clique 1.12：db.char 是点击集名→绑定数组，
+		--每条绑定有 name/rank/button/modifiers；只取与当前施法同名的绑定，不取首条）
+		if IsAddOnLoaded("Clique") and Clique and Clique.db and type(Clique.db.char) == "table" and InCasting_SpellName then
+			local onCliqueFrame = false
+			for i = 1, table.getn(Clique_Click_Frame) do
+				if string.find(GetFocus_Frame, Clique_Click_Frame[i]) then
+					onCliqueFrame = true
+					break
 				end
 			end
-			if Clique_spellname then
-				local id, bookType = GetSpellIndex(Clique_spellname, Clique_spellrank)
-				S_icon = GetSpellTexture(id, bookType)
+			if onCliqueFrame then
+				for _, clickset in pairs(Clique.db.char) do
+					if type(clickset) == "table" then
+						for _, entry in ipairs(clickset) do
+							if type(entry) == "table" and entry.name == InCasting_SpellName then
+								Clique_spellname = entry.name
+								if entry.rank then
+									Clique_spellrank = (RANK or "Rank") .. " " .. entry.rank
+								else
+									Clique_spellrank = nil
+								end
+								break
+							end
+						end
+					end
+					if Clique_spellname then break end
+				end
+				if Clique_spellname then
+					local id, bookType = GetSpellIndex(Clique_spellname, Clique_spellrank)
+					if id and bookType then
+						local tex = GetSpellTexture(id, bookType)
+						if tex then S_icon = tex end
+					end
+				end
 			end
 		end
 
