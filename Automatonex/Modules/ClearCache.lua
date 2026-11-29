@@ -18,7 +18,6 @@ L:RegisterTranslations("enUS", function() return {
 	["Set the time, in seconds"] = "设置当缓存垃圾多大时清理一次缓存垃圾，数值越小清理频率越高。",
 } end)
 
-
 ----------------------------------
 --      Module Declaration      --
 ----------------------------------
@@ -64,7 +63,6 @@ function Automaton_ClearCache:OnDisable()
 self:UnhookAll()
 end
 function Automaton_ClearCache:OnUpdate()
-	local curtime = GetTime()
 	self.curMem= gcinfo()
 	if self.curMem-self.lastMem>self.db.profile.optmem*1024 then
 		collectgarbage()

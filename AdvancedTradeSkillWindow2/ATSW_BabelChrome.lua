@@ -7,10 +7,7 @@ local GOLD = { 1, 0.85, 0.1, 1 }
 local GOLD_MUTED = { 0.55, 0.5, 0.2, 1 }
 local PANEL_BG = { 0.08, 0.08, 0.08, 0.92 }
 local WINDOW_BG = { 0, 0, 0, 0.95 }
-local CONTENT_BG = { 0.05, 0.05, 0.05, 0.75 }
 -- Recipe list wash: warmer dark + clearer gold edge.
-local LIST_BG = { 0.09, 0.08, 0.05, 0.90 }
-local LIST_BORDER = { 0.82, 0.68, 0.18, 0.95 }
 -- Vertical geometry (px from ATSWFrame top / bottom).
 local SORT_ROW_Y = -48
 local SEARCH_ROW_Y = -64
@@ -119,15 +116,6 @@ local PANEL_BACKDROP = {
 	tileSize = 16,
 	edgeSize = 12,
 	insets = { left = 3, right = 3, top = 3, bottom = 3 },
-}
-
-local CONTENT_BACKDROP = {
-	bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-	tile = true,
-	tileSize = 16,
-	edgeSize = 10,
-	insets = { left = 2, right = 2, top = 2, bottom = 2 },
 }
 
 local THIN_BACKDROP = {

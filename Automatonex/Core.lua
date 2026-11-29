@@ -16,7 +16,6 @@ end
 
 local classColor = GetSafeClassColor()
 local colorR, colorG, colorB = classColor.r, classColor.g, classColor.b
-local CHAT_FORMAT_STRING = "CHATITEMINFO:%s:%s:%s"
 local loc = GetLocale()
 
 ----------------------------

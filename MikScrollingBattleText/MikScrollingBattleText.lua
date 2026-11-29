@@ -13,14 +13,12 @@ MikSBT.DISPLAYTYPE_INCOMING			= 1;
 MikSBT.DISPLAYTYPE_OUTGOING			= 2;
 MikSBT.DISPLAYTYPE_NOTIFICATION		= 3;
 
-
 -------------------------------------------------------------------------------------
 -- Public Variables.
 -------------------------------------------------------------------------------------
 
 -- Holds the current profile.
 MikSBT.CurrentProfile = nil;
-
 
 -------------------------------------------------------------------------------------
 -- Private constants.
@@ -114,7 +112,6 @@ ICON_CACHE["explosion sonore"] =				"Interface\\Icons\\spell_shadow_teleport"
 ICON_CACHE["flammes"] =							"Interface\\Icons\\spell_fire_fire"
 ICON_CACHE["effet inferno"] =					"Interface\\Icons\\spell_fire_incinerate"
 
-
 -- Cache des spells dont l'icone n'a pas été trouvée
 NO_ICON_CACHE = {}
 
@@ -139,7 +136,6 @@ local STICKY_FADE_OUT_TIME = 0.5;
 local ANIMATION_SPEED = 0.02;
 
 -- Scroll directions
-local SCROLL_DIRECTION_UP			= 1;
 local SCROLL_DIRECTION_DOWN			= 2;
 
 -- Animation Styles
@@ -150,14 +146,12 @@ local ANIMATION_STYLE_RIGHT_PARABOLA	= 3;
 -- Max number of combo points.
 local MAX_COMBO_POINTS = 5;
 
-
 -------------------------------------------------------------------------------------
 -- Private variables.
 -------------------------------------------------------------------------------------
 
 -- Holds whether or not debugging is active.
 local debugMode = false;
-
 
 -- Holds the events the mod is interested in.
 local listenEvents = {};
@@ -183,7 +177,6 @@ local activeStickies = {};
 -- in primary cache.
 local eventsRecycler = MikTRO:NewRecyclerObject(40);
 
-
 -------------------------------------------------------------------------------------
 -- Printing functions.
 -------------------------------------------------------------------------------------
@@ -196,7 +189,6 @@ function MikSBT.Print(msg, r, g, b)
  DEFAULT_CHAT_FRAME:AddMessage("MSBT: " .. msg, r, g, b);
 end
 
-
 -- **********************************************************************************
 -- Prints out the passed message to the default chat frame.
 -- **********************************************************************************
@@ -207,7 +199,6 @@ function MikSBT.PrintDebug(msg, r, g, b)
   DEFAULT_CHAT_FRAME:AddMessage(msg, r, g, b);
  end
 end
-
 
 -------------------------------------------------------------------------------------
 -- Core event handlers.
@@ -223,7 +214,6 @@ function MikSBT.RegisterEvents()
  end
 end
 
-
 -- **********************************************************************************
 -- Unregisters all of the events the mod registered for.
 -- **********************************************************************************
@@ -232,7 +222,6 @@ function MikSBT.UnregisterEvents()
   MSBTEventFrame:UnregisterEvent(v);
  end
 end
-
 
 -- **********************************************************************************
 -- Called when the mod is loaded.
@@ -273,7 +262,6 @@ function MikSBT.OnEvent()
  end
 end
 
-
 -- **********************************************************************************
 -- Called when the core events frame is updated.
 -- **********************************************************************************
@@ -304,7 +292,6 @@ function MikSBT.OnUpdate()
     table.remove(mergeData.MergedEvents, 1);
    end
 
-
    -- Reset the last merged time.
    mergeData.TimeSinceMerge = 0;
 
@@ -313,7 +300,6 @@ function MikSBT.OnUpdate()
   end
  end
 end
-
 
 -- **********************************************************************************
 -- Called when the mod's animation frames are updated.
@@ -351,7 +337,6 @@ function MikSBT.OnUpdateAnimationFrame(frame)
   frame:Hide();
  end
 end
-
 
 -- **********************************************************************************
 -- Called when the mod is fully loaded (variables loaded).
@@ -395,7 +380,6 @@ function MikSBT.Init()
  MikSBT.SetOptionUserDisabled(MikSBT_Save.UserDisabled)
 end
 
-
 -- **********************************************************************************
 -- Sets up all of the animation scroll areas.
 -- **********************************************************************************
@@ -414,7 +398,6 @@ function MikSBT.SetupAnimationScrollAreas()
  scrollAreas.Incoming.DisplaySettings = MikSBT.CurrentProfile.DisplaySettings.Incoming;
  scrollAreas.Outgoing.DisplaySettings = MikSBT.CurrentProfile.DisplaySettings.Outgoing;
  scrollAreas.Notification.DisplaySettings = MikSBT.CurrentProfile.DisplaySettings.Notification;
-
 
  -- Loop through the scroll areas.
  for _, scrollArea in scrollAreas do
@@ -437,7 +420,6 @@ function MikSBT.SetupAnimationScrollAreas()
  end
 end
 
-
 -- **********************************************************************************
 -- Repositions the animation frames based on the stored offsets.
 -- **********************************************************************************
@@ -447,7 +429,6 @@ function MikSBT.RepositionAnimationFrames()
   getglobal(scrollArea.AssociatedFrame):SetPoint("BOTTOM", "UIParent", "CENTER", scrollArea.DisplaySettings.FrameOffsets.x, scrollArea.DisplaySettings.FrameOffsets.y);
  end
 end
-
 
 -- **********************************************************************************
 -- Receive combat events from Mik's combat event helper.
@@ -631,8 +612,6 @@ function MikSBT.CombatEventsHandler(combatEvent)
   animationEvent.OverhealAmount = combatEvent.PartialAmount;
  end
 
-
-
  -- Check if there is profile data for the event type.
  if (MikSBT.CurrentProfile.EventSettings[eventTypeString]) then
   -- Set the event type, the settings for it, its unformatted text and dispatch it to the animation system.
@@ -648,8 +627,6 @@ function MikSBT.CombatEventsHandler(combatEvent)
   eventsRecycler:ReclaimTable(animationEvent);
  end
 end
-
-
 
 -- **********************************************************************************
 -- Receive trigger events from Mik's trigger helper.
@@ -688,7 +665,6 @@ function MikSBT.TriggerHandler(triggerEvent)
  end
 end
 
-
 -------------------------------------------------------------------------------------
 -- Utility functions.
 -------------------------------------------------------------------------------------
@@ -715,7 +691,6 @@ function MikSBT.CopyTable(srcTable)
  -- Return the new table.
  return newTable;
 end
-
 
 -- **********************************************************************************
 -- Merges like animation events.
@@ -754,7 +729,6 @@ function MikSBT.MergeEvents(mergeData, numEvents)
     end -- Effect name?
    end -- Event types match and effect names the same.
 
-
    -- Check if the event should be merged.
    if (eventMerged) then
     -- Set the event merged flag for the event being merged.
@@ -791,7 +765,6 @@ function MikSBT.MergeEvents(mergeData, numEvents)
    end -- Do Merge.
   end -- Loop through all merged events.
 
-
   -- If the event wasn't merged add it to the end of the merged events array.
   if (not eventMerged) then
    local animationEvent = mergeData.UnmergedEvents[x];
@@ -811,7 +784,6 @@ function MikSBT.MergeEvents(mergeData, numEvents)
   -- Reset the event merged flag.
   eventMerged = false;
  end
-
 
  -- Loop through each event in the merged events array.
  for _, animationEvent in mergeData.MergedEvents do
@@ -835,7 +807,6 @@ function MikSBT.MergeEvents(mergeData, numEvents)
   end
  end
 
-
  -- Remove the processed animation events from unmerged events queue.
  for x = 1, numEvents do
   -- Check if the event was merged into a different animation event.
@@ -848,7 +819,6 @@ function MikSBT.MergeEvents(mergeData, numEvents)
   table.remove(mergeData.UnmergedEvents, 1);
  end
 end
-
 
 -- **********************************************************************************
 -- This function gets the appropriate font size for an event.
@@ -875,7 +845,6 @@ function MikSBT.GetFontSize(scrollArea, eventSettings, isCrit)
  local masterFontSizeNormal = MikSBT.CurrentProfile.MasterFontSettings.Normal.FontSize;
  local masterFontSizeCrit = MikSBT.CurrentProfile.MasterFontSettings.Crit.FontSize;
 
-
  -- Get the normal font size for the event.
  local fontSize = eventFontSizeNormal;
 
@@ -888,7 +857,6 @@ function MikSBT.GetFontSize(scrollArea, eventSettings, isCrit)
  if (fontSize == 0) then
   fontSize = masterFontSizeNormal;
  end
-
 
  -- Check if the event is a crit.
  if (isCrit) then
@@ -909,7 +877,6 @@ function MikSBT.GetFontSize(scrollArea, eventSettings, isCrit)
  -- Return the font size.
  return fontSize;
 end
-
 
 -- **********************************************************************************
 -- This function gets the appropriate font path for an event.
@@ -936,7 +903,6 @@ function MikSBT.GetFontPath(scrollArea, eventSettings, isCrit)
  local masterFontIndexNormal = MikSBT.CurrentProfile.MasterFontSettings.Normal.FontIndex;
  local masterFontIndexCrit = MikSBT.CurrentProfile.MasterFontSettings.Crit.FontIndex;
 
-
  -- Get the normal font index for the event.
  local fontIndex = eventFontIndexNormal;
 
@@ -949,7 +915,6 @@ function MikSBT.GetFontPath(scrollArea, eventSettings, isCrit)
  if (fontIndex == 0) then
   fontIndex = masterFontIndexNormal;
  end
-
 
  -- Check if the event is a crit.
  if (isCrit) then
@@ -976,7 +941,6 @@ function MikSBT.GetFontPath(scrollArea, eventSettings, isCrit)
  return MikSBT.AVAILABLE_FONTS[fontIndex].Path;
 end
 
-
 -- **********************************************************************************
 -- This function gets the appropriate font outline style for an event.
 -- **********************************************************************************
@@ -1002,7 +966,6 @@ function MikSBT.GetFontOutline(scrollArea, eventSettings, isCrit)
  local masterOutlineIndexNormal = MikSBT.CurrentProfile.MasterFontSettings.Normal.OutlineIndex;
  local masterOutlineIndexCrit = MikSBT.CurrentProfile.MasterFontSettings.Crit.OutlineIndex;
 
-
  -- Get the normal outline index for the event.
  local outlineIndex = eventOutlineIndexNormal;
 
@@ -1015,7 +978,6 @@ function MikSBT.GetFontOutline(scrollArea, eventSettings, isCrit)
  if (outlineIndex == 0) then
   outlineIndex = masterOutlineIndexNormal;
  end
-
 
  -- Check if the event is a crit.
  if (isCrit) then
@@ -1033,11 +995,9 @@ function MikSBT.GetFontOutline(scrollArea, eventSettings, isCrit)
   end
  end
 
-
  -- Return the outline style.
  return MikSBT.AVAILABLE_OUTLINES[outlineIndex].Style;
 end
-
 
 -- **********************************************************************************
 -- This function substitutes the codes in the unformatted text of the passed
@@ -1108,7 +1068,6 @@ function MikSBT.FormatEventText(animationEvent)
   outputString = outputString .. animationEvent.PartialEffectText;
  end
 
-
  -- Check if there is merge trailer text and append it.
  if (animationEvent.MergeTrailerText ~= nil) then
   outputString = outputString .. animationEvent.MergeTrailerText;
@@ -1117,7 +1076,6 @@ function MikSBT.FormatEventText(animationEvent)
  -- Set the event's output text.
  animationEvent.Text = outputString;
 end
-
 
 -- **********************************************************************************
 -- This function returns the output message for the passed trigger event with all
@@ -1140,7 +1098,6 @@ function MikSBT.FormatTriggerText(animationEvent, triggerEvent)
  animationEvent.Text = outputString;
 end
 
-
 -- **********************************************************************************
 -- Registers the triggers in the current profile with combat event lib.
 -- **********************************************************************************
@@ -1156,7 +1113,6 @@ function MikSBT.RegisterTriggers()
   end
  end
 end
-
 
 -------------------------------------------------------------------------------------
 -- Profile functions.
@@ -1190,7 +1146,6 @@ function MikSBT.UpdateProfiles()
    profile.CreationVersion = 2.0;
   end
 
-
   -- Check if the profile was created prior to version 2.1.
   if (profile.CreationVersion < 2.1) then
    -- Update the profile's structure.
@@ -1220,7 +1175,6 @@ function MikSBT.UpdateProfiles()
    profile.CreationVersion = 2.1;
   end
 
-
   -- Check if the profile was created prior to version 3.0.
   if (profile.CreationVersion < 3.0) then
    -- Remove the low health, low mana, and execute notification event settings since they are now triggers.
@@ -1231,7 +1185,6 @@ function MikSBT.UpdateProfiles()
    -- Remove the low health and low mana warning percentage info since they are now triggers.
    profile.WarningPercentageHealth = nil;
    profile.WarningPercentageMana = nil;
-
 
    -- Update the profile's structure with triggers.
    profile.Triggers = MikSBT.CopyTable(MikSBT.DEFAULT_CONFIG.Triggers);
@@ -1306,7 +1259,6 @@ function MikSBT.UpdateProfiles()
  end
 end
 
-
 -- **********************************************************************************
 -- Returns whether or not the passed profile exists.
 -- **********************************************************************************
@@ -1323,7 +1275,6 @@ function MikSBT.ProfileExists(profileName)
  -- Return whether or not the profile exists.
  return profileFound;
 end
-
 
 -- **********************************************************************************
 -- Resets the passed profile to its defaults.
@@ -1365,7 +1316,6 @@ function MikSBT.ResetProfile(profileName, showOutput)
  end 
 end
 
-
 -- **********************************************************************************
 -- Selects the passed profile.
 -- **********************************************************************************
@@ -1397,7 +1347,6 @@ function MikSBT.SelectProfile(profileName)
  end
 end
 
-
 -- **********************************************************************************
 -- Creates a profile for the passed name.
 -- **********************************************************************************
@@ -1414,7 +1363,6 @@ function MikSBT.CreateProfile(profileName)
   MikSBT.ResetProfile(profileName);
  end
 end
-
 
 -- **********************************************************************************
 -- Deletes the passed profile.
@@ -1440,7 +1388,6 @@ function MikSBT.DeleteProfile(profileName)
   MikSBT_Save.Profiles[profileName] = nil;
  end
 end
-
 
 -------------------------------------------------------------------------------------
 -- Option functions.
@@ -1483,7 +1430,6 @@ function MikSBT.SetOptionUserDisabled(isDisabled)
  end
 end
 
-
 -- **********************************************************************************
 -- Set the game damage disabled option
 -- **********************************************************************************
@@ -1499,7 +1445,6 @@ function MikSBT.SetOptionShowGameDamage(showDamage)
    SetCVar("CombatDamage", 0);
  end
 end
-
 
 -- **********************************************************************************
 -- This function takes a string version of a variable path
@@ -1521,7 +1466,6 @@ function MikSBT.GetOptionFromVarPath(varPath)
  return nil;
 end
 
-
 -- **********************************************************************************
 -- This function takes a string version of a variable path
 -- and sets its value in the current profile to the passed value.
@@ -1540,7 +1484,6 @@ function MikSBT.SetOptionFromVarPath(varPath, newValue)
   end
  end
 end
-
 
 -------------------------------------------------------------------------------------
 -- Animation functions.
@@ -1582,7 +1525,6 @@ function MikSBT.DispatchAnimationEvent(animationEvent)
  end
 end
 
-
 -- **********************************************************************************
 -- Add the event to the appropriate scroll area's animation display array.
 -- **********************************************************************************
@@ -1607,7 +1549,6 @@ function MikSBT.AddAnimation(animationEvent)
  if animationEvent.EventType == "MSBT_EVENTTYPE_NOTIFICATION_POWER_GAIN" and animationEvent.EffectName ~= 0 and MikSBT.CurrentProfile.ShowAllManaGains then
 	return
  end
-
 
  -- Check if the animation event is to be displayed sticky style.
  if (animationEvent.EventSettings ~= nil and animationEvent.EventSettings.IsSticky) then
@@ -1648,7 +1589,6 @@ function MikSBT.AddAnimation(animationEvent)
  -- Get the starting X and Y positions.
  animDisplayInfo.PositionX, animDisplayInfo.PositionY = MikSBT.GetAnimationStartingPosition(animationEvent)
 
-
  -- Check if the animation event has event settings associated with it.
  if (animationEvent.EventSettings ~= nil) then
   -- Get the font size for the event.
@@ -1681,7 +1621,6 @@ function MikSBT.AddAnimation(animationEvent)
   animDisplayInfo.ColorG = animationEvent.ColorG;
   animDisplayInfo.ColorB = animationEvent.ColorB;
  end
-
 
  -- Set the animation display alpha, anchor point, crit flag, and sticky flag.
  animDisplayInfo.Alpha = 0;
@@ -1771,7 +1710,6 @@ function MikSBT.AddAnimation(animationEvent)
 
  -- Set the active flag.
  animDisplayInfo.IsActive = true;
-
 
  -- Check if the scroll area's display frame is not visible and make it visible so the OnUpdate events start firing.
  -- This is done to keep the number of OnUpdate events down to a minimum for better performance.
@@ -2018,7 +1956,6 @@ end
 SLASH_MSBTDUMPCMD1 = "/bump"
 SlashCmdList["MSBTDUMPCMD"] = MikSBT.debugPrint
 
-
 -- **********************************************************************************
 -- This function gets the next animation display info object for the correct
 -- scroll area.
@@ -2059,7 +1996,6 @@ function MikSBT.GetNextAnimationDisplayInfo(animationEvent)
  -- Return the animation display info object.
  return animDisplayInfo;
 end
-
 
 -- **********************************************************************************
 -- This function gets the scroll function to use for the event.
@@ -2108,7 +2044,6 @@ function MikSBT.GetScrollFunction(animationEvent)
  return MikSBT.ScrollStraightUp;
 end
 
-
 -- **********************************************************************************
 -- This function gets the starting animation x and and y position.
 -- **********************************************************************************
@@ -2143,7 +2078,6 @@ function MikSBT.GetAnimationStartingPosition(animationEvent)
  -- Return the x and y starting positions.
  return startPositionX, startPositionY;
 end
-
 
 -- **********************************************************************************
 -- This function makes sure there is no overlapping text.
@@ -2211,7 +2145,6 @@ function MikSBT.RepositionAnimDisplayInfo(scrollArea)
  end
 end
 
-
 -- **********************************************************************************
 -- This function makes sure stickies don't overlap.
 -- **********************************************************************************
@@ -2233,7 +2166,6 @@ function MikSBT.RepositionStickyAnimDisplayInfo(scrollArea)
 
  -- Get the number of active stickies.
  local numStickies = table.getn(activeStickies);
-
 
  -- Animation style straight, left parabola, or right parabola.
  if (scrollArea.DisplaySettings.AnimationStyle == ANIMATION_STYLE_STRAIGHT or 
@@ -2292,7 +2224,6 @@ function MikSBT.RepositionStickyAnimDisplayInfo(scrollArea)
   table.remove(activeStickies, 1);
  end
 end
-
 
 -- **********************************************************************************
 -- Animates the passed animation display data.
@@ -2366,12 +2297,10 @@ function MikSBT.DoAnimation(animDisplayInfo, scrollArea)
   return;
  end
 
-
  -- Check if it's time to update.
  if (elapsedTime > ANIMATION_SPEED) then
   -- Scroll the text and set its alpha appropriately.
   local animationComplete = animDisplayInfo.ScrollFunction(animDisplayInfo, scrollArea);
-
 
   -- Check if the animation is complete.
   if (animationComplete) then
@@ -2396,7 +2325,6 @@ function MikSBT.DoAnimation(animDisplayInfo, scrollArea)
   animDisplayInfo.LastUpdated = currentTime;
  end -- Time for update.
 end
-
 
 -- **********************************************************************************
 -- Moves the passed animation display info upward and fades the alpha correctly.
@@ -2426,7 +2354,6 @@ function MikSBT.ScrollUp(animDisplayInfo, scrollArea)
  return false;
 end
 
-
 -- **********************************************************************************
 -- Moves the passed animation display info downward and fades the alpha correctly.
 -- Returns true when the animation is complete.
@@ -2455,7 +2382,6 @@ function MikSBT.ScrollDown(animDisplayInfo, scrollArea)
  return false;
 end
 
-
 -- **********************************************************************************
 -- Moves the passed animation display info straight up. Returns true when the
 -- animation is complete.
@@ -2465,7 +2391,6 @@ function MikSBT.ScrollStraightUp(animDisplayInfo, scrollArea)
  return MikSBT.ScrollUp(animDisplayInfo, scrollArea);
 end
 
-
 -- **********************************************************************************
 -- Moves the passed animation display info straight down.  Returns true when the
 -- animation is complete.
@@ -2474,7 +2399,6 @@ function MikSBT.ScrollStraightDown(animDisplayInfo, scrollArea)
  -- Returns the result of the scroll down function.
  return MikSBT.ScrollDown(animDisplayInfo, scrollArea);
 end
-
 
 -- **********************************************************************************
 -- Moves the passed animation display info in a left parabolic shape going upwards.
@@ -2500,7 +2424,6 @@ function MikSBT.ScrollLeftParabolaUp(animDisplayInfo, scrollArea)
  return animationComplete;
 end
 
-
 -- **********************************************************************************
 -- Moves the passed animation display info in a left parabolic shape going downwards.
 -- Returns true when the animation is complete.
@@ -2524,7 +2447,6 @@ function MikSBT.ScrollLeftParabolaDown(animDisplayInfo, scrollArea)
  -- Return whether or not the animation is complete.
  return animationComplete;
 end
-
 
 -- **********************************************************************************
 -- Moves the passed animation display info in a right parabolic shape going upwards.
@@ -2550,7 +2472,6 @@ function MikSBT.ScrollRightParabolaUp(animDisplayInfo, scrollArea)
  return animationComplete;
 end
 
-
 -- **********************************************************************************
 -- Moves the passed animation display info in a right parabolic shape going downwards.
 -- Returns true when the animation is complete.
@@ -2575,7 +2496,6 @@ function MikSBT.ScrollRightParabolaDown(animDisplayInfo, scrollArea)
  return animationComplete;
 end
 
-
 -------------------------------------------------------------------------------------
 -- Command handler functions.
 -------------------------------------------------------------------------------------
@@ -2599,7 +2519,6 @@ function MikSBT.GetNextParameter(paramString)
  -- Return the current parameter and the remaining ones.
  return currentParam, remainingParams;
 end
-
 
 -- **********************************************************************************
 -- Called to handle commands.
@@ -2716,7 +2635,6 @@ function MikSBT.CommandHandler(params)
  end
 end
 
-
 -- **********************************************************************************
 -- Prints out the usage information.
 -- **********************************************************************************
@@ -2726,8 +2644,6 @@ function MikSBT.PrintUsage()
   MikSBT.Print(msg, 1, 1, 1);
  end
 end
-
-
 
 -------------------------------------------------------------------------------------
 -- Public Access functions.
@@ -2806,7 +2722,6 @@ function MikSBT.DisplayMessage(message, displayType, isSticky, colorR, colorG, c
   fontOutline = MikSBT.AVAILABLE_OUTLINES[outlineIndex].Style;
  end
 
-
  -- Get a recycled table from the events recycler object.
  local animationEvent = eventsRecycler:AcquireTable();
 
@@ -2822,7 +2737,6 @@ function MikSBT.DisplayMessage(message, displayType, isSticky, colorR, colorG, c
  animationEvent.ColorG = colorG;
  animationEvent.ColorB = colorB;
  animationEvent.Texture = Texture;
-
 
  -- Add the event to the animation system.
  MikSBT.AddAnimation(animationEvent);

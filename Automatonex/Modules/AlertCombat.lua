@@ -111,13 +111,6 @@ function Automaton_AlertCombat:CheckHideAlert()
     end
 end
 
-local function IsPlayerFeignDeath()
-    if IsBuffActive then
-        return IsBuffActive("假死", "player") or IsBuffActive("Feign Death", "player")
-    end
-    return false
-end
-
 function Automaton_AlertCombat:PLAYER_REGEN_ENABLED()
     if not UnitIsGhost("player") then
         self.frame.Bg:Show()

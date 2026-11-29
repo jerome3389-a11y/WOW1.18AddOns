@@ -56,7 +56,6 @@ local data = {
   classes = {},
 }
 
-local dmg_table = {}
 local view_dmg_all = { }
 local view_dps_all = { }
 local playerClasses = {}

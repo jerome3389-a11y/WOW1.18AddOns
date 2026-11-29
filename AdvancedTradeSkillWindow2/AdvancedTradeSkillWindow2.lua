@@ -1017,10 +1017,6 @@ local function PreviousRecipesSize(Prof)
 	return table.getn(PreviousRecipes(Prof or Profession()) or {})
 end
 
-local function PreviousRecipe(I)
-	return PreviousRecipes()[I]
-end
-
 local function SortBy()
 	return ATSW_SortBy[realm][player][Profession()]
 end
@@ -1339,10 +1335,6 @@ end
 
 local function IsSmelting()
 	return GetProfessionTexture(Profession()) == Icon('Spell_Fire_FlameBlades')
-end
-
-local function IsPoisons()
-	return GetProfessionTexture(Profession()) == Icon('Trade_BrewPoison')
 end
 
 -- 新增：判断是否为附魔专业
@@ -3309,7 +3301,6 @@ function ATSWTask_OnClick(arg1)
 		if not Key.Ctrl() and Key.Shift() and not Key.Alt() and not Processing.Active and not Recipe(this.Position).Cooldown then
 			local QName 			= Task(this.TaskIndex).Name
 			local QAmount 		= Task(this.TaskIndex).Amount
-			local IncludeTasks 	= true
 			local Possible 			= ATSW_HowManyItemsArePossibleToCreate(QName, ATSW_POSSIBLE_NOTASK) > 0
 			
 			if Possible then
@@ -3714,10 +3705,6 @@ function ATSW_TypeToNumber(Type)
 	return Number
 end
 
-local function GetReagentDataProfName(Name)
-	return ProfessionNamesForReagentData[GetProfessionTexture(Name)]
-end
-
 function ATSW_CompareDifficulty(Left, Right)
 	return ATSW_TypeToNumber(Left.Type) < ATSW_TypeToNumber(Right.Type)
 end
@@ -3830,7 +3817,6 @@ local StatW = Color.WHITE .. '%d' .. Color.LIGHTGREY
 local StatWP = Color.WHITE .. '%d%%' .. Color.LIGHTGREY
 local StatWS = Color.WHITE .. '%s' .. Color.LIGHTGREY
 local StatG = Color.GREEN .. '%d' .. Color.LIGHTGREY
-local StatGS = Color.GREEN .. '%s' .. Color.LIGHTGREY
 
 local EnchantPatterns = {
 	{Pattern = 'enchant[s]* a piece of (%a+) .+ increase[s]* the ([%a%s]+) of the wearer by (%d+%%*).', Return = Color.WHITE .. '%3$s' .. Color.LIGHTGREY .. ' ' .. '%2$s' .. ATSW_FOR .. Color.WHITE .. '%1$s', Similar = 1},
@@ -5051,7 +5037,6 @@ end
 function ATSW_UpdateCreateButton()
 	local Amount = ATSWAmountBox:GetNumber()
 	local TaskPossible, Possible = 0
-	local IncludeTasks = true
 	
 	local Position 	= GetPositionFromGame(RecipeSelected())
 	
@@ -5459,10 +5444,6 @@ local function AmountInTasksDirect(Name, Prof)
 	else
 		return 0
 	end
-end
-
-local function AmountInTasks(Name, Prof)
-	return AmountInTasksIndirect(Name, Prof) - AmountInTasksDirect(Name, Prof)
 end
 
 function ATSW_AddTask(Name, Amount, Link, Texture, Recursive, NecessaryReagentMode, Insert, Prof)
@@ -6130,32 +6111,6 @@ local function AddColor(S, Amount)
 	end
 	
 	return S
-end
-
-local function WordWrap(Text, Max)
-	if not Text then
-		return ''
-	end
-
-	local Length = string.len(Text)
-	
-	if Length <= Max then
-		return Text
-	end
-
-	local Result = ''
-	local I = 1
-
-	while I <= Length do
-		Result = Result .. string.sub(Text, I, I + Max - 1)
-		I = I + Max
-		
-		if I <= Length then
-			Result = Result .. '\n'
-		end
-	end
-
-	return Result
 end
 
 function ATSW_ShowRecipeTooltip()

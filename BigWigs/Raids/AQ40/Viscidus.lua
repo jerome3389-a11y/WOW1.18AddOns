@@ -34,7 +34,6 @@ L:RegisterTranslations("enUS", function() return {
     glob_name = "水珠死亡计数器",
     glob_desc = "计数水珠的死亡次数",
 
-
     trigger_volley = "afflicted by Poison Bolt Volley.",--CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE // CHAT_MSG_SPELL_PERIODIC_PARTY_DAMAGE // CHAT_MSG_SPELL_PERIODIC_FRIENDLYPLAYER_DAMAGE
     bar_volley = "毒箭齐射",
     
@@ -96,7 +95,6 @@ L:RegisterTranslations("zhCN", function() return {
     glob_cmd = "glob",
     glob_name = "水珠死亡计数器",
     glob_desc = "计数水珠的死亡次数",
-
 
     trigger_volley = "受到了毒箭之雨效果的影响。",--CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE // CHAT_MSG_SPELL_PERIODIC_PARTY_DAMAGE // CHAT_MSG_SPELL_PERIODIC_FRIENDLYPLAYER_DAMAGE
     bar_volley = "毒箭齐射",
@@ -170,7 +168,6 @@ local maxGlobDeathCount = 18
 
 --[[ Physical analysis
 -- vMangos shows --
-local crackCount = 50
 local shatterCount = 100
 local explodeCount = 150
 
@@ -301,7 +298,6 @@ function module:Event(msg)
 	end
 end
 
-
 function module:BigWigs_RecvSync(sync, rest, nick)
 	if sync == syncName.volley and self.db.profile.volley then
 		self:Volley()
@@ -320,7 +316,6 @@ function module:BigWigs_RecvSync(sync, rest, nick)
 	end
 end
 
-
 function module:Volley()
 	self:IntervalBar(L["bar_volley"], timer.volley[1], timer.volley[2], icon.volley, true, color.volley)
 	
@@ -338,8 +333,6 @@ end
 function module:ToxinFade()
 	self:RemoveWarningSign(icon.toxin)
 end
-
-
 
 function module:Slow()
 	pokeCount = 0
@@ -389,8 +382,6 @@ function module:Shatter()
 	
 	self:ScheduleRepeatingEvent("bwviscFindGlob", self.FindGlob, 0.5, self)
 end
-
-
 
 --look for globs, once found, stop looking, stop registering physical hits, go in glob section
 function module:FindGlob()
@@ -451,8 +442,6 @@ function module:StartFostDmgBar()
 		self:TriggerEvent("BigWigs_SetCounterBar", self, L["bar_frostDmg"], frostDmgCount)
 	end
 end
-
-
 
 --update frost bar on frost dmg
 function module:FrostDmg()

@@ -4,16 +4,6 @@ local L = AceLibrary("AceLocale-2.2"):new("BigWigs" .. name)
 local BC = AceLibrary("Babble-Class-2.2")
 local BS = AceLibrary("Babble-Spell-2.2")
 
-local bzorgrimmar = AceLibrary("Babble-Zone-2.2")["Orgrimmar"]
-local bzthunderbluff = AceLibrary("Babble-Zone-2.2")["Thunder Bluff"]
-local bzundercity = AceLibrary("Babble-Zone-2.2")["Undercity"]
-local bzstonard = AceLibrary("Babble-Zone-2.2")["Stonard"]
-local bzstormwind = AceLibrary("Babble-Zone-2.2")["Stormwind City"]
-local bzironforge = AceLibrary("Babble-Zone-2.2")["Ironforge"]
-local bzdarnassus = AceLibrary("Babble-Zone-2.2")["Darnassus"]
-local bztheramore = AceLibrary("Babble-Zone-2.2")["Theramore Isle"]
-local bzkarazhan = AceLibrary("Babble-Zone-2.2")["Karazhan"]
-
 local spellStatus = nil
 
 local whZone = nil
@@ -871,7 +861,6 @@ function BigWigsCommonAuras:CHAT_MSG_MONSTER_EMOTE(msg, sender)
 			self:TriggerEvent("BigWigs_SendSync", "BWCAWH " .. whZone)
 		end
 
-
 	elseif string.find(msg, L["trigger_orange"]) then
 		self:TriggerEvent("BigWigs_SendSync", "BWCAOR")
 
@@ -897,7 +886,6 @@ function BigWigsCommonAuras:CHAT_MSG_SYSTEM(msg)
 				shutdownBigWarning = true
 			end
 		end
-
 
 	elseif string.find(msg, L["trigger_restart"]) or string.find(msg, L["trigger_shutdown"]) then
 		local _, _, digits, minSec = string.find(msg, L["in_plus"])
@@ -926,8 +914,6 @@ end
 --function BigWigsCommonAuras:CHAT_MSG_SAY(msg)
 --end
 
-
-
 function BigWigsCommonAuras:BigWigs_RecvSync(sync, rest, nick)
 	if not nick then
 		nick = UnitName("player")
@@ -936,7 +922,6 @@ function BigWigsCommonAuras:BigWigs_RecvSync(sync, rest, nick)
 	if self.db.profile.fearward and sync == "BWCAFW" and rest then
 		self:TriggerEvent("BigWigs_Message", nick .. L["msg_fearward"] .. rest, "Positive", false, nil, false)
 		self:TriggerEvent("BigWigs_StartBar", self, nick .. L["bar_fearward"], timer.fearward, icon.fearward, true, color.fearward)
-
 
 	elseif self.db.profile.shieldwall and sync == "BWCASW" then
 		local swTime = tonumber(rest)
@@ -949,14 +934,12 @@ function BigWigsCommonAuras:BigWigs_RecvSync(sync, rest, nick)
 			TargetByName(extra, true)
 		end, nick)
 
-
 	elseif self.db.profile.laststand and sync == "BWCALS" then
 		self:TriggerEvent("BigWigs_Message", nick .. L["msg_laststand"], "Urgent", false, nil, false)
 		self:TriggerEvent("BigWigs_StartBar", self, nick .. L["bar_laststand"], timer.laststand, icon.laststand, true, color.laststand)
 		self:SetCandyBarOnClick("BigWigsBar " .. nick .. L["bar_laststand"], function(name, button, extra)
 			TargetByName(extra, true)
 		end, nick)
-
 
 	elseif self.db.profile.lifegivinggem and sync == "BWCALG" then
 		self:TriggerEvent("BigWigs_Message", nick .. L["msg_lifegivingGem"], "Urgent", false, nil, false)
@@ -965,14 +948,12 @@ function BigWigsCommonAuras:BigWigs_RecvSync(sync, rest, nick)
 			TargetByName(extra, true)
 		end, nick)
 
-
 	elseif self.db.profile.challengingshout and sync == "BWCACS" then
 		self:TriggerEvent("BigWigs_Message", nick .. L["msg_challengingShout"], "Urgent", false, nil, false)
 		self:TriggerEvent("BigWigs_StartBar", self, nick .. L["bar_challengingShout"], timer.challenging, icon.challengingShout, true, color.challengingShout)
 		self:SetCandyBarOnClick("BigWigsBar " .. nick .. L["bar_challengingShout"], function(name, button, extra)
 			TargetByName(extra, true)
 		end, nick)
-
 
 	elseif self.db.profile.challengingroar and sync == "BWCACR" then
 		self:TriggerEvent("BigWigs_Message", nick .. L["msg_challengingRoar"], "Urgent", false, nil, false)
@@ -1014,7 +995,6 @@ function BigWigsCommonAuras:BigWigs_RecvSync(sync, rest, nick)
 			end
 		end
 
-
 	elseif self.db.profile.wormhole and sync == "BWCAWH" and rest then
 		if rest == "Orgrimmar" then
 			whColor = "Red"
@@ -1028,13 +1008,11 @@ function BigWigsCommonAuras:BigWigs_RecvSync(sync, rest, nick)
 		if self.db.profile.casounds then self:TriggerEvent("BigWigs_Sound", "BikeHorn") end
 		self:TriggerEvent("BigWigs_ShowWarningSign", icon.wormhole, 2)
 
-
 	elseif self.db.profile.orange and sync == "BWCAOR" then
 		self:TriggerEvent("BigWigs_Message", L["msg_orange"], "Positive", false, nil, false)
 		self:TriggerEvent("BigWigs_StartBar", self, L["bar_orange"], timer.orange, icon.orange, true, color.orange)
 		if self.db.profile.casounds then self:TriggerEvent("BigWigs_Sound", "BikeHorn") end
 		self:TriggerEvent("BigWigs_ShowWarningSign", icon.orange, 5)
-
 
 	elseif self.db.profile.soulwell and sync == "BWCAWL" then
 		self:TriggerEvent("BigWigs_Message", L["msg_soulwell"], "Positive", false, nil, false)

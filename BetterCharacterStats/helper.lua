@@ -1,6 +1,5 @@
 BCS = BCS or {}
 
-
 local BCS_Tooltip = getglobal("BetterCharacterStatsTooltip") or CreateFrame("GameTooltip", "BetterCharacterStatsTooltip", nil, "GameTooltipTemplate")
 local BCS_Prefix = "BetterCharacterStatsTooltip"
 BCS_Tooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
@@ -22,13 +21,10 @@ local L_BLOCKVALUE = BCS["L_BLOCKVALUE"]
 local L_ARMORPENETRATION = BCS["L_ARMORPENETRATION"]
 local L_WEAPONTYPE = BCS["L_WEAPONTYPE"]
 
-
 local strfind = strfind
 local tonumber = tonumber
 local tinsert = tinsert
 local lclass,class = UnitClass("player")
-
-
 
 local BCS_USE_CACHE = 1
 local BCS_GET_ON_DEMAND = 1
@@ -53,7 +49,6 @@ local MELEE_CRIT = 0
 local GET_MELEE_CRIT_TIME = 0
 local RANGE_CRIT = 0
 local GET_RANGE_CRIT_TIME =0
-local SPELL_POWER = 0
 local HEAL_POWER = 0
 local GET_HEAL_POWER_TIME = 0
 local SPELL_POWER_IN_GETSPELLPOWER = 0
@@ -73,7 +68,6 @@ local BLOCK_VALUE = 0
 local GET_BLOCK_VALUE_TIME = 0
 local ARMORPENETRATION_VALUE = 0
 local GET_ARMORPENETRATION_VALUE_TIME = 0
-
 
 local function tContains(table, item)
 	local index = 1
@@ -131,7 +125,6 @@ end
 
 local Cache_GetHitRating_Tab, Cache_GetHitRating_Talent
 local hit_debuff = 0
-
 
 function BCS:GetHitRating(hitOnly)
 	if BCS_GET_ON_DEMAND then 
@@ -657,7 +650,6 @@ function BCS:GetRangedCritChance()
 			return 0
 		end
 	end
-
 
 	if BCS_USE_CACHE == 1 then 
 		if  GET_RANGE_CRIT_TIME and (GetTime() - GET_RANGE_CRIT_TIME <2 ) then

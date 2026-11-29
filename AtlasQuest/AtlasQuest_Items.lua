@@ -21,7 +21,6 @@
 
 --]]
 
-
 --**********************************************************
 --* Here i store every information about the Questrewards  *
 --* (expect the name).                                     *
@@ -35,14 +34,11 @@ local WHITE = "|cffFFFFFF";
 local GREEN = "|cff1eff00";
 local RED = "|cffff0000";
 -- Item Color
-local Itemc1 = "|cff9d9d9d" --grey
 local Itemc2 = "|cffFFFFFF" --white
 local Itemc3 = "|cff1eff00" --green
 local Itemc4 = "|cff0070dd" --blue
 local Itemc5 = "|cffa335ee" --purple
 local Itemc6 = "|cffFF8000" --orange
-local Itemc7 = "|cffFF0000" --red
-local Itemc8 = "|cffFFd200" --ingame yellow
 ----------------------------------------------
 ---------------- DUNGEONS --------------------
 ----------------------------------------------
@@ -174,7 +170,6 @@ Inst1Quest3Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 Inst1Quest3ITC1_HORDE = Itemc4;
 Inst1Quest3description1_HORDE = AQITEM_TWOHAND..AQITEM_AXE
 Inst1Quest3ID1_HORDE = "40065"
-
 
 --------------- INST2 - Wailing Caverns (WC) ---------------
 
@@ -386,8 +381,6 @@ Inst3Quest4ID4_HORDE = "15444"
 --Quest 5 Horde
 Inst3Quest5Rewardtext_HORDE = AQNoReward
 
-
-
 --------------- INST4 - Uldaman (ULD) ---------------
 
 --Quest 1 Alliance
@@ -497,7 +490,6 @@ Inst4Quest17ITC1 = Itemc4;
 Inst4Quest17description1 = AQITEM_NECK
 Inst4Quest17ID1 = "60518"
 
-
 --Quest 1 Horde
 Inst4Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"..AQDiscription_OR..WHITE.."3"
 --ITEM1
@@ -570,7 +562,6 @@ Inst4Quest6Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 Inst4Quest11ITC1_HORDE = Itemc4;
 Inst4Quest11description1_HORDE = AQITEM_NECK
 Inst4Quest11ID1_HORDE = "60518"
-
 
 --------------- INST5 - Blackrock Depths (BRD) ---------------
 
@@ -1006,7 +997,6 @@ Inst6Quest4ITC1 = Itemc5;
 Inst6Quest4description1 = AQITEM_HEAD..AQITEM_CLOTH
 Inst6Quest4ID1 = "21517"
 
-
 --Quest 1 Horde
 Inst6Quest1Rewardtext_HORDE = AQNoReward
 
@@ -1034,8 +1024,6 @@ Inst6Quest4Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 Inst6Quest4ITC1_HORDE = Itemc5;
 Inst6Quest4description1_HORDE = AQITEM_HEAD..AQITEM_CLOTH
 Inst6Quest4ID1_HORDE = "21517"
-
-
 
 --------------- INST7 - Blackfathom Deeps (BFD) ---------------
 
@@ -1093,7 +1081,6 @@ Inst7Quest6ITC2 = Itemc3;
 Inst7Quest6description2 = AQITEM_STAFF
 Inst7Quest6ID2 = "15109"
 
-
 --Quest 1 Horde
 Inst7Quest1Rewardtext_HORDE = AQNoReward
 
@@ -1143,7 +1130,6 @@ Inst7Quest6ID1_HORDE = "16886"
 Inst7Quest6ITC2_HORDE = Itemc4;
 Inst7Quest6description2_HORDE = AQITEM_OFFHAND
 Inst7Quest6ID2_HORDE = "16887"
-
 
 --------------- INST8 - Lower Blackrock Spire (LBRS) ---------------
 
@@ -1263,7 +1249,6 @@ Inst8Quest15Rewardtext = AQDiscription_REWARD..WHITE.."1"
 Inst8Quest15ITC1 = Itemc5;
 Inst8Quest15description1 = AQITEM_GUN
 Inst8Quest15ID1 = "61068"
-
 
 --Quest 1 Horde
 Inst8Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"
@@ -1418,7 +1403,6 @@ Inst8Quest18Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 Inst8Quest18ITC1_HORDE = Itemc4;
 Inst8Quest18description1_HORDE = AQITEM_RING
 Inst8Quest18ID1_HORDE = "60739"
-
 
 --------------- INST9 - Upper Blackrock Spire (UBRS) ---------------
 
@@ -1593,7 +1577,6 @@ Inst9Quest13ITC1_HORDE = Itemc2;
 Inst9Quest13description1_HORDE = AQITEM_ITEM
 Inst9Quest13ID1_HORDE = "61696"
 
-
 --------------- INST10 - Dire Maul East (DM) ---------------
 
 --Quest 1 Alliance
@@ -1645,7 +1628,6 @@ Inst10Quest7ITC2 = Itemc4;
 Inst10Quest7description2 = AQITEM_NECK
 Inst10Quest7ID2 = "61703"
 
-
 --Quest 1 Horde
 Inst10Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"
 --ITEM1
@@ -1695,8 +1677,6 @@ Inst10Quest7ITC2_HORDE = Itemc4;
 Inst10Quest7description2_HORDE = AQITEM_NECK
 Inst10Quest7ID2_HORDE = "61703"
 
-
-
 --------------- INST11 - Dire Maul North (DM) ---------------
 
 --Quest 1 Alliance
@@ -1731,7 +1711,6 @@ Inst11Quest4ITC4 = Itemc4;
 Inst11Quest4description4 = AQITEM_HANDS .. AQITEM_PLATE
 Inst11Quest4ID4 = "18366"
 
-
 --Quest 1 Horde
 Inst11Quest1Rewardtext_HORDE = AQNoReward
 
@@ -1763,8 +1742,6 @@ Inst11Quest4ID3_HORDE = "18367"
 Inst11Quest4ITC4_HORDE = Itemc4;
 Inst11Quest4description4_HORDE = AQITEM_HANDS .. AQITEM_PLATE
 Inst11Quest4ID4_HORDE = "18366"
-
-
 
 --------------- INST12 - Dire Maul West (DM) ---------------
 
@@ -1907,7 +1884,6 @@ Inst12Quest21ITC1 = Itemc4;
 Inst12Quest21description1 = AQITEM_NECK
 Inst12Quest21ID1 = "50545"
 
-
 --Quest 1 Horde
 Inst12Quest1Rewardtext_HORDE = AQNoReward
 
@@ -2046,7 +2022,6 @@ Inst12Quest21Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 Inst12Quest21ITC1_HORDE = Itemc4;
 Inst12Quest21description1_HORDE = AQITEM_NECK
 Inst12Quest21ID1_HORDE = "50545"
-
 
 --------------- INST13 - Maraudon (Mara) ---------------
 
@@ -2224,8 +2199,6 @@ Inst13Quest7ID3_HORDE = "17753"
 --Quest 8 Horde
 Inst13Quest8Rewardtext_HORDE = AQNoReward
 
-
-
 --------------- INST14 - Molten Core (MC) ---------------
 
 --Quest 1 Alliance
@@ -2294,8 +2267,6 @@ Inst14Quest7ITC1_HORDE = Itemc2;
 Inst14Quest7description1_HORDE = AQITEM_POTION
 Inst14Quest7ID1_HORDE = "18253"
 
-
-
 --------------- INST15 - Naxxramas (Naxx) ---------------
 
 --Quest 1 Alliance
@@ -2341,7 +2312,6 @@ Inst15Quest5ITC1 = Itemc5;
 Inst15Quest5description1 = AQITEM_RING
 Inst15Quest5ID1 = "22707"
 
-
 --Quest 1 Horde
 Inst15Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"
 --ITEM1
@@ -2385,8 +2355,6 @@ Inst15Quest5ITC1_HORDE = Itemc5;
 Inst15Quest5description1_HORDE = AQITEM_RING
 Inst15Quest5ID1_HORDE = "22707"
 
-
-
 --------------- INST16 - Onyxia's Lair (Ony) ---------------
 
 --Quest 1 Alliance
@@ -2418,7 +2386,6 @@ Inst16Quest3ITC1 = Itemc5;
 Inst16Quest3description1 = AQITEM_HEAD..AQITEM_CLOTH
 Inst16Quest3ID1 = "21517"
 
-
 --Quest 1 Horde
 Inst16Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 --ITEM1
@@ -2448,7 +2415,6 @@ Inst16Quest3ITC1_HORDE = Itemc5;
 Inst16Quest3description1_HORDE = AQITEM_HEAD..AQITEM_CLOTH
 Inst16Quest3ID1_HORDE = "21517"
 
-
 --------------- INST17 - Razorfen Downs (RFD) ---------------
 
 --Quest 1 Alliance
@@ -2471,7 +2437,6 @@ Inst17Quest3ID1 = "10823"
 Inst17Quest3ITC2 = Itemc4;
 Inst17Quest3description2 = AQITEM_NECK
 Inst17Quest3ID2 = "10824"
-
 
 --Quest 1 Horde
 Inst17Quest1Rewardtext_HORDE = AQNoReward
@@ -2523,7 +2488,6 @@ Inst17Quest5ITC3_HORDE = Itemc4;
 Inst17Quest5description3_HORDE = AQITEM_NECK
 Inst17Quest5ID3_HORDE = "61662"
 
-
 --------------- INST18 - Razorfen Kraul (RFK) ---------------
 
 --Quest 1 Alliance
@@ -2532,7 +2496,6 @@ Inst18Quest1Rewardtext = AQDiscription_REWARD..WHITE.."1"
 Inst18Quest1ITC1 = Itemc2;
 Inst18Quest1description1 = AQITEM_ITEM
 Inst18Quest1ID1 = "6755"
-
 
 --Quest 2 Alliance
 Inst18Quest2Rewardtext = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"
@@ -2578,7 +2541,6 @@ Inst18Quest4ID3 = "6725"
 --Quest 5 Alliance
 Inst18Quest5Rewardtext = AQNoReward
 
-
 --Quest 1 Horde
 Inst18Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 --ITEM1
@@ -2622,8 +2584,6 @@ Inst18Quest4ID3_HORDE = "6725"
 --Quest 5 Horde
 Inst18Quest5Rewardtext_HORDE = AQNoReward
 
-
-
 --------------- INST19 - SM: Library (SM Lib) ---------------
 
 --Quest 1 Alliance
@@ -2654,7 +2614,6 @@ Inst19Quest2ID1 = "7746"
 
 --Quest 3 Alliance
 Inst19Quest3Rewardtext = AQNoReward
-
 
 --Quest 1 Horde
 Inst19Quest1Rewardtext_HORDE = AQNoReward
@@ -2695,8 +2654,6 @@ Inst19Quest4Rewardtext_HORDE = AQNoReward
 --Quest 5 Horde
 Inst19Quest5Rewardtext_HORDE = AQNoReward
 
-
-
 --------------- INST20 - SM: Armory (SM Arm) ---------------
 
 --Quest 1 Alliance
@@ -2718,7 +2675,6 @@ Inst20Quest1ITC4 = Itemc4;
 Inst20Quest1description4 = AQITEM_OFFHAND
 Inst20Quest1ID4 = "11262"
 
-
 --Quest 1 Horde
 Inst20Quest1Rewardtext_HORDE = AQNoReward
 
@@ -2736,8 +2692,6 @@ Inst20Quest2ID2_HORDE = "6803"
 Inst20Quest2ITC3_HORDE = Itemc4;
 Inst20Quest2description3_HORDE = AQITEM_NECK
 Inst20Quest2ID3_HORDE = "10711"
-
-
 
 --------------- INST21 - SM: Cathedral (SM Cath) ---------------
 
@@ -2782,7 +2736,6 @@ Inst21Quest3ITC1 = Itemc3;
 Inst21Quest3description1 = AQITEM_RING
 Inst21Quest3ID1 = "61478"
 
-
 --Quest 1 Horde
 Inst21Quest1Rewardtext_HORDE = AQNoReward
 
@@ -2800,8 +2753,6 @@ Inst21Quest2ID2_HORDE = "6803"
 Inst21Quest2ITC3_HORDE = Itemc4;
 Inst21Quest2description3_HORDE = AQITEM_NECK
 Inst21Quest2ID3_HORDE = "10711"
-
-
 
 --------------- INST22 - SM: Graveyard (SM GY) ---------------
 
@@ -2837,7 +2788,6 @@ Inst22Quest3ID2_HORDE = "51833"
 Inst22Quest3ITC3_HORDE = Itemc4;
 Inst22Quest3description3_HORDE = AQITEM_TWOHAND..AQITEM_MACE
 Inst22Quest3ID3_HORDE = "51834"
-
 
 --------------- INST23 - Scholomance (Scholo) ---------------
 
@@ -2917,7 +2867,6 @@ Inst23Quest12ITC1 = Itemc5;
 Inst23Quest12description1 = AQITEM_TWOHAND..AQITEM_SWORD
 Inst23Quest12ID1 = "81060"
 
-
 --Quest 1 Horde
 Inst23Quest1Rewardtext_HORDE = AQNoReward
 
@@ -2994,8 +2943,6 @@ Inst23Quest12ITC1_HORDE = Itemc5;
 Inst23Quest12description1_HORDE = AQITEM_TWOHAND..AQITEM_SWORD
 Inst23Quest12ID1_HORDE = "81060"
 
-
-
 --------------- INST24 - Shadowfang Keep (SFK) ---------------
 
 --Quest 1 Alliance
@@ -3025,7 +2972,6 @@ Inst24Quest3ID1 = "51805"
 
 --Quest 4 Alliance
 Inst24Quest4Rewardtext = AQNoReward
-
 
 --Quest 1 Horde
 Inst24Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
@@ -3236,9 +3182,6 @@ Inst25Quest19ITC1 = Itemc5;
 Inst25Quest19description1 = AQITEM_TABARD
 Inst25Quest19ID1 = "82002"]]
 
-
-
-
 --Quest 1 Horde
 Inst25Quest1Rewardtext_HORDE = AQNoReward
 
@@ -3403,7 +3346,6 @@ Inst25Quest20ITC1_HORDE = Itemc5;
 Inst25Quest20description1_HORDE = AQITEM_TABARD
 Inst25Quest20ID1_HORDE = "82002"]]
 
-
 --------------- INST26 - The Ruins of Ahn'Qiraj (AQ20) ---------------
 
 --Quest 1 Alliance
@@ -3452,7 +3394,6 @@ Inst26Quest2ITC6 = Itemc4;
 Inst26Quest2description6 = AQITEM_MAINHAND..AQITEM_MACE
 Inst26Quest2ID6 = "22380"
 
-
 --Quest 1 Horde
 Inst26Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"..AQDiscription_OR..WHITE.."3"..AQDiscription_OR..WHITE.."4"
 --ITEM1
@@ -3498,8 +3439,6 @@ Inst26Quest2ID5_HORDE = "22347"
 Inst26Quest2ITC6_HORDE = Itemc4;
 Inst26Quest2description6_HORDE = AQITEM_MAINHAND..AQITEM_MACE
 Inst26Quest2ID6_HORDE = "22380"
-
-
 
 --------------- INST27 - The Stockade (Stocks) ---------------
 
@@ -3559,7 +3498,6 @@ Inst27Quest7ID2 = "81417"
 Inst27Quest7ITC3 = Itemc4;
 Inst27Quest7description3 = AQITEM_NECK
 Inst27Quest7ID3 = "81418"
-
 
 --------------- INST28 - Sunken Temple (ST) ---------------
 
@@ -3982,7 +3920,6 @@ Inst29Quest1ID3 = "21709"
 --Quest 2 Alliance
 Inst29Quest2Rewardtext = AQNoReward
 
-
 --Quest 1 Horde
 Inst29Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"..AQDiscription_OR..WHITE.."3"
 --ITEM1
@@ -4000,8 +3937,6 @@ Inst29Quest1ID3_HORDE = "21709"
 
 --Quest 2 Horde
 Inst29Quest2Rewardtext_HORDE = AQNoReward
-
-
 
 --------------- INST30 - Zul'Farrak (ZF) ---------------
 
@@ -4052,7 +3987,6 @@ Inst30Quest8Rewardtext = AQDiscription_REWARD..WHITE.."1"
 Inst30Quest8ITC1 = Itemc3;
 Inst30Quest8description1 = AQITEM_NECK
 Inst30Quest8ID1 = "60759"
-
 
 --Quest 1 Horde
 Inst30Quest1Rewardtext_HORDE = AQNoReward
@@ -4112,7 +4046,6 @@ Inst30Quest9ID1_HORDE = "60764"
 Inst30Quest9ITC2_HORDE = Itemc3;
 Inst30Quest9description2_HORDE = AQITEM_LEGS..AQITEM_MAIL
 Inst30Quest9ID2_HORDE = "60765"
-
 
 --------------- INST31 - Zul'Gurub (ZG) ---------------
 
@@ -4180,7 +4113,6 @@ Inst31Quest4ITC6 = Itemc4;
 Inst31Quest4description6 = AQITEM_MAINHAND..AQITEM_MACE
 Inst31Quest4ID6 = "22380"
 
-
 --Quest 1 Horde
 Inst31Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"..AQDiscription_OR..WHITE.."3"..AQDiscription_OR..WHITE.."4"
 --ITEM1
@@ -4244,8 +4176,6 @@ Inst31Quest4ID5_HORDE = "22347"
 Inst31Quest4ITC6_HORDE = Itemc4;
 Inst31Quest4description6_HORDE = AQITEM_MAINHAND..AQITEM_MACE
 Inst31Quest4ID6_HORDE = "22380"
-
-
 
 --------------- INST32 - Gnomeregan (Gnomer) ---------------
 
@@ -4431,7 +4361,6 @@ Inst39Quest4ITC4 = Itemc4;
 Inst39Quest4description4 = AQITEM_HEAD..AQITEM_LEATHER
 Inst39Quest4ID4 = "60183"
 
-
 --Quest 1 Horde
 Inst39Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 --ITEM1
@@ -4597,7 +4526,6 @@ Inst41Quest1ITC3 = Itemc4;
 Inst41Quest1description3 = AQITEM_RING
 Inst41Quest1ID3 = "60465"
 
-
 --Quest 1 Horde
 Inst41Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"..AQDiscription_OR..WHITE.."3"
 --ITEM1
@@ -4654,7 +4582,6 @@ Inst42Quest3Rewardtext = AQNoReward
 
 --Quest 4 Alliance
 Inst42Quest4Rewardtext = AQNoReward
-
 
 --Quest 1 Horde
 Inst42Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"..AQDiscription_OR..WHITE.."3"..AQDiscription_OR..WHITE.."4"
@@ -4722,7 +4649,6 @@ Inst43Quest3Rewardtext = AQDiscription_REWARD..WHITE.."1"
 Inst43Quest3ITC1 = Itemc4;
 Inst43Quest3description1 = AQITEM_RING
 Inst43Quest3ID1 = "60622"
-
 
 --Quest 1 Horde
 Inst43Quest1Rewardtext_HORDE = AQNoReward
@@ -4829,7 +4755,6 @@ Inst44Quest7ITC1 = Itemc3;
 Inst44Quest7description1 = AQITEM_ITEM
 Inst44Quest7ID1 = "92001"
 
-
 --Quest 1 Horde
 Inst44Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"..AQDiscription_OR..WHITE.."3"
 --ITEM1
@@ -4903,7 +4828,6 @@ Inst44Quest6ID2_HORDE = "61661"
 Inst44Quest6ITC3_HORDE = Itemc4;
 Inst44Quest6description3_HORDE = AQITEM_NECK
 Inst44Quest6ID3_HORDE = "61662"
-
 
 --------------- INST45 - Lower Karazhan Halls (LKH) ----------- -- TurtleWOW 1.17.0
 
@@ -4982,7 +4906,6 @@ Inst45Quest17ITC4 = Itemc4;
 Inst45Quest17description4 = AQITEM_ENCHANT
 Inst45Quest17ID4 = "92008"
 
-
 --Quest 1 Horde
 Inst45Quest1Rewardtext_HORDE = AQNoReward
 
@@ -5058,7 +4981,6 @@ Inst45Quest17ITC4_HORDE = Itemc4;
 Inst45Quest17description4_HORDE = AQITEM_ENCHANT
 Inst45Quest17ID4_HORDE = "92008"
 
-
 --------------- INST46 - Emerald Sanctum (ES) ----------- -- TurtleWOW 1.17.0
 
 --Quest 1 Alliance
@@ -5082,7 +5004,6 @@ Inst46Quest2Rewardtext = AQDiscription_REWARD..WHITE.."1"
 Inst46Quest2ITC1 = Itemc5;
 Inst46Quest2description1 = AQITEM_ITEM
 Inst46Quest2ID1 = "61445"
-
 
 --Quest 1 Horde
 Inst46Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"..AQDiscription_OR..WHITE.."2"..AQDiscription_OR..WHITE.."3"
@@ -5119,15 +5040,12 @@ Inst33Quest1ITC1 = Itemc5;
 Inst33Quest1description1 = AQITEM_RING
 Inst33Quest1ID1 = "20600"
 
-
 --Quest 1 Horde
 Inst33Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 --ITEM1
 Inst33Quest1ITC1_HORDE = Itemc5;
 Inst33Quest1description1_HORDE = AQITEM_RING
 Inst33Quest1ID1_HORDE = "20600"
-
-
 
 --------------- INST34 - Azuregos ---------------
 
@@ -5138,14 +5056,12 @@ Inst34Quest1ITC1 = Itemc5;
 Inst34Quest1description1 = AQITEM_QUIVER
 Inst34Quest1ID1 = "18714"
 
-
 --Quest 1 Horde
 Inst34Quest1Rewardtext_HORDE = AQDiscription_REWARD..WHITE.."1"
 --ITEM1
 Inst34Quest1ITC1_HORDE = Itemc5;
 Inst34Quest1description1_HORDE = AQITEM_QUIVER
 Inst34Quest1ID1_HORDE = "18714"
-
 
 --------------- INST35 - Lord Kazzak ---------------
 --
@@ -5239,7 +5155,6 @@ Inst36Quest16Rewardtext = AQNoReward
 --Quest 17 Alliance
 Inst36Quest17Rewardtext = AQNoReward
 
-
 --Quest 1 Horde
 Inst36Quest1Rewardtext_HORDE = AQNoReward
 
@@ -5315,8 +5230,6 @@ Inst36Quest16Rewardtext_HORDE = AQNoReward
 --Quest 17 Horde
 Inst36Quest17Rewardtext_HORDE = AQNoReward
 
-
-
 --------------- INST37 - Arathi Basin (AB) ---------------
 
 --Quest 1 Alliance
@@ -5331,7 +5244,6 @@ Inst37Quest3Rewardtext = AQDiscription_REWARD..WHITE.."1"
 Inst37Quest3ITC1 = Itemc2;
 Inst37Quest3description1 = AQITEM_TABARD
 Inst37Quest3ID1 = "20132"
-
 
 --Quest 1 Horde
 Inst37Quest1Rewardtext_HORDE = AQNoReward

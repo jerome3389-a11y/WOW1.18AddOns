@@ -15,7 +15,6 @@ local OPTIONS_FRAME_NAME = "MSBTFrameOptions";
 local FONT_SETTINGS_FRAME_NAME = "MSBTFontSettingsFrame";
 
 -- The name of the scroll area frames.
-local SCROLL_AREA_MOVER_FRAME_NAME = "MSBTScrollAreaMoverFrame";
 local SCROLL_AREA_MOVER_CONTROL_FRAME_NAME = "MSBTScrollAreaMoverControlFrame";
 local SCROLL_AREA_MOVER_INCOMING_FRAME_NAME = "MSBTScrollAreaMoverIncomingFrame";
 local SCROLL_AREA_MOVER_OUTGOING_FRAME_NAME = "MSBTScrollAreaMoverOutgoingFrame";
@@ -23,7 +22,6 @@ local SCROLL_AREA_MOVER_NOTIFICATION_FRAME_NAME = "MSBTScrollAreaMoverNotificati
 
 -- The name of the trigger configuration frame.
 local TRIGGER_CONFIGURATION_FRAME_NAME = "MSBTTriggerConfigFrame";
-
 
 -- The min and max font sizes allowed.
 local MIN_FONT_SIZE = 12;
@@ -54,13 +52,9 @@ local SUPPRESSION_ITEM_HEIGHT = 25;
 local SUPPRESSION_ITEMS_PER_PAGE = 11;
 
 -- Tab indices.
-local TAB_INDEX_GENERAL		= 1;
 local TAB_INDEX_INCOMING	= 2;
 local TAB_INDEX_OUTGOING	= 3;
 local TAB_INDEX_NOTIFICATION	= 4;
-local TAB_INDEX_TRIGGERS	= 5;
-local TAB_INDEX_SUPPRESSIONS	= 6;
-
 
 -------------------------------------------------------------------------------------
 -- Local variables.
@@ -73,7 +67,6 @@ local availableOutlinesInherit;
 -- Holds a table of available trigger events.
 local availableTriggerEvents = {};
 
-
 -------------------------------------------------------------------------------------
 -- Core event handlers.
 -------------------------------------------------------------------------------------
@@ -85,7 +78,6 @@ function MikSBTOpt.OnLoad()
  -- Register for the ADDON_LOADED event.
  this:RegisterEvent("ADDON_LOADED");
 end
-
 
 -- **********************************************************************************
 -- Called when the events we registered for occur.
@@ -105,7 +97,6 @@ function MikSBTOpt.OnEvent()
  end
 end
 
-
 -- **********************************************************************************
 -- Called when the mod is fully loaded (variables loaded).
 -- **********************************************************************************
@@ -119,7 +110,6 @@ function MikSBTOpt.Init()
 
  -- Set the trigger classes text
  getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. "TriggerClassesText"):SetText(MikSBTOpt.MSG_TRIGGER_APPLICABLE_CLASSES_LABEL);
-
 
  -- Initialize the dropdowns.
  MikSBTOpt.InitDropdowns();
@@ -139,20 +129,13 @@ function MikSBTOpt.Init()
  -- Initialize the events.
  MikSBTOpt.InitEvents();
 
-
-
-
-
  -- Populate the tabs and select the first one.
  MikSBTOpt.PopulateTabs();
  MikSBTOpt.TabOnClick(1);
 
-
-
  -- Change the state of the profile buttons correctly, and set the current profile label.
  MikSBTOpt.EnableDisableProfileButtons();
  getglobal(OPTIONS_FRAME_NAME .. "Tab1FrameCurrentProfileLabel"):SetText(MikSBTOpt.MSG_CURRENT_PROFILE_TEXT .. ": " .. MikSBT_Save.CurrentProfile);
-
 
  -- Setup the available trigger events.
  MikSBTOpt.SetupAvailableTriggerEvents();
@@ -163,7 +146,6 @@ function MikSBTOpt.Init()
  -- Insert the frame name into the UISpecialFrames array so it closes when the escape key is pressed.
  table.insert(UISpecialFrames, OPTIONS_FRAME_NAME);
 end
-
 
 -- **********************************************************************************
 -- Called when the options frame is shown.
@@ -186,7 +168,6 @@ function MikSBTOpt.OnShow()
   PlaySound("igCharacterInfoOpen");
  end
 end
-
 
 -- **********************************************************************************
 -- Called when the options frame is hidden.
@@ -215,7 +196,6 @@ function MikSBTOpt.OnHide()
  -- Hide the trigger config frame when the main frame is closed.
  getglobal(TRIGGER_CONFIGURATION_FRAME_NAME):Hide();
 end
-
 
 -- **********************************************************************************
 -- Called when one of the scroll areas is scrolled.
@@ -246,8 +226,6 @@ function MikSBTOpt.OnVerticalScroll()
  end
 end
 
-
-
 -------------------------------------------------------------------------------------
 -- Tab functions.
 -------------------------------------------------------------------------------------
@@ -273,7 +251,6 @@ function MikSBTOpt.PopulateTabs()
   end  
  end
 end
-
 
 -- **********************************************************************************
 -- Called when a tab is clicked.
@@ -307,8 +284,6 @@ function MikSBTOpt.TabOnClick(tab)
  -- Hide the trigger config frame.
  getglobal(TRIGGER_CONFIGURATION_FRAME_NAME):Hide();
 end
-
-
 
 -------------------------------------------------------------------------------------
 -- Dropdown functions.
@@ -344,13 +319,10 @@ function MikSBTOpt.InitDropdowns()
  availableScrollAreas["Outgoing"] = {Name=MikSBTOpt.TABS[TAB_INDEX_OUTGOING].Label};
  availableScrollAreas["Notification"] = {Name=MikSBTOpt.TABS[TAB_INDEX_NOTIFICATION].Label};
 
-
-
  -- Initialize the profile dropdown.
  local key = "Tab1FrameProfileDropdown";
  MikSBTOpt.SetupDropdown(OPTIONS_FRAME_NAME .. key, MikSBTOpt.DROPDOWNS[key].Label, MikSBTOpt.DROPDOWNS[key].Tooltip, MikSBTOpt.ProfileDropdownOnClick, availableProfiles, nil);
  MikSBTOpt.PopulateDropdown(OPTIONS_FRAME_NAME .. key, MikSBT_Save.CurrentProfile);
-
 
  -- Initialize the scroll area dropdown.
  key = "ScrollAreaDropdown";
@@ -379,7 +351,6 @@ function MikSBTOpt.InitDropdowns()
  UIDropDownMenu_SetWidth(240, getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. key));
 end
 
-
 -- **********************************************************************************
 -- Sets up a dropdown with the passed information.
 -- **********************************************************************************
@@ -400,7 +371,6 @@ function MikSBTOpt.SetupDropdown(frameName, label, tooltip, clickFunc, options, 
   UIDropDownMenu_Initialize(associatedFrame, MikSBTOpt.DropdownInit);
  end
 end
-
 
 -- **********************************************************************************
 -- Sets the dropdown's selected value for the passed frame name.  If a value is passed
@@ -445,7 +415,6 @@ function MikSBTOpt.PopulateDropdown(frameName, selectValue)
  end
 end
 
-
 -- **********************************************************************************
 -- Called when a drop down menu is initialized (shown).
 -- **********************************************************************************
@@ -485,7 +454,6 @@ function MikSBTOpt.DropdownInit()
  end
 end
 
-
 -- **********************************************************************************
 -- Called when one of the dropdown menu options is clicked.
 -- **********************************************************************************
@@ -503,7 +471,6 @@ function MikSBTOpt.DropdownOnClick(frameName)
  end
 end
 
-
 -- **********************************************************************************
 -- Called when one of the dropdown menu options on the font settings frame is clicked.
 -- **********************************************************************************
@@ -515,7 +482,6 @@ function MikSBTOpt.FontSettingsDropdownOnClick(frameName)
  MikSBTOpt.UpdateFontPreviews(); 
 end
 
-
 -- **********************************************************************************
 -- Called when one of the profile dropdown menu options is clicked.
 -- **********************************************************************************
@@ -526,7 +492,6 @@ function MikSBTOpt.ProfileDropdownOnClick(frameName)
  -- Enable and disable the load and delete profile buttons.
  MikSBTOpt.EnableDisableProfileButtons();
 end
-
 
 -- **********************************************************************************
 -- Called when one of the scroll area dropdown menu options is clicked.
@@ -557,7 +522,6 @@ function MikSBTOpt.TriggerTypeDropdownOnClick(frameName)
  MikSBTOpt.SetupVariableTriggerControls(getglobal(frameName):GetParent().TriggerKey, this.value == MikCEH.TRIGGERTYPE_SEARCH_PATTERN);
 end
 
-
 -- **********************************************************************************
 -- Called when the stance dropdown menu is clicked.
 -- **********************************************************************************
@@ -565,7 +529,6 @@ function MikSBTOpt.StanceDropdownOnClick(frameName)
  -- Set the selected dropdown option to the appropriate value.
  UIDropDownMenu_SetSelectedValue(getglobal(frameName), this.value);
 end
-
 
 -- **********************************************************************************
 -- This function refreshes the options for the profiles dropdown.
@@ -580,8 +543,6 @@ function MikSBTOpt.RefreshProfilesDropdown()
  -- Reset the available options for the profiles dropdown.
  getglobal(OPTIONS_FRAME_NAME .. "Tab1FrameProfileDropdown").menuOptions = availableProfiles;
 end
-
-
 
 -------------------------------------------------------------------------------------
 -- Checkbox functions.
@@ -629,7 +590,6 @@ function MikSBTOpt.InitCheckboxes()
  key = "Tab3FrameShowEventsCheckbox";	MikSBTOpt.SetupCheckbox(OPTIONS_FRAME_NAME .. key, MikSBTOpt.CHECKBOXES[key].Label, MikSBTOpt.CHECKBOXES[key].Tooltip, "DisplaySettings.Outgoing.Show");
  key = "Tab4FrameShowEventsCheckbox";	MikSBTOpt.SetupCheckbox(OPTIONS_FRAME_NAME .. key, MikSBTOpt.CHECKBOXES[key].Label, MikSBTOpt.CHECKBOXES[key].Tooltip, "DisplaySettings.Notification.Show");
 
-
  -- Initialize the trigger config class checkboxes.
  MikSBTOpt.SetupCheckbox(TRIGGER_CONFIGURATION_FRAME_NAME .. "AllClassesCheckbox", ALL, nil, nil);
  MikSBTOpt.SetupCheckbox(TRIGGER_CONFIGURATION_FRAME_NAME .. "DruidCheckbox", MikSBTOpt.MSG_CLASS_NAME_DRUID, nil, nil);
@@ -643,7 +603,6 @@ function MikSBTOpt.InitCheckboxes()
  MikSBTOpt.SetupCheckbox(TRIGGER_CONFIGURATION_FRAME_NAME .. "WarriorCheckbox", MikSBTOpt.MSG_CLASS_NAME_WARRIOR, nil, nil);
 
 end
-
 
 -- **********************************************************************************
 -- Sets up a checkbox with the passed information.
@@ -662,7 +621,6 @@ function MikSBTOpt.SetupCheckbox(frameName, label, tooltip, varPath)
   end
  end
 end
-
 
 -- **********************************************************************************
 -- Sets the checkbox's checked state for the passed frame name.  If a value is passed
@@ -696,7 +654,6 @@ function MikSBTOpt.PopulateCheckbox(frameName, isChecked)
   end
  end
 end
-
 
 -- **********************************************************************************
 -- Called when a checkbox is clicked.
@@ -772,7 +729,6 @@ function MikSBTOpt.CheckboxOnClick()
  end
 end
 
-
 -- **********************************************************************************
 -- Called when an enable trigger checkbox is clicked.
 -- **********************************************************************************
@@ -791,7 +747,6 @@ function MikSBTOpt.EnableTriggerCheckboxOnClick()
  -- Reregister all of the triggers.
  MikSBT.RegisterTriggers();
 end
-
 
 -- **********************************************************************************
 -- Called when a checkbox in the font settings area is clicked.
@@ -836,7 +791,6 @@ function MikSBTOpt.FontSettingsCheckboxOnClick()
  MikSBTOpt.UpdateFontPreviews();
 end
 
-
 -------------------------------------------------------------------------------------
 -- Slider functions.
 -------------------------------------------------------------------------------------
@@ -856,7 +810,6 @@ function MikSBTOpt.InitSliders()
  key = "ThresholdSlider";
  MikSBTOpt.SetupSlider(TRIGGER_CONFIGURATION_FRAME_NAME .. key, MikSBTOpt.SLIDERS[key].Label, MikSBTOpt.SLIDERS[key].Tooltip, 1, 100, 1, nil);
 end
-
 
 -- **********************************************************************************
 -- Sets up a slider with the passed data.
@@ -878,7 +831,6 @@ function MikSBTOpt.SetupSlider(frameName, label, tooltip, minValue, maxValue, st
   associatedSliderFrame:SetValueStep(step);
  end
 end
-
 
 -- **********************************************************************************
 -- Sets the slider's value for the passed frame name.  If a value is passed
@@ -912,7 +864,6 @@ function MikSBTOpt.PopulateSlider(frameName, sliderValue)
  end
 end
 
-
 -- **********************************************************************************
 -- Called when a slider values changes.
 -- **********************************************************************************
@@ -927,7 +878,6 @@ function MikSBTOpt.SliderOnValueChanged()
  end
 end
 
-
 -- **********************************************************************************
 -- Called when a font settings slider values changes.
 -- **********************************************************************************
@@ -938,7 +888,6 @@ function MikSBTOpt.FontSettingsSliderOnValueChanged()
  -- Update the font previews.
  MikSBTOpt.UpdateFontPreviews();
 end
-
 
 -- **********************************************************************************
 -- Called when the scroll area mover control slider value changes.
@@ -958,7 +907,6 @@ function MikSBTOpt.ScrollAreaMoverControlSliderOnValueChanged()
  MikSBTOpt.RepositionScrollAreaMoverFrames();
 end
 
-
 -------------------------------------------------------------------------------------
 -- Button Functions.
 -------------------------------------------------------------------------------------
@@ -974,13 +922,11 @@ function MikSBTOpt.InitButtons()
  key = "Tab3FrameEditFontSettingsButton";		MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, MikSBTOpt.BUTTONS[key].Label, MikSBTOpt.BUTTONS[key].Tooltip);
  key = "Tab4FrameEditFontSettingsButton";		MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, MikSBTOpt.BUTTONS[key].Label, MikSBTOpt.BUTTONS[key].Tooltip);
 
-
  -- Initialize the profile manipulation buttons.
  key = "Tab1FrameLoadProfileButton";		MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, MikSBTOpt.BUTTONS[key].Label, MikSBTOpt.BUTTONS[key].Tooltip);
  key = "Tab1FrameDeleteProfileButton";		MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, MikSBTOpt.BUTTONS[key].Label, MikSBTOpt.BUTTONS[key].Tooltip);
  key = "Tab1FrameResetProfileButton";		MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, MikSBTOpt.BUTTONS[key].Label, MikSBTOpt.BUTTONS[key].Tooltip);
  key = "Tab1FrameCreateProfileButton";		MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, MikSBTOpt.BUTTONS[key].Label, MikSBTOpt.BUTTONS[key].Tooltip);
-
 
  -- Initialize the configure scroll area buttons for incoming, outgoing, and notification.
  key = "Tab2FrameConfigureScrollAreaButton";
@@ -989,7 +935,6 @@ function MikSBTOpt.InitButtons()
  MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, commonLabel, commonTooltip);
  key = "Tab3FrameConfigureScrollAreaButton";		MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, commonLabel, commonTooltip);
  key = "Tab4FrameConfigureScrollAreaButton";		MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, commonLabel, commonTooltip);
-
 
  -- Initialize the scroll area mover buttons.
  key = "PreviewButton";		MikSBTOpt.SetupButton(SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. key, MikSBTOpt.BUTTONS[key].Label, MikSBTOpt.BUTTONS[key].Tooltip);
@@ -1007,7 +952,6 @@ function MikSBTOpt.InitButtons()
  key = "Tab6FrameAddSuppressionButton";	MikSBTOpt.SetupButton(OPTIONS_FRAME_NAME .. key, MikSBTOpt.BUTTONS[key].Label, MikSBTOpt.BUTTONS[key].Tooltip);
 end
 
-
 -- **********************************************************************************
 -- Sets up a button with the passed data.
 -- **********************************************************************************
@@ -1023,7 +967,6 @@ function MikSBTOpt.SetupButton(frameName, label, tooltip)
   associatedFrame:SetWidth(associatedFrame:GetTextWidth() + 40);
  end
 end
-
 
 -- **********************************************************************************
 -- Called when a button is clicked.
@@ -1057,7 +1000,6 @@ function MikSBTOpt.ButtonOnClick()
   getglobal(FONT_SETTINGS_FRAME_NAME .. "Title"):SetText(MikSBTOpt.TABS[TAB_INDEX_INCOMING].Label);
   MikSBTOpt.ShowScrollAreaFontSettings("Incoming");
 
-
  -- Edit outgoing font settings button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab3FrameEditFontSettingsButton") then
   -- Hide the event message editbox if it's shown.
@@ -1069,7 +1011,6 @@ function MikSBTOpt.ButtonOnClick()
   fontSettingsFrame:Raise();
   getglobal(FONT_SETTINGS_FRAME_NAME .. "Title"):SetText(MikSBTOpt.TABS[TAB_INDEX_OUTGOING].Label);
   MikSBTOpt.ShowScrollAreaFontSettings("Outgoing");
-
 
  -- Edit notification font settings button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab4FrameEditFontSettingsButton") then
@@ -1083,7 +1024,6 @@ function MikSBTOpt.ButtonOnClick()
   getglobal(FONT_SETTINGS_FRAME_NAME .. "Title"):SetText(MikSBTOpt.TABS[TAB_INDEX_NOTIFICATION].Label);
   MikSBTOpt.ShowScrollAreaFontSettings("Notification");
 
-
  -- Load profile button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab1FrameLoadProfileButton") then
   -- Select the appropriate profile and update the current profile label.
@@ -1095,7 +1035,6 @@ function MikSBTOpt.ButtonOnClick()
 
   -- Repopulate the options.
   MikSBTOpt.PopulateProfileOptions();
-
 
  -- Delete profile button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab1FrameDeleteProfileButton") then
@@ -1123,7 +1062,6 @@ function MikSBTOpt.ButtonOnClick()
   -- Repopulate the options.
   MikSBTOpt.PopulateProfileOptions();
 
-
  -- Create profile button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab1FrameCreateProfileButton") then
   local profileNameEditbox = getglobal(OPTIONS_FRAME_NAME .. "Tab1FrameNewProfileNameEditbox");
@@ -1149,42 +1087,35 @@ function MikSBTOpt.ButtonOnClick()
    getglobal(TRIGGER_CONFIGURATION_FRAME_NAME):Hide();
   end
 
-
  -- Configure incoming scroll area button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab2FrameConfigureScrollAreaButton") then
   -- Setup and show the scroll area mover frames.
   MikSBTOpt.ShowScrollAreaMoverFrames("Incoming");
-
 
  -- Configure outgoing scroll area button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab3FrameConfigureScrollAreaButton") then
   -- Setup and show the scroll area mover frames.
   MikSBTOpt.ShowScrollAreaMoverFrames("Outgoing");
 
-
  -- Configure notification scroll area button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab4FrameConfigureScrollAreaButton") then
   -- Setup and show the scroll area mover frames.
   MikSBTOpt.ShowScrollAreaMoverFrames("Notification");
-
 
  -- Scroll area mover preview button.
  elseif (this:GetName() == SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. "PreviewButton") then
   -- Preview a test message in the new position.
   MikSBTOpt.ScrollAreaMoverPreviewOnClick();
 
-
  -- Scroll area mover save button.
  elseif (this:GetName() == SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. "SaveButton") then
   -- Save the new position for the scroll area.
   MikSBTOpt.ScrollAreaMoverSaveOnClick();
 
-
  -- Scroll area mover cancel button.
  elseif (this:GetName() == SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. "CancelButton") then
   -- Cancel the scroll area movement.
   MikSBTOpt.ScrollAreaMoverCancelOnClick();
-
 
  -- Incoming event font settings button.
  elseif (this:GetParent().EventArea == "Incoming") then
@@ -1217,7 +1148,6 @@ function MikSBTOpt.ButtonOnClick()
    MikSBTOpt.ShowEventFontSettings("Outgoing", this:GetParent().EventType);
   end
 
-
  -- Notification event font settings button.
  elseif (this:GetParent().EventArea == "Notification") then
   -- Hide the event message editbox if it's shown.
@@ -1233,7 +1163,6 @@ function MikSBTOpt.ButtonOnClick()
    MikSBTOpt.ShowEventFontSettings("Notification", this:GetParent().EventType);
   end
 
-
  -- Add trigger button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab5FrameAddTriggerButton") then
   -- Hide the trigger configuration frame.
@@ -1241,7 +1170,6 @@ function MikSBTOpt.ButtonOnClick()
 
   -- Add a new trigger.
   MikSBTOpt.AddNewTrigger();
-
 
  -- Trigger event font settings button.
  elseif (this:GetParent().EventArea == "Trigger" and string.find(this:GetName(), "EditFontSettingsButton")) then
@@ -1258,7 +1186,6 @@ function MikSBTOpt.ButtonOnClick()
    MikSBTOpt.ShowTriggerFontSettings(this:GetParent().TriggerKey);
   end 
 
-
  -- Trigger edit config button.
  elseif (this:GetParent().EventArea == "Trigger" and string.find(this:GetName(), "EditTriggerSettingsButton")) then
   -- Hide the trigger event message editbox if it's shown.
@@ -1273,7 +1200,6 @@ function MikSBTOpt.ButtonOnClick()
    MikSBTOpt.ShowTriggerConfig(this:GetParent().TriggerKey);
   end 
 
-
  -- Delete trigger button.
  elseif (string.find(this:GetName(), "DeleteTriggerButton")) then
   -- Hide the trigger event message editbox if it's shown.
@@ -1287,7 +1213,6 @@ function MikSBTOpt.ButtonOnClick()
    MikSBTOpt.DeleteTrigger(this:GetParent().TriggerKey);
   end
 
-
  -- Save trigger config button.
  elseif (this:GetName() == TRIGGER_CONFIGURATION_FRAME_NAME .. "SaveTriggerButton") then
   -- Save the trigger config and hide the frame.
@@ -1298,7 +1223,6 @@ function MikSBTOpt.ButtonOnClick()
  elseif (this:GetName() == TRIGGER_CONFIGURATION_FRAME_NAME .. "CancelTriggerButton") then
   -- Hide the frame.
   getglobal(TRIGGER_CONFIGURATION_FRAME_NAME):Hide();
-
 
  -- Add suppression button.
  elseif (this:GetName() == OPTIONS_FRAME_NAME .. "Tab6FrameAddSuppressionButton") then
@@ -1322,9 +1246,6 @@ function MikSBTOpt.ButtonOnClick()
 
  end
 end
-
-
-
 
 -- **********************************************************************************
 -- This function will enable and disable the load and delete profile
@@ -1350,7 +1271,6 @@ function MikSBTOpt.EnableDisableProfileButtons()
  end
 end
 
-
 -------------------------------------------------------------------------------------
 -- Editbox Functions.
 -------------------------------------------------------------------------------------
@@ -1373,7 +1293,6 @@ function MikSBTOpt.InitEditboxes()
  key = "SearchPattern2Editbox";	MikSBTOpt.SetupEditbox(TRIGGER_CONFIGURATION_FRAME_NAME .. key, MikSBTOpt.EDITBOXES[key].Label, MikSBTOpt.EDITBOXES[key].Tooltip, nil);
 end
 
-
 -- **********************************************************************************
 -- Sets up an editbox with the passed data.
 -- **********************************************************************************
@@ -1389,7 +1308,6 @@ function MikSBTOpt.SetupEditbox(frameName, label, tooltip, varPath)
   getglobal(frameName .. "Label"):SetText(label);
  end
 end
-
 
 -- **********************************************************************************
 -- Sets the editbox's text for the passed frame name.  If a value is passed
@@ -1419,7 +1337,6 @@ function MikSBTOpt.PopulateEditbox(frameName, editboxValue)
  end
 end
 
-
 -- **********************************************************************************
 -- Called when the text changes in an edit box.
 -- **********************************************************************************
@@ -1439,7 +1356,6 @@ function MikSBTOpt.EditboxOnTextChanged()
    createProfileButton:Disable();
   end
 
-
  -- Scroll Area X Offset.
  elseif (this:GetName() == SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. "XOffsetEditbox") then
   -- Get the number in the x offset editbox and make sure it's valid.
@@ -1448,7 +1364,6 @@ function MikSBTOpt.EditboxOnTextChanged()
    MikSBTOpt.SaveScrollAreaControlsToCurrentSettings();
    MikSBTOpt.RepositionScrollAreaMoverFrames();   
   end
-
 
  -- Scroll Area Y Offset.
  elseif (this:GetName() == SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. "YOffsetEditbox") then
@@ -1459,7 +1374,6 @@ function MikSBTOpt.EditboxOnTextChanged()
    MikSBTOpt.RepositionScrollAreaMoverFrames();   
   end
 
-
  else
   -- Check if there is an associated variable path and set it to the correct value.
   if (this.associatedVarPath) then
@@ -1468,10 +1382,6 @@ function MikSBTOpt.EditboxOnTextChanged()
   end
  end
 end
-
-
-
-
 
 -------------------------------------------------------------------------------------
 -- Color swatch functions.
@@ -1489,7 +1399,6 @@ function MikSBTOpt.SetupColorSwatch(frameName, tooltip, varPath)
   associatedFrame.associatedVarPath = varPath;
  end
 end
-
 
 -- **********************************************************************************
 -- Sets the color swatch's color for the passed frame name.  If color values are
@@ -1538,7 +1447,6 @@ function MikSBTOpt.PopulateColorSwatch(frameName, colorR, colorG, colorB)
  end
 end
 
-
 -- **********************************************************************************
 -- Called when on of the color swatches for an event is clicked.
 -- **********************************************************************************
@@ -1560,7 +1468,6 @@ function MikSBTOpt.ColorSwatchOnClick()
  end
 end
 
-
 -- **********************************************************************************
 -- Caled when a color is selected for an event in the color picker dialog.
 -- **********************************************************************************
@@ -1578,7 +1485,6 @@ function MikSBTOpt.ColorSwatchSetColor()
   end
  end
 
-
  -- Check if the color swatch has an associated variable path.
  if (ColorPickerFrame.associatedVarPath) then
   -- Update current profile data.
@@ -1587,7 +1493,6 @@ function MikSBTOpt.ColorSwatchSetColor()
   MikSBT.SetOptionFromVarPath(ColorPickerFrame.associatedVarPath .. ".b", b);
  end 
 end
-
 
 -- **********************************************************************************
 -- Called when the color picker dialog is canceled.
@@ -1611,8 +1516,6 @@ function MikSBTOpt.ColorSwatchCancel(previousValues)
   MikSBT.SetOptionFromVarPath(ColorPickerFrame.associatedVarPath .. ".b", previousValues.b);
  end
 end
-
-
 
 -------------------------------------------------------------------------------------
 -- Event settings functions.
@@ -1665,7 +1568,6 @@ function MikSBTOpt.InitEvents()
  index = 37;	evtData[index].EventType = "MSBT_EVENTTYPE_INCOMING_PET_HEAL";
  index = 38;	evtData[index].EventType = "MSBT_EVENTTYPE_INCOMING_PET_HOT";
 
-
  evtData = MikSBTOpt.OUTGOING_EVENTS;
  index = 1;		evtData[index].EventType = "MSBT_EVENTTYPE_OUTGOING_DAMAGE";
  index = 2;		evtData[index].EventType = "MSBT_EVENTTYPE_OUTGOING_MISS";
@@ -1706,7 +1608,6 @@ function MikSBTOpt.InitEvents()
  index = 37;	evtData[index].EventType = "MSBT_EVENTTYPE_OUTGOING_PET_SPELL_IMMUNE";
  index = 38;	evtData[index].EventType = "MSBT_EVENTTYPE_OUTGOING_PET_SPELL_EVADE";
 
-
  evtData = MikSBTOpt.NOTIFICATION_EVENTS;
  index = 1;		evtData[index].EventType = "MSBT_EVENTTYPE_NOTIFICATION_DEBUFF";
  index = 2;		evtData[index].EventType = "MSBT_EVENTTYPE_NOTIFICATION_BUFF";
@@ -1726,7 +1627,6 @@ function MikSBTOpt.InitEvents()
  index = 16;	evtData[index].EventType = "MSBT_EVENTTYPE_NOTIFICATION_PC_KILLING_BLOW";
  index = 17;	evtData[index].EventType = "MSBT_EVENTTYPE_NOTIFICATION_NPC_KILLING_BLOW";
 end
-
 
 -- **********************************************************************************
 -- This function populates the incoming event settings.
@@ -1769,7 +1669,6 @@ function MikSBTOpt.PopulateIncomingEventSettings()
     objEventSettings.FontFrameTitle = evtData.Label;
     objEventSettings.EventArea = "Incoming";
 
-
     -- Setup the color swatch and populate it.
     MikSBTOpt.SetupColorSwatch(objEventSettings:GetName() .. "ColorSwatch", MikSBTOpt.MSG_EVENT_COLOR_SWATCH_TOOLTIP, "EventSettings." .. objEventSettings.EventType .. ".FontSettings.Color");
     MikSBTOpt.PopulateColorSwatch(objEventSettings:GetName() .. "ColorSwatch");
@@ -1777,7 +1676,6 @@ function MikSBTOpt.PopulateIncomingEventSettings()
     -- Setup and populate the event settings show checkbox.
     MikSBTOpt.SetupCheckbox(objEventSettings:GetName() .. "ShowEventCheckbox", evtData.Label, evtData.Tooltips.ShowCheckbox, "EventSettings." .. objEventSettings.EventType .. ".Show");
     MikSBTOpt.PopulateCheckbox(objEventSettings:GetName() .. "ShowEventCheckbox");
-
 
     -- Set the message label to the appropriate text and the editbox's tooltip.
     local objMessageLabel = getglobal(objEventSettings:GetName() .. "MessageLabel");
@@ -1804,7 +1702,6 @@ function MikSBTOpt.PopulateIncomingEventSettings()
  end
  
 end
-
 
 -- **********************************************************************************
 -- This function populates the outgoing event settings.
@@ -1847,7 +1744,6 @@ function MikSBTOpt.PopulateOutgoingEventSettings()
     objEventSettings.FontFrameTitle = evtData.Label;
     objEventSettings.EventArea = "Outgoing";
 
-
     -- Setup the color swatch and populate it.
     MikSBTOpt.SetupColorSwatch(objEventSettings:GetName() .. "ColorSwatch", MikSBTOpt.MSG_EVENT_COLOR_SWATCH_TOOLTIP, "EventSettings." .. objEventSettings.EventType .. ".FontSettings.Color");
     MikSBTOpt.PopulateColorSwatch(objEventSettings:GetName() .. "ColorSwatch");
@@ -1855,7 +1751,6 @@ function MikSBTOpt.PopulateOutgoingEventSettings()
     -- Setup and populate the event settings show checkbox.
     MikSBTOpt.SetupCheckbox(objEventSettings:GetName() .. "ShowEventCheckbox", evtData.Label, evtData.Tooltips.ShowCheckbox, "EventSettings." .. objEventSettings.EventType .. ".Show");
     MikSBTOpt.PopulateCheckbox(objEventSettings:GetName() .. "ShowEventCheckbox");
-
 
     -- Set the message label to the appropriate text and the editbox's tooltip.
     local objMessageLabel = getglobal(objEventSettings:GetName() .. "MessageLabel");
@@ -1882,7 +1777,6 @@ function MikSBTOpt.PopulateOutgoingEventSettings()
  end
  
 end
-
 
 -- **********************************************************************************
 -- This function populates the notification event settings.
@@ -1925,7 +1819,6 @@ function MikSBTOpt.PopulateNotificationEventSettings()
     objEventSettings.FontFrameTitle = evtData.Label;
     objEventSettings.EventArea = "Outgoing";
 
-
     -- Setup the color swatch and populate it.
     MikSBTOpt.SetupColorSwatch(objEventSettings:GetName() .. "ColorSwatch", MikSBTOpt.MSG_EVENT_COLOR_SWATCH_TOOLTIP, "EventSettings." .. objEventSettings.EventType .. ".FontSettings.Color");
     MikSBTOpt.PopulateColorSwatch(objEventSettings:GetName() .. "ColorSwatch");
@@ -1933,7 +1826,6 @@ function MikSBTOpt.PopulateNotificationEventSettings()
     -- Setup and populate the event settings show checkbox.
     MikSBTOpt.SetupCheckbox(objEventSettings:GetName() .. "ShowEventCheckbox", evtData.Label, evtData.Tooltips.ShowCheckbox, "EventSettings." .. objEventSettings.EventType .. ".Show");
     MikSBTOpt.PopulateCheckbox(objEventSettings:GetName() .. "ShowEventCheckbox");
-
 
     -- Set the message label to the appropriate text and the editbox's tooltip.
     local objMessageLabel = getglobal(objEventSettings:GetName() .. "MessageLabel");
@@ -1951,8 +1843,6 @@ function MikSBTOpt.PopulateNotificationEventSettings()
     MikSBTOpt.PopulateCheckbox(objEventSettings:GetName() .. "StickyEventCheckbox");
     getglobal(objEventSettings:GetName() .. "StickyEventCheckbox"):Show();
 
-
-
     -- Setup the edit font settings button for the event.
     MikSBTOpt.SetupButton(objEventSettings:GetName() .. "EditFontSettingsButton", MikSBTOpt.MSG_EVENT_EDIT_FONT_SETTINGS_BUTTON_LABEL, MikSBTOpt.MSG_EVENT_EDIT_FONT_SETTINGS_BUTTON_TOOLTIP);
 
@@ -1963,7 +1853,6 @@ function MikSBTOpt.PopulateNotificationEventSettings()
  end
  
 end
-
 
 -- **********************************************************************************
 -- This function populates the trigger event settings.
@@ -2002,7 +1891,6 @@ function MikSBTOpt.PopulateTriggerEventSettings()
     objTriggerEventSettings.FontFrameTitle = triggerSettings.EventSettings.Message;
     objTriggerEventSettings.EventArea = "Trigger";
 
-
     -- Setup the color swatch and populate it.
     MikSBTOpt.SetupColorSwatch(objTriggerEventSettings:GetName() .. "ColorSwatch", MikSBTOpt.MSG_EVENT_COLOR_SWATCH_TOOLTIP, "Triggers." .. triggerKey .. ".EventSettings.FontSettings.Color");
     MikSBTOpt.PopulateColorSwatch(objTriggerEventSettings:GetName() .. "ColorSwatch");
@@ -2012,7 +1900,6 @@ function MikSBTOpt.PopulateTriggerEventSettings()
     MikSBTOpt.SetupCheckbox(objTriggerEventSettings:GetName() .. "EnableTriggerCheckbox", nil, MikSBTOpt.MSG_TRIGGER_ENABLE_TOOLTIP, "Triggers." .. triggerKey .. ".EventSettings.Show");
     MikSBTOpt.PopulateCheckbox(objTriggerEventSettings:GetName() .. "EnableTriggerCheckbox");
 
-
     -- Set the message label to the appropriate text and the editbox's tooltip.
     local objMessageLabel = getglobal(objTriggerEventSettings:GetName() .. "MessageLabel");
     if (objMessageLabel) then
@@ -2021,7 +1908,6 @@ function MikSBTOpt.PopulateTriggerEventSettings()
      objMessageLabel:SetText(triggerSettings.EventSettings.Message);
     end
     objTriggerEventSettings.EditboxTooltip = MikSBTOpt.MSG_TRIGGER_MESSAGE_EDITBOX_TOOLTIP;
-
 
     -- Setup the sticky checkbox for the trigger event settings and populate it.
     MikSBTOpt.SetupCheckbox(objTriggerEventSettings:GetName() .. "StickyEventCheckbox", nil, MikSBTOpt.MSG_TRIGGER_STICKY_CHECKBOX_TOOLTIP, "Triggers." .. triggerKey .. ".EventSettings.IsSticky");
@@ -2043,7 +1929,6 @@ function MikSBTOpt.PopulateTriggerEventSettings()
  end
  
 end
-
 
 -- **********************************************************************************
 -- This function populates the suppression settings.
@@ -2082,7 +1967,6 @@ function MikSBTOpt.PopulateSuppressionSettings()
     MikSBTOpt.SetupCheckbox(objSuppressionItemSettings:GetName() .. "EnableSuppressionCheckbox", nil, MikSBTOpt.MSG_SUPPRESSION_ENABLE_TOOLTIP, "Suppressions." .. suppressionKey .. ".Enabled");
     MikSBTOpt.PopulateCheckbox(objSuppressionItemSettings:GetName() .. "EnableSuppressionCheckbox");
 
-
     -- Set the message label to the appropriate text and the editbox's tooltip.
     local objMessageLabel = getglobal(objSuppressionItemSettings:GetName() .. "MessageLabel");
     if (objMessageLabel) then
@@ -2091,7 +1975,6 @@ function MikSBTOpt.PopulateSuppressionSettings()
      objMessageLabel:SetText(suppressionSettings.SearchPattern);
     end
     objSuppressionItemSettings.EditboxTooltip = MikSBTOpt.MSG_SUPPRESSION_MESSAGE_EDITBOX_TOOLTIP;
-
 
     -- Setup the delete suppression button for the item.
     MikSBTOpt.SetupButton(objSuppressionItemSettings:GetName() .. "DeleteSuppressionButton", "X", MikSBTOpt.MSG_SUPPRESSION_DELETE_SUPPRESSION_BUTTON_TOOLTIP);
@@ -2102,7 +1985,6 @@ function MikSBTOpt.PopulateSuppressionSettings()
   end
  end
 end
-
 
 -- **********************************************************************************
 -- Returns the number of triggers defined.
@@ -2120,7 +2002,6 @@ function MikSBTOpt.CountTriggers()
  return numTriggers;
 end
 
-
 -- **********************************************************************************
 -- Returns the number of suppressions defined.
 -- **********************************************************************************
@@ -2136,8 +2017,6 @@ function MikSBTOpt.CountSuppressions()
  -- Return the number of suppressions.
  return numSuppressions;
 end
-
-
 
 -- **********************************************************************************
 -- Returns the trigger settings for the passed trigger number.
@@ -2159,7 +2038,6 @@ function MikSBTOpt.GetTriggerSettings(triggerNumber)
  return nil;
 end
 
-
 -- **********************************************************************************
 -- Returns the suppression settings for the passed suppression number.
 -- **********************************************************************************
@@ -2179,7 +2057,6 @@ function MikSBTOpt.GetSuppressionSettings(suppressionNumber)
 
  return nil;
 end
-
 
 -- **********************************************************************************
 -- Called when one of the event message labels is clicked.
@@ -2210,7 +2087,6 @@ function MikSBTOpt.EventMessageLabelOnClick()
   objEditbox.ClickedLabelFrameName = labelFrameName;
   objEditbox.PreviousText = objLabel:GetText();
 
-
   -- Setup the event setting editbox and populate it.
   MikSBTOpt.SetupEditbox(editboxFrameName, nil, MikSBTOpt.MSG_EVENT_MESSAGE_EDITBOX_TOOLTIP_PREFIX .. objEventSettings.EditboxTooltip, "EventSettings." .. objEventSettings.EventType .. ".Message");
   MikSBTOpt.PopulateEditbox(editboxFrameName);
@@ -2219,7 +2095,6 @@ function MikSBTOpt.EventMessageLabelOnClick()
   objEditbox:SetFocus();
  end
 end
-
 
 -- **********************************************************************************
 -- Called when one of the trigger message labels is clicked.
@@ -2250,7 +2125,6 @@ function MikSBTOpt.TriggerMessageLabelOnClick()
   objEditbox.ClickedLabelFrameName = labelFrameName;
   objEditbox.PreviousText = objLabel:GetText();
 
-
   -- Setup the event setting editbox and populate it.
   MikSBTOpt.SetupEditbox(editboxFrameName, nil, objTriggerEventSettings.EditboxTooltip, "Triggers." .. objTriggerEventSettings.TriggerKey .. ".EventSettings.Message");
   MikSBTOpt.PopulateEditbox(editboxFrameName);
@@ -2259,7 +2133,6 @@ function MikSBTOpt.TriggerMessageLabelOnClick()
   objEditbox:SetFocus();
  end
 end
-
 
 -- **********************************************************************************
 -- Called when one of the suppression message labels is clicked.
@@ -2290,7 +2163,6 @@ function MikSBTOpt.SuppressionMessageLabelOnClick()
   objEditbox.ClickedLabelFrameName = labelFrameName;
   objEditbox.PreviousText = objLabel:GetText();
 
-
   -- Setup the event setting editbox and populate it.
   MikSBTOpt.SetupEditbox(editboxFrameName, nil, objSuppressionSettings.EditboxTooltip, "Suppressions." .. objSuppressionSettings.SuppressionKey .. ".SearchPattern");
   MikSBTOpt.PopulateEditbox(editboxFrameName);
@@ -2299,7 +2171,6 @@ function MikSBTOpt.SuppressionMessageLabelOnClick()
   objEditbox:SetFocus();
  end
 end
-
 
 -- **********************************************************************************
 -- Hides the message editbox.
@@ -2312,8 +2183,6 @@ function MikSBTOpt.HideMessageEditbox(editboxFrameName)
  end
 end
 
-
-
 -------------------------------------------------------------------------------------
 -- Font settings functions.
 -------------------------------------------------------------------------------------
@@ -2324,7 +2193,6 @@ end
 function MikSBTOpt.ShowMasterFontSettings()
  -- Show the crit font settings controls.
  MikSBTOpt.ShowCritFontControls();
-
 
  -- Setup the normal font dropdown.
  local key = "FontDropdown";
@@ -2346,7 +2214,6 @@ function MikSBTOpt.ShowMasterFontSettings()
  MikSBTOpt.SetupDropdown(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.DROPDOWNS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["Master"].OutlineCrit, MikSBTOpt.FontSettingsDropdownOnClick, MikSBT.AVAILABLE_OUTLINES, "MasterFontSettings.Crit.OutlineIndex");
  MikSBTOpt.PopulateDropdown(FONT_SETTINGS_FRAME_NAME .. key);
 
-
  -- Setup the normal font size slider.
  key = "FontSizeSlider";
  MikSBTOpt.SetupSlider(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.SLIDERS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["Master"].FontSize, MIN_FONT_SIZE, MAX_FONT_SIZE, 2, "MasterFontSettings.Normal.FontSize");
@@ -2366,14 +2233,12 @@ function MikSBTOpt.ShowMasterFontSettings()
  getglobal(FONT_SETTINGS_FRAME_NAME .. "FontSizeSlider"):Show();
  getglobal(FONT_SETTINGS_FRAME_NAME .. "FontSizeCritSlider"):Show();
 
-
  -- Show the font settings frame.
  getglobal(FONT_SETTINGS_FRAME_NAME):Show();
 
  -- Update the font previews.
  MikSBTOpt.UpdateFontPreviews();
 end
-
 
 -- **********************************************************************************
 -- Show blizzard font settings.
@@ -2400,7 +2265,6 @@ function MikSBTOpt.ShowBlizzardFontSettings()
  -- Show the font size and crit size sliders.
  getglobal(FONT_SETTINGS_FRAME_NAME .. "FontSizeSlider"):Hide();
 
-
  -- Show the font settings frame.
  getglobal(FONT_SETTINGS_FRAME_NAME):Show();
 
@@ -2408,7 +2272,6 @@ function MikSBTOpt.ShowBlizzardFontSettings()
  MikSBTOpt.UpdateFontPreviews();
  MikSBT.Print("Restart the game or disconnect to apply Game Damage font.", 1, 0, 0)
 end
-
 
 -- **********************************************************************************
 -- Show scroll area font settings .
@@ -2425,10 +2288,8 @@ function MikSBTOpt.ShowScrollAreaFontSettings(scrollArea)
  fontSettingsFrame.InheritedOutlineCritIndex = MikSBT.GetOptionFromVarPath("MasterFontSettings.Crit.OutlineIndex");
  fontSettingsFrame.InheritedFontSizeCrit = MikSBT.GetOptionFromVarPath("MasterFontSettings.Crit.FontSize");
 
-
  -- Show the crit font settings controls.
  MikSBTOpt.ShowCritFontControls();
-
 
  -- Setup the normal font dropdown.
  local key = "FontDropdown";
@@ -2450,8 +2311,6 @@ function MikSBTOpt.ShowScrollAreaFontSettings(scrollArea)
  MikSBTOpt.SetupDropdown(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.DROPDOWNS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["ScrollArea"].OutlineCrit, MikSBTOpt.FontSettingsDropdownOnClick, availableOutlinesInherit, "DisplaySettings." .. scrollArea .. ".FontSettings.Crit.OutlineIndex");
  MikSBTOpt.PopulateDropdown(FONT_SETTINGS_FRAME_NAME .. key);
 
-
-
  -- Show the inherit font size and crit font size checkboxes.
  getglobal(FONT_SETTINGS_FRAME_NAME .. "InheritFontSizeCheckbox"):Show();
  getglobal(FONT_SETTINGS_FRAME_NAME .. "InheritFontSizeCritCheckbox"):Show();
@@ -2465,7 +2324,6 @@ function MikSBTOpt.ShowScrollAreaFontSettings(scrollArea)
  key = "InheritFontSizeCritCheckbox";
  MikSBTOpt.SetupCheckbox(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.CHECKBOXES[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["ScrollArea"].InheritFontSizeCrit, "DisplaySettings." .. scrollArea .. ".FontSettings.Crit.FontSize");
 
-
  -- Setup the normal font size slider.
  key = "FontSizeSlider";
  MikSBTOpt.SetupSlider(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.SLIDERS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["ScrollArea"].FontSize, MIN_FONT_SIZE, MAX_FONT_SIZE, 2, "DisplaySettings." .. scrollArea .. ".FontSettings.Normal.FontSize");
@@ -2473,7 +2331,6 @@ function MikSBTOpt.ShowScrollAreaFontSettings(scrollArea)
  -- Setup the crit font size slider.
  key = "FontSizeCritSlider";
  MikSBTOpt.SetupSlider(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.SLIDERS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["ScrollArea"].FontSizeCrit, MIN_FONT_SIZE, MAX_FONT_SIZE, 2, "DisplaySettings." .. scrollArea .. ".FontSettings.Crit.FontSize");
-
 
  -- Check if the normal font size is inherited.
  if (MikSBT.GetOptionFromVarPath("DisplaySettings." .. scrollArea .. ".FontSettings.Normal.FontSize") == 0) then
@@ -2489,7 +2346,6 @@ function MikSBTOpt.ShowScrollAreaFontSettings(scrollArea)
   MikSBTOpt.PopulateSlider(FONT_SETTINGS_FRAME_NAME .. "FontSizeSlider");
  end
 
-
  -- Check if the critical font size is inherited.
  if (MikSBT.GetOptionFromVarPath("DisplaySettings." .. scrollArea .. ".FontSettings.Crit.FontSize") == 0) then
   -- Check the inherited checkbox and hide the slider.
@@ -2504,14 +2360,12 @@ function MikSBTOpt.ShowScrollAreaFontSettings(scrollArea)
   MikSBTOpt.PopulateSlider(FONT_SETTINGS_FRAME_NAME .. "FontSizeCritSlider");
  end
 
-
  -- Show the font settings frame.
  fontSettingsFrame:Show();
 
  -- Update the font previews.
  MikSBTOpt.UpdateFontPreviews();
 end
-
 
 -- **********************************************************************************
 -- Show event font settings.
@@ -2536,8 +2390,6 @@ function MikSBTOpt.ShowEventFontSettings(scrollArea, eventType)
   inheritedFontSize = MikSBT.GetOptionFromVarPath("MasterFontSettings.Normal.FontSize");
  end
 
-
-
  -- Get the inherited crit font index.
  local inheritedFontCritIndex = MikSBT.GetOptionFromVarPath("DisplaySettings." .. scrollArea .. ".FontSettings.Crit.FontIndex");
  if (inheritedFontCritIndex == 0) then
@@ -2557,10 +2409,8 @@ function MikSBTOpt.ShowEventFontSettings(scrollArea, eventType)
   inheritedFontSizeCrit = MikSBT.GetOptionFromVarPath("MasterFontSettings.Crit.FontSize");
  end
 
-
  -- Get the font settings frame.
  local fontSettingsFrame = getglobal(FONT_SETTINGS_FRAME_NAME);
-
 
  -- Set the inherited settings to the frame.
  fontSettingsFrame.InheritedFontIndex = inheritedFontIndex;
@@ -2569,7 +2419,6 @@ function MikSBTOpt.ShowEventFontSettings(scrollArea, eventType)
  fontSettingsFrame.InheritedFontCritIndex = inheritedFontCritIndex;
  fontSettingsFrame.InheritedOutlineCritIndex = inheritedOutlineCritIndex;
  fontSettingsFrame.InheritedFontSizeCrit = inheritedFontSizeCrit;
-
 
  -- Setup the normal font dropdown.
  local key = "FontDropdown";
@@ -2581,10 +2430,8 @@ function MikSBTOpt.ShowEventFontSettings(scrollArea, eventType)
  MikSBTOpt.SetupDropdown(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.DROPDOWNS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["Event"].Outline, MikSBTOpt.FontSettingsDropdownOnClick, availableOutlinesInherit, "EventSettings." .. eventType .. ".FontSettings.Normal.OutlineIndex");
  MikSBTOpt.PopulateDropdown(FONT_SETTINGS_FRAME_NAME .. key);
 
-
  -- Show the inherit normal font size checkbox.
  getglobal(FONT_SETTINGS_FRAME_NAME .. "InheritFontSizeCheckbox"):Show();
-
 
  -- Setup the inherit normal font size checkbox.
  key = "InheritFontSizeCheckbox";
@@ -2593,7 +2440,6 @@ function MikSBTOpt.ShowEventFontSettings(scrollArea, eventType)
  -- Setup the normal font size slider.
  key = "FontSizeSlider";
  MikSBTOpt.SetupSlider(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.SLIDERS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["Event"].FontSize, MIN_FONT_SIZE, MAX_FONT_SIZE, 2, "EventSettings." .. eventType .. ".FontSettings.Normal.FontSize");
-
 
  -- Check if the normal font size is inherited.
  if (MikSBT.GetOptionFromVarPath("EventSettings." .. eventType .. ".FontSettings.Normal.FontSize") == 0) then
@@ -2609,8 +2455,6 @@ function MikSBTOpt.ShowEventFontSettings(scrollArea, eventType)
   MikSBTOpt.PopulateSlider(FONT_SETTINGS_FRAME_NAME .. "FontSizeSlider");
  end
 
-
-
  -- Check if the event type supports crits.
  if (MikSBT.CurrentProfile.EventSettings[eventType].FontSettings.Crit ~= nil) then
   -- Show the crit font settings controls.
@@ -2625,7 +2469,6 @@ function MikSBTOpt.ShowEventFontSettings(scrollArea, eventType)
   key = "FontOutlineCritDropdown";
   MikSBTOpt.SetupDropdown(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.DROPDOWNS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["Event"].OutlineCrit, MikSBTOpt.FontSettingsDropdownOnClick, availableOutlinesInherit, "EventSettings." .. eventType .. ".FontSettings.Crit.OutlineIndex");
   MikSBTOpt.PopulateDropdown(FONT_SETTINGS_FRAME_NAME .. key);
-
 
   -- Show the inherit crit font size checkbox.
   getglobal(FONT_SETTINGS_FRAME_NAME .. "InheritFontSizeCritCheckbox"):Show();
@@ -2659,14 +2502,12 @@ function MikSBTOpt.ShowEventFontSettings(scrollArea, eventType)
   MikSBTOpt.HideCritFontControls();
  end
 
-
  -- Show the font settings frame.
  fontSettingsFrame:Show();
 
  -- Update the font previews.
  MikSBTOpt.UpdateFontPreviews();
 end
-
 
 -- **********************************************************************************
 -- Show trigger font settings.
@@ -2691,16 +2532,13 @@ function MikSBTOpt.ShowTriggerFontSettings(triggerKey)
   inheritedFontSize = MikSBT.GetOptionFromVarPath("MasterFontSettings.Normal.FontSize");
  end
 
-
  -- Get the font settings frame.
  local fontSettingsFrame = getglobal(FONT_SETTINGS_FRAME_NAME);
-
 
  -- Set the inherited settings to the frame.
  fontSettingsFrame.InheritedFontIndex = inheritedFontIndex;
  fontSettingsFrame.InheritedOutlineIndex = inheritedOutlineIndex;
  fontSettingsFrame.InheritedFontSize = inheritedFontSize;
-
 
  -- Setup the normal font dropdown.
  local key = "FontDropdown";
@@ -2712,10 +2550,8 @@ function MikSBTOpt.ShowTriggerFontSettings(triggerKey)
  MikSBTOpt.SetupDropdown(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.DROPDOWNS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["Trigger"].Outline, MikSBTOpt.FontSettingsDropdownOnClick, availableOutlinesInherit, "Triggers." .. triggerKey .. ".EventSettings.FontSettings.Normal.OutlineIndex");
  MikSBTOpt.PopulateDropdown(FONT_SETTINGS_FRAME_NAME .. key);
 
-
  -- Show the inherit normal font size checkbox.
  getglobal(FONT_SETTINGS_FRAME_NAME .. "InheritFontSizeCheckbox"):Show();
-
 
  -- Setup the inherit normal font size checkbox.
  key = "InheritFontSizeCheckbox";
@@ -2724,7 +2560,6 @@ function MikSBTOpt.ShowTriggerFontSettings(triggerKey)
  -- Setup the normal font size slider.
  key = "FontSizeSlider";
  MikSBTOpt.SetupSlider(FONT_SETTINGS_FRAME_NAME .. key, MikSBTOpt.SLIDERS[key].Label, MikSBTOpt.FONT_SETTINGS_TOOLTIPS["Trigger"].FontSize, MIN_FONT_SIZE, MAX_FONT_SIZE, 2, "Triggers." .. triggerKey .. ".EventSettings.FontSettings.Normal.FontSize");
-
 
  -- Check if the normal font size is inherited.
  if (MikSBT.GetOptionFromVarPath("Triggers." .. triggerKey .. ".EventSettings.FontSettings.Normal.FontSize") == 0) then
@@ -2740,10 +2575,8 @@ function MikSBTOpt.ShowTriggerFontSettings(triggerKey)
   MikSBTOpt.PopulateSlider(FONT_SETTINGS_FRAME_NAME .. "FontSizeSlider");
  end
 
-
  -- Hide the crit font settings controls.
  MikSBTOpt.HideCritFontControls();
-
 
  -- Show the font settings frame.
  fontSettingsFrame:Show();
@@ -2751,7 +2584,6 @@ function MikSBTOpt.ShowTriggerFontSettings(triggerKey)
  -- Update the font previews.
  MikSBTOpt.UpdateFontPreviews();
 end
-
 
 -- **********************************************************************************
 -- Updates the font previews with values selected.
@@ -2783,14 +2615,11 @@ function MikSBTOpt.UpdateFontPreviews()
   fontSize = fontSettingsFrame.InheritedFontSize;
  end
 
-
  -- Make sure the normal font index is valid.
  if (fontIndex ~= nil) then
   local previewText = getglobal(FONT_SETTINGS_FRAME_NAME .. "NormalPreviewText");
   previewText:SetFont(MikSBT.AVAILABLE_FONTS[fontIndex].Path, fontSize, MikSBT.AVAILABLE_OUTLINES[outlineIndex].Style);
  end
-
-
 
  -- Check if crits are to be shown.
  if (getglobal(FONT_SETTINGS_FRAME_NAME .. "CritPreview"):IsShown()) then
@@ -2800,13 +2629,11 @@ function MikSBTOpt.UpdateFontPreviews()
    fontCritIndex = fontSettingsFrame.InheritedFontCritIndex;
   end
 
-
   -- Get the selected crit outline index.
   local outlineCritIndex = UIDropDownMenu_GetSelectedValue(getglobal(FONT_SETTINGS_FRAME_NAME .. "FontOutlineCritDropdown"));
   if (outlineCritIndex == 0) then
    outlineCritIndex = fontSettingsFrame.InheritedOutlineCritIndex;
   end
-
 
   -- Check if the crit font size slider is shown.
   local slider = getglobal(FONT_SETTINGS_FRAME_NAME .. "FontSizeCritSlider");
@@ -2827,7 +2654,6 @@ function MikSBTOpt.UpdateFontPreviews()
  end
 end
 
-
 -- **********************************************************************************
 -- Shows the crit font settings controls.
 -- **********************************************************************************
@@ -2842,7 +2668,6 @@ function MikSBTOpt.ShowCritFontControls()
  -- Move the normal font controls back to the left side.
  getglobal(FONT_SETTINGS_FRAME_NAME .. "FontDropdown"):SetPoint("TOPLEFT", FONT_SETTINGS_FRAME_NAME, "TOPLEFT", 0, -60);
 end
-
 
 -- **********************************************************************************
 -- Hides the crit font settings controls.
@@ -2859,8 +2684,6 @@ function MikSBTOpt.HideCritFontControls()
  getglobal(FONT_SETTINGS_FRAME_NAME .. "FontDropdown"):SetPoint("TOPLEFT", FONT_SETTINGS_FRAME_NAME, "TOPLEFT", 85, -60);
 end
 
-
-
 -------------------------------------------------------------------------------------
 -- Scroll area mover functions.
 -------------------------------------------------------------------------------------
@@ -2873,7 +2696,6 @@ function MikSBTOpt.ShowScrollAreaMoverFrames(scrollArea)
 
  -- Check if the original settings settings table hasn't been created yet and create it if not.
  if (not controlFrame.MSBTOriginalSettings) then controlFrame.MSBTOriginalSettings = {}; end
-
 
  -- Save the original incoming scroll area settings into the control frame.
  controlFrame.MSBTOriginalSettings.IncomingAnimationStyle = MikSBT.GetOptionFromVarPath("DisplaySettings.Incoming.AnimationStyle");
@@ -2899,21 +2721,17 @@ function MikSBTOpt.ShowScrollAreaMoverFrames(scrollArea)
  controlFrame.MSBTOriginalSettings.NotificationXOffset = MikSBT.GetOptionFromVarPath("DisplaySettings.Notification.FrameOffsets.x");
  controlFrame.MSBTOriginalSettings.NotificationYOffset = MikSBT.GetOptionFromVarPath("DisplaySettings.Notification.FrameOffsets.y");
 
-
  -- Set the starting current settings.
  controlFrame.MSBTCurrentSettings = MikSBT.CopyTable(controlFrame.MSBTOriginalSettings);
-
 
  -- Select the starting scroll area based on the passed scroll area.
  MikSBTOpt.PopulateDropdown(SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. "ScrollAreaDropdown", scrollArea);
  MikSBTOpt.PopulateScrollAreaControls(scrollArea);
 
-
  -- Get the scroll area mover frames for each scroll area.
  local incomingFrame = getglobal(SCROLL_AREA_MOVER_INCOMING_FRAME_NAME);
  local outgoingFrame = getglobal(SCROLL_AREA_MOVER_OUTGOING_FRAME_NAME);
  local notificationFrame = getglobal(SCROLL_AREA_MOVER_NOTIFICATION_FRAME_NAME);
-
 
  -- Set the tooltip for the scroll area mover frames.
  incomingFrame.tooltipText = MikSBTOpt.FRAMES[SCROLL_AREA_MOVER_INCOMING_FRAME_NAME].Tooltip;
@@ -2936,7 +2754,6 @@ function MikSBTOpt.ShowScrollAreaMoverFrames(scrollArea)
  getglobal(OPTIONS_FRAME_NAME):Hide();
 end
 
-
 -- **********************************************************************************
 -- Closes the scroll area mover controls and opens the options screen back up.
 -- **********************************************************************************
@@ -2950,7 +2767,6 @@ function MikSBTOpt.HideScrollAreaMoverFrames()
  getglobal(SCROLL_AREA_MOVER_OUTGOING_FRAME_NAME):Hide();
  getglobal(SCROLL_AREA_MOVER_NOTIFICATION_FRAME_NAME):Hide();
 end
-
 
 -- **********************************************************************************
 -- Repositions all of the scroll area mover frames with the values in the current
@@ -2982,7 +2798,6 @@ function MikSBTOpt.RepositionScrollAreaMoverFrames()
  MikSBTOpt.PopulateScrollAreaMoverCoordinates();
 end
 
-
 -- **********************************************************************************
 -- Colorizes the scroll area mover frames.
 -- **********************************************************************************
@@ -3008,7 +2823,6 @@ function MikSBTOpt.ColorizeScrollAreaMoverFrames(scrollArea)
  end
 end
 
-
 -- **********************************************************************************
 -- Populates the controls for the selected scroll area.
 -- **********************************************************************************
@@ -3024,7 +2838,6 @@ function MikSBTOpt.PopulateScrollAreaControls(scrollArea)
  -- Colorize the selected scroll area mover frame.
  MikSBTOpt.ColorizeScrollAreaMoverFrames(scrollArea)
 end
-
 
 -- **********************************************************************************
 -- Populates the scroll area mover labels with the scroll area's coordinates.
@@ -3043,7 +2856,6 @@ function MikSBTOpt.PopulateScrollAreaMoverCoordinates()
  MikSBTOpt.PopulateEditbox(SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. "XOffsetEditbox", controlFrame.MSBTCurrentSettings[scrollArea .. "XOffset"]);
  MikSBTOpt.PopulateEditbox(SCROLL_AREA_MOVER_CONTROL_FRAME_NAME .. "YOffsetEditbox", controlFrame.MSBTCurrentSettings[scrollArea .. "YOffset"]);
 end
-
 
 -- **********************************************************************************
 -- Save the coordinates of the scroll area mover to the control frame's current
@@ -3073,7 +2885,6 @@ function MikSBTOpt.SaveScrollAreaMoverCoordinates(frameName)
  MikSBTOpt.PopulateScrollAreaMoverCoordinates();
 end
 
-
 -- **********************************************************************************
 -- Save the values selected in the scroll area mover controls to the current settings
 -- of the sroll area mover control frame.
@@ -3101,7 +2912,6 @@ function MikSBTOpt.SaveScrollAreaControlsToCurrentSettings()
   controlFrame.MSBTCurrentSettings[scrollArea .. "YOffset"] = yOffset;
  end
 end
-
 
 -- **********************************************************************************
 -- Save the settings of the scroll area mover control to the profile for the
@@ -3138,11 +2948,9 @@ function MikSBTOpt.SaveScrollAreaSettings(settingsType)
  MikSBT.SetOptionFromVarPath("DisplaySettings.Notification.FrameOffsets.x", controlFrame[settingsType].NotificationXOffset);
  MikSBT.SetOptionFromVarPath("DisplaySettings.Notification.FrameOffsets.y", controlFrame[settingsType].NotificationYOffset);
 
-
  -- Reposition the animation frames.
  MikSBT.RepositionAnimationFrames();
 end
-
 
 -- **********************************************************************************
 -- Previews a test message in the new scroll area position.
@@ -3157,7 +2965,6 @@ function MikSBTOpt.ScrollAreaMoverPreviewOnClick()
  MikSBT.DisplayMessage(MikSBTOpt.MSG_SCROLL_AREA_PREVIEW_TEXT, MikSBT.DISPLAYTYPE_OUTGOING, false, 0, 0, 255);
 end
 
-
 -- **********************************************************************************
 -- Called the save button on the scroll area mover is clicked.
 -- **********************************************************************************
@@ -3169,7 +2976,6 @@ function MikSBTOpt.ScrollAreaMoverSaveOnClick()
  MikSBTOpt.HideScrollAreaMoverFrames();
 end
 
-
 -- **********************************************************************************
 -- Cancels the changes made to the scroll area mover.
 -- **********************************************************************************
@@ -3180,8 +2986,6 @@ function MikSBTOpt.ScrollAreaMoverCancelOnClick()
  -- Show the options frame and hide the scroll area mover frames.
  MikSBTOpt.HideScrollAreaMoverFrames();
 end
-
-
 
 -------------------------------------------------------------------------------------
 -- Trigger functions.
@@ -3226,7 +3030,6 @@ function MikSBTOpt.SetupAvailableTriggerEvents()
  table.insert(availableTriggerEvents, "CHAT_MSG_COMBAT_HOSTILE_DEATH");
  table.insert(availableTriggerEvents, "CHAT_MSG_SPELL_CREATURE_VS_CREATURE_DAMAGE");
 end
-
 
 -- **********************************************************************************
 -- Adds a new trigger.
@@ -3283,7 +3086,6 @@ function MikSBTOpt.DeleteTrigger(triggerKey)
  -- Repopulate the trigger event settings.
  MikSBTOpt.PopulateTriggerEventSettings();
 end
-
 
 -- **********************************************************************************
 -- Shows the trigger settings for the passed trigger key.
@@ -3342,7 +3144,6 @@ function MikSBTOpt.ShowTriggerConfig(triggerKey)
   triggerFrame:Show();
  end
 end
-
 
 -- **********************************************************************************
 -- Show or hides the search pattern controls on the trigger config frame.
@@ -3436,7 +3237,6 @@ function MikSBTOpt.SetupVariableTriggerControls(triggerKey, showSearch)
  end
 end
 
-
 -- **********************************************************************************
 -- Hides the individual class checkboxes on the trigger config frame.
 -- **********************************************************************************
@@ -3452,7 +3252,6 @@ function MikSBTOpt.HideTriggerClassCheckboxes()
  getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. "WarriorCheckbox"):Hide();
 end
 
-
 -- **********************************************************************************
 -- Shows the individual class checkboxes on the trigger config frame.
 -- **********************************************************************************
@@ -3467,7 +3266,6 @@ function MikSBTOpt.ShowTriggerClassCheckboxes()
  getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. "WarlockCheckbox"):Show();
  getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. "WarriorCheckbox"):Show();
 end
-
 
 -- **********************************************************************************
 -- Saves the settings in the trigger config frame to the appropriate trigger.
@@ -3570,8 +3368,6 @@ function MikSBTOpt.SaveTriggerConfig()
  end 
 end
 
-
-
 -- **********************************************************************************
 -- Populates the available trigger events scroll frame.
 -- **********************************************************************************
@@ -3605,7 +3401,6 @@ function MikSBTOpt.PopulateAvailableTriggerEvents()
   end
  end
 end
-
 
 -------------------------------------------------------------------------------------
 -- Suppression functions.
@@ -3650,7 +3445,6 @@ function MikSBTOpt.PopulateProfileOptions()
  -- Hide the font settings frame when profile options are populated.
  getglobal(FONT_SETTINGS_FRAME_NAME):Hide();
 
-
  -- Populate the Animation Step slider value.
  MikSBTOpt.PopulateSlider(OPTIONS_FRAME_NAME .. "Tab1FrameAnimationStepSlider");
 
@@ -3680,7 +3474,6 @@ function MikSBTOpt.PopulateProfileOptions()
  MikSBTOpt.PopulateCheckbox(OPTIONS_FRAME_NAME .. "Tab2FrameShowEventsCheckbox");
  MikSBTOpt.PopulateCheckbox(OPTIONS_FRAME_NAME .. "Tab3FrameShowEventsCheckbox");
  MikSBTOpt.PopulateCheckbox(OPTIONS_FRAME_NAME .. "Tab4FrameShowEventsCheckbox");
-
 
  -- Populate the incoming, outgoing, and notification event settings.
  MikSBTOpt.PopulateIncomingEventSettings();
