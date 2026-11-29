@@ -52,7 +52,6 @@ Focus_Loader:Register("LunaUnitFrames", function(Focus)
 end)
 
 --[[Loader:Register("pfUI", function(Focus)
-	local orig_pfcast = SlashCmdList.PFCAST
 
 	SlashCmdList.PFCAST = function(arg1, arg2)
 		local frame = GetMouseFocus()

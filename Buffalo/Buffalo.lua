@@ -79,7 +79,6 @@ local anchors = {
 }
 
 local timeSinceWeaponUpdate = 0
-local timeSinceBuffUpdate = 0
 local loaded = 0
 
 local L = AceLibrary("AceLocale-2.2"):new("Buffalo")
@@ -182,7 +181,6 @@ function Buffalo.ButtonIterator(cat, n)
 	end
 	return n, buttonName, ghostButtonLabel
 end
-
 
 function Buffalo:RestoreSettings()
 	self:ToggleLock(self.db.profile.locked)
@@ -413,7 +411,6 @@ function Buffalo:BuffButton_OnUpdate(elapsed, button)
 		button.timeSinceLastUpdate = 0
 	end
 end
-
 
 function Buffalo:GetDurationString(seconds, cat)
 	if (not self.db.profile.verboseTimers[cat])then

@@ -125,7 +125,6 @@ local syncName = {
 	corruption = "EchoMedivhCorruption" .. module.revision,
 }
 
-local maxCorruptedPlayers = 10
 local doomStackCount = 0
 local playerMarks = {}
 

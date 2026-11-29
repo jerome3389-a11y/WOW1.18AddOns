@@ -208,8 +208,6 @@ local syncName = {
 	countPlayers = "AV_CountPlayers"..module.revision,
 }
 
-local mustRebootModule = nil
-
 function module:OnRegister()
 	--self:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 	--self:RegisterEvent("MINIMAP_ZONE_CHANGED")

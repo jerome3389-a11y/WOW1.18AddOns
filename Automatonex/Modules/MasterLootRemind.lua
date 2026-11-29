@@ -84,12 +84,6 @@ local lootMethodDesc = {
     ["needbeforegreed"] = string.gsub(LOOT_NEED_BEFORE_GREED,LOOT,""),
 }
 
-local groupTypeDesc = {
-    [1] = L["Party Only"],
-    [2] = L["Raid Only"],
-    [3] = L["Party/Raid"],
-}
-
 local combatEvents = {
     'CHAT_MSG_COMBAT_SELF_HITS',
     'CHAT_MSG_COMBAT_SELF_MISSES',

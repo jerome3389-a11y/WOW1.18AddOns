@@ -164,7 +164,6 @@ function BCS:UpdateStats()
 	BCS:UpdatePaperdollStats("PlayerStatFrameRight", IndexRight)
 end
 
-
 function BCS:SetStat(statFrame, statIndex)
 	local label = getglobal(statFrame:GetName().."Label")
 	local text = getglobal(statFrame:GetName().."StatText")
@@ -226,7 +225,6 @@ end
 function BCS:SetArmor(statFrame)
 
 	local base, effectiveArmor, armor, posBuff, negBuff = UnitArmor("player")
-	local totalBufs = posBuff + negBuff
 	local frame = statFrame
 	local label = getglobal(frame:GetName() .. "Label")
 	local text = getglobal(frame:GetName() .. "StatText")
@@ -1127,4 +1125,3 @@ function BCS:GetDruidForm()
 	end
 	return L_FORM.OTHER
 end
-

@@ -759,8 +759,6 @@ window.Refresh = function(force, report)
   end
 
   -- read view settings
-  local view_per_second = (config.view == 2 or config.view == 4) and true or nil
-  local view_effective  = (config.view == 3 or config.view == 4) and true or nil
 
   local template = view_templates[config.view] or view_templates[1]
   local sort = sort_algorithms[template.sort]

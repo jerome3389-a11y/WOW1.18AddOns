@@ -1,4 +1,3 @@
-local tmpCount = 0
 
 local function AddItemCount(db, char, pos, itemLink, itemCount)
 	if not db or not char or not pos or not db[char] or not db[char][pos] then return end

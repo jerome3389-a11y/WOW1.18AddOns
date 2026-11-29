@@ -119,7 +119,6 @@ local function CloneTable(t)		-- return a copy of the table t
 	return new;
 end
 
-
 MBB_ExtraSize = {
 	["GathererMinimapButton"] = function()
 		GathererMinimapButton.mask:SetHeight(31);
@@ -142,7 +141,6 @@ MBB_CallBack = {
 		RecipeRadar_MinimapButton_UpdatePosition();
 	end
 }
-
 
 _rescanned = false;
 _starttime = GetTime();
@@ -280,7 +278,6 @@ function MBB_GatherIcons()
 	for _,child in ipairs(children) do
 		if( child:GetName() ) then
 			local ignore = false;
-			local exclude = false;
 			for i,needle in ipairs(MBB_Ignore) do
 				if( string.find(child:GetName(), needle) ) then
 					ignore = true;
@@ -741,7 +738,6 @@ function MBB_RadioButton_OnClick(id, alt)
 		end
 	end
 end
-
 
 function MBB_UpdateAltRadioButtons()
 	local buttons = {

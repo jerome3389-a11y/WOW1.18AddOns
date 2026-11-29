@@ -287,7 +287,6 @@ function SCCN_DKPTABLE_WORKAROUND()
 	SCCN_write("DKP_Table fix applied.");
 end
 
-
 function solColorChatNicks_PurgeDB()
 	SCCN_purged = 0;
 	SCCN_keept  = 0;
@@ -432,7 +431,6 @@ function solColorChatNicks_ChatFrame_OnEvent(event)
 		if event and ChatFrame_OnEvent_Org then ChatFrame_OnEvent_Org(event); end;
 	end
 end
-
 
 function S_AddMessage(this,text,r,g,b,id)
 	
@@ -627,7 +625,6 @@ function UnlinkMessage(linkedmessage)
 	local part2 = "";
 	local part3 = "";
 	local pos   = 0;
-	local lenbef= strlen(message);
 	if (strfind(message,"|c")~=nil) then
 		local done = false;
 		message = gsub(message,"|r","");
@@ -721,7 +718,6 @@ function ChatMOD_SendChatMessage (msg, ...)
 	-- Pass along to original function.
 	SendChatMessage_Org (msg, unpack (arg))
  end
-
 
 function SCCN_EditBox(where)
 	if pfUI and pfUI.chat then
@@ -1050,7 +1046,6 @@ function solColorChatNicks_InsertWhoText(arg)
 	end
 end
 
-
 -------------------------------------------------
 -- CONVERTER / GET FROM ARRAY   FUNCTIONS
 -------------------------------------------------
@@ -1118,7 +1113,6 @@ function SCCN_BG_AutoMap(event)
 		end
 	end
 end
-
 
 --------------------------------------------------
 -- Hyperlink and make clickable in chat Stuff

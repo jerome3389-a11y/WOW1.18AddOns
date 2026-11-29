@@ -56,10 +56,6 @@ local data = {
   classes = {},
 }
 
-local view_dmg_all = { }
-local view_dps_all = { }
-local playerClasses = {}
-
 -- default config
 local config = {
   -- size

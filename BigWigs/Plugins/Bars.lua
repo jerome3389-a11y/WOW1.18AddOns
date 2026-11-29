@@ -1,6 +1,5 @@
 assert(BigWigs, "BigWigs not found!")
 
-
 ------------------------------
 -- Are you local?      --
 ------------------------------
@@ -271,33 +270,6 @@ BigWigsBars.defaultDB = {
 }
 BigWigsBars.consoleCmd = L["bars"]
 
-local function getOption(key)
-	if key == "anchor" then
-		return BigWigsBars.frames.anchor and BigWigsBars.frames.anchor:IsShown()
-	else
-		return BigWigsBars.db.profile[key]
-	end
-end
-
-local function setOption(key, value)
-	if key == "anchor" then
-		if value then
-			BigWigsBars:BigWigs_ShowAnchors()
-		else
-			BigWigsBars:BigWigs_HideAnchors()
-		end
-	else
-		BigWigsBars.db.profile[key] = value
-	end
-	if key == "growup" and BigWigsBars.frames.anchor then
-		BigWigsBars:SetCandyBarGroupPoint("BigWigsGroup", value and "BOTTOM" or "TOP", BigWigsBars.frames.anchor, value and "TOP" or "BOTTOM", 0, 0)
-		BigWigsBars:SetCandyBarGroupGrowth("BigWigsGroup", value)
-	elseif key == "emphasizeGrowup" and BigWigsBars.frames.emphasizeAnchor then
-		BigWigsBars:SetCandyBarGroupPoint("BigWigsEmphasizedGroup", value and "BOTTOM" or "TOP", BigWigsBars.frames.emphasizeAnchor, value and "TOP" or "BOTTOM", 0, 0)
-		BigWigsBars:SetCandyBarGroupGrowth("BigWigsEmphasizedGroup", value)
-	end
-end
-
 local function shouldDisableEmphasizeOption()
 	return not BigWigsBars.db.profile.emphasize
 end
@@ -490,7 +462,6 @@ BigWigsBars.consoleOptions = {
 	},
 }
 
-
 ------------------------------
 -- Initialization      --
 ------------------------------
@@ -543,7 +514,6 @@ function BigWigsBars:OnDisable()
 		self.frames.emphasizeAnchor.movingBars = del(self.frames.emphasizeAnchor.movingBars)
 	end
 end
-
 
 ------------------------------
 -- Event Handlers      --
@@ -1077,7 +1047,6 @@ function BigWigsBars:ToggleUp(supressreport)
 		self.core:Print(L["Bars now grow %s"], (t and L["Up"] or L["Down"]))
 	end
 end
-
 
 ------------------------------
 -- Create the Anchor     --

@@ -3037,7 +3037,6 @@ end
 function MikSBTOpt.AddNewTrigger()
  -- Hold the next available custom trigger number.
  local nextTriggerNum = 0;
- local slotFound = false;
 
  -- Loop until an available slot is found.
  while (true) do
@@ -3412,7 +3411,6 @@ end
 function MikSBTOpt.AddNewSuppression()
  -- Hold the next available custom suppression number.
  local nextSuppressionNum = 0;
- local slotFound = false;
 
  -- Loop until an available slot is found.
  while (true) do

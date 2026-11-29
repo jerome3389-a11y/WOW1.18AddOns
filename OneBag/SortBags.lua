@@ -107,7 +107,6 @@ do
 	f:Hide()
 
 	local timeout
-	local isStart = false
 	local complete = false
 
 	local delay = 0

@@ -40,7 +40,6 @@ MikCEH.ACTIONTYPE_FIRE		= 14;
 MikCEH.ACTIONTYPE_LAVA		= 15;
 MikCEH.ACTIONTYPE_SLIME		= 16;
 
-
 -- Hit types.
 MikCEH.HITTYPE_NORMAL		= 1;
 MikCEH.HITTYPE_CRIT		= 2;
@@ -88,7 +87,6 @@ MikCEH.NOTIFICATIONTYPE_EXPERIENCE_GAIN	= 14;
 MikCEH.NOTIFICATIONTYPE_PC_KILLING_BLOW	= 15;
 MikCEH.NOTIFICATIONTYPE_NPC_KILLING_BLOW	= 16;
 
-
 -- Trigger types.
 MikCEH.TRIGGERTYPE_SELF_HEALTH	= 1;
 MikCEH.TRIGGERTYPE_SELF_MANA		= 2;
@@ -96,7 +94,6 @@ MikCEH.TRIGGERTYPE_PET_HEALTH		= 3;
 MikCEH.TRIGGERTYPE_ENEMY_HEALTH	= 4;
 MikCEH.TRIGGERTYPE_FRIENDLY_HEALTH	= 5;
 MikCEH.TRIGGERTYPE_SEARCH_PATTERN	= 6;
-
 
 -------------------------------------------------------------------------------------
 -- Public variables.
@@ -117,7 +114,6 @@ MikCEH.TriggerEventData = {};
 local RECENTLY_SELECTED_PLAYERS_UPDATE_INTERVAL = 1;
 local RECENTLY_SELECTED_PLAYERS_HOLD_TIME = 45;
 
-
 -------------------------------------------------------------------------------------
 -- Private variables.
 -------------------------------------------------------------------------------------
@@ -135,7 +131,6 @@ local playerClass;
 -- Tables to hold ordered/unordered captured data.
 local orderedCaptureData = {};
 local unorderedCaptureData = {};
-
 
 -- Holds whether or not event searching mode is active and the pattern for it.
 local searchMode = false;
@@ -161,7 +156,6 @@ local lastFriendlyHealthPercentage = 0;
 local recentlySelectedPlayers = {};
 local elapsedTime = 0;
 
-
 -------------------------------------------------------------------------------------
 -- Core event handlers.
 -------------------------------------------------------------------------------------
@@ -176,7 +170,6 @@ function MikCEH.RegisterEvents()
  end 
 end
 
-
 -- **********************************************************************************
 -- Unregisters all of the event the helper registered for.
 -- **********************************************************************************
@@ -186,7 +179,6 @@ function MikCEH.UnregisterEvents()
   MCEHEventFrame:UnregisterEvent(v);
  end 
 end
-
 
 -- **********************************************************************************
 -- Called when the helper's event frame is loaded.
@@ -243,7 +235,6 @@ function MikCEH.OnLoad()
  -- Register for the ADDON_LOADED event.
  MCEHEventFrame:RegisterEvent("ADDON_LOADED");
 end
-
 
 -- **********************************************************************************
 -- Called when the events the helper registered for occur.
@@ -331,7 +322,6 @@ function MikCEH.OnEvent()
  end
 end
 
-
 -- **********************************************************************************
 -- This function parses the chat message combat events.
 -- **********************************************************************************
@@ -356,7 +346,6 @@ function MikCEH.OnUpdate()
   elapsedTime = 0;
  end
 end
-
 
 -- **********************************************************************************
 -- This function parses the chat message combat events.
@@ -407,8 +396,6 @@ function MikCEH.ParseCombatEvents(event, combatMessage)
    MikCEH.ParseForOutgoingHoTs(combatMessage);
   end
 
-
-
  -- Outgoing Melee Hits/Crits, Environmental Damage
  elseif (event == "CHAT_MSG_COMBAT_SELF_HITS") then
   if (not MikCEH.ParseForEnvironmentalDamage(combatMessage)) then
@@ -458,7 +445,6 @@ function MikCEH.ParseCombatEvents(event, combatMessage)
   MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage);
  
 
-
  -- Item Buffs
  elseif (event == "CHAT_MSG_SPELL_ITEM_ENCHANTMENTS") then
   MikCEH.ParseForIncomingItemBuffs(combatMessage);
@@ -490,7 +476,6 @@ function MikCEH.ParseCombatEvents(event, combatMessage)
  end
 end
 
-
 -- **********************************************************************************
 -- Called when the helper is fully loaded.
 -- **********************************************************************************
@@ -500,11 +485,9 @@ function MikCEH.Init()
  _, playerClass = UnitClass("player");
 end
 
-
 -------------------------------------------------------------------------------------
 -- Combat Parse Functions.
 -------------------------------------------------------------------------------------
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for an incoming hit message.
@@ -527,7 +510,6 @@ function MikCEH.ParseForIncomingHits(combatMessage)
   return true;
  end
 
-
  -- Look for a crit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "COMBATHITCRITOTHERSELF", {"%n", "%a"});
 
@@ -544,7 +526,6 @@ function MikCEH.ParseForIncomingHits(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a normal hit from an elemental.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "COMBATHITSCHOOLOTHERSELF", {"%n", "%a", "%t"});
@@ -618,7 +599,6 @@ function MikCEH.ParseForIncomingHits(combatMessage)
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for an incoming miss message.
@@ -796,7 +776,6 @@ function MikCEH.ParseForIncomingMisses(combatMessage)
  return false; 
 end
 
-
 -- **********************************************************************************
 -- Parses the passed combat message for an incoming spell hit/miss message.
 -- **********************************************************************************
@@ -818,7 +797,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an ability crit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGCRITOTHERSELF", {"%n", "%s", "%a"});
 
@@ -835,7 +813,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a spell hit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGSCHOOLOTHERSELF", {"%n", "%s", "%a", "%t"});
@@ -872,7 +849,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a miss.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLMISSOTHERSELF", {"%n", "%s"});
 
@@ -886,7 +862,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a dodge.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLDODGEDOTHERSELF", {"%n", "%s"});
@@ -902,7 +877,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a parry.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLPARRIEDOTHERSELF", {"%n", "%s"});
 
@@ -916,7 +890,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a block.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLBLOCKEDOTHERSELF", {"%n", "%s"});
@@ -932,7 +905,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a resist.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLRESISTOTHERSELF", {"%n", "%s"});
 
@@ -947,7 +919,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an absorb.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGABSORBOTHERSELF", {"%n", "%s"});
 
@@ -961,7 +932,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an immune.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLIMMUNEOTHERSELF", {"%n", "%s"});
@@ -1008,7 +978,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an ability crit on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGCRITOTHEROTHER", {"%n", "%s", "%a"});
 
@@ -1025,7 +994,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a spell hit on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGSCHOOLOTHEROTHER", {"%n", "%s", "%c", "%a", "%t"});
@@ -1062,7 +1030,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a miss on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLMISSOTHEROTHER", {"%n", "%s", "%c"});
 
@@ -1076,7 +1043,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a dodge on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLDODGEDOTHEROTHER", {"%c", "%n", "%s"});
@@ -1092,7 +1058,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a parry on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLPARRIEDOTHEROTHER", {"%c", "%n", "%s"});
 
@@ -1106,7 +1071,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a block on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLBLOCKEDOTHEROTHER", {"%c", "%s", "%n"});
@@ -1122,7 +1086,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a resist on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLRESISTOTHEROTHER", {"%n", "%s", "%c"});
 
@@ -1136,7 +1099,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an absorb on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGABSORBOTHEROTHER", {"%n", "%s", "%c"});
@@ -1152,7 +1114,6 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an immune on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLIMMUNEOTHEROTHER", {"%n", "%s", "%c"});
 
@@ -1167,11 +1128,9 @@ function MikCEH.ParseForIncomingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for incoming damage shield damage.
@@ -1221,7 +1180,6 @@ function MikCEH.ParseForIncomingDamageShieldDamage(combatMessage)
   return true;
  end
 
-
  -- Look for a dodge.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLDODGEDOTHERSELF", {"%n", "%s"});
 
@@ -1235,7 +1193,6 @@ function MikCEH.ParseForIncomingDamageShieldDamage(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a parry.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLPARRIEDOTHERSELF", {"%n", "%s"});
@@ -1251,7 +1208,6 @@ function MikCEH.ParseForIncomingDamageShieldDamage(combatMessage)
   return true;
  end
 
-
  -- Look for a block.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLBLOCKEDOTHERSELF", {"%n", "%s"});
 
@@ -1266,7 +1222,6 @@ function MikCEH.ParseForIncomingDamageShieldDamage(combatMessage)
   return true;
  end
 
-
  -- Look for an absorb.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGABSORBOTHERSELF", {"%n", "%s"});
 
@@ -1280,7 +1235,6 @@ function MikCEH.ParseForIncomingDamageShieldDamage(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an immune.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLIMMUNEOTHERSELF", {"%n", "%s"});
@@ -1313,7 +1267,6 @@ function MikCEH.ParseForIncomingDamageShieldDamage(combatMessage)
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for incoming heal info.
@@ -1356,7 +1309,6 @@ function MikCEH.ParseForIncomingSpellHeals(combatMessage)
 	  -- Return the parse was successful.
 	  return true;
 	 end
-
 
 	 -- Look for a HoT from someone else.
 	 local capturedData = MikCEH.GetCapturedData(combatMessage, "PERIODICAURAHEALOTHERSELF", {"%a", "%n", "%s"});
@@ -1434,7 +1386,6 @@ function MikCEH.ParseForIncomingSpellHeals(combatMessage)
   return true;
  end
 
-
  -- Look for a HoT from someone else on your pet.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "PERIODICAURAHEALOTHEROTHER", {"%c", "%a", "%n", "%s"});
 
@@ -1459,7 +1410,6 @@ function MikCEH.ParseForIncomingSpellHeals(combatMessage)
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for incoming debuff info.
@@ -1555,7 +1505,6 @@ end
  return false;
 end
 
-
 -- **********************************************************************************
 -- Parses for power gains.
 -- **********************************************************************************
@@ -1621,7 +1570,6 @@ end
  return false;
 end
 
-
 -- **********************************************************************************
 -- Parses for power losses.
 -- **********************************************************************************
@@ -1640,7 +1588,6 @@ function MikCEH.ParseForPowerLosses(combatMessage)
   return true;
  end
 
-
  -- Look for a power drain.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLPOWERDRAINOTHERSELF", {"%n", "%s", "%a", "%p"});
 
@@ -1658,7 +1605,6 @@ function MikCEH.ParseForPowerLosses(combatMessage)
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for incoming buff and power gain info.
@@ -1702,7 +1648,6 @@ function MikCEH.ParseForIncomingBuffs(combatMessage)
  return false;
 end
 
-
 -- **********************************************************************************
 -- Parses the passed combat message for environmental damage.
 -- **********************************************************************************
@@ -1721,7 +1666,6 @@ function MikCEH.ParseForEnvironmentalDamage(combatMessage)
   return true;
  end
 
-
  -- Look for falling damage.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSENVIRONMENTALDAMAGE_FALLING_SELF", {"%a"});
 
@@ -1735,7 +1679,6 @@ function MikCEH.ParseForEnvironmentalDamage(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for fatigue damage.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSENVIRONMENTALDAMAGE_FATIGUE_SELF", {"%a"});
@@ -1751,7 +1694,6 @@ function MikCEH.ParseForEnvironmentalDamage(combatMessage)
   return true;
  end
 
-
  -- Look for fire damage.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSENVIRONMENTALDAMAGE_FIRE_SELF", {"%a"});
 
@@ -1765,7 +1707,6 @@ function MikCEH.ParseForEnvironmentalDamage(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for lava damage.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSENVIRONMENTALDAMAGE_LAVA_SELF", {"%a"});
@@ -1781,7 +1722,6 @@ function MikCEH.ParseForEnvironmentalDamage(combatMessage)
   return true;
  end
 
-
  -- Look for slime damage.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSENVIRONMENTALDAMAGE_SLIME_SELF", {"%a"});
 
@@ -1796,11 +1736,9 @@ function MikCEH.ParseForEnvironmentalDamage(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for outgoing hits.
@@ -1823,7 +1761,6 @@ function MikCEH.ParseForOutgoingHits(combatMessage)
   return true;
  end
 
-
  -- Look for a crit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "COMBATHITCRITSELFOTHER", {"%n", "%a"});
 
@@ -1841,11 +1778,9 @@ function MikCEH.ParseForOutgoingHits(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for outgoing hits.
@@ -1868,7 +1803,6 @@ function MikCEL_ParseForOutgoingHits(combatMessage)
   return true;
  end
 
-
  -- Look for a crit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "COMBATHITCRITSELFOTHER", {"%n", "%a"});
 
@@ -1886,11 +1820,9 @@ function MikCEL_ParseForOutgoingHits(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for an outgoing miss message.
@@ -1910,7 +1842,6 @@ function MikCEH.ParseForOutgoingMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a dodge.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSDODGESELFOTHER", {"%n"});
 
@@ -1924,7 +1855,6 @@ function MikCEH.ParseForOutgoingMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a parry.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSPARRYSELFOTHER", {"%n"});
@@ -1940,7 +1870,6 @@ function MikCEH.ParseForOutgoingMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a block.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSBLOCKSELFOTHER", {"%n"});
 
@@ -1954,7 +1883,6 @@ function MikCEH.ParseForOutgoingMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an absorb.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSABSORBSELFOTHER", {"%n"});
@@ -1970,7 +1898,6 @@ function MikCEH.ParseForOutgoingMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an immune.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSIMMUNESELFOTHER", {"%n"});
 
@@ -1984,7 +1911,6 @@ function MikCEH.ParseForOutgoingMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an evade.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSEVADESELFOTHER", {"%n"});
@@ -2000,11 +1926,9 @@ function MikCEH.ParseForOutgoingMisses(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for outgoing spell/ability hits and misses.
@@ -2027,7 +1951,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an ability hit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGSELFOTHER", {"%s", "%n", "%a"});
 
@@ -2044,7 +1967,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a spell crit to yourself.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGCRITSCHOOLSELFSELF", {"%s", "%a", "%t"});
@@ -2080,7 +2002,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for spell crit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGCRITSCHOOLSELFOTHER", {"%s", "%n", "%a", "%t"});
 
@@ -2097,7 +2018,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a spell hit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGSCHOOLSELFOTHER", {"%s", "%n", "%a", "%t"});
@@ -2116,7 +2036,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a miss.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLMISSSELFOTHER", {"%s", "%n"});
 
@@ -2130,7 +2049,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a dodge.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLDODGEDSELFOTHER", {"%s", "%n"});
@@ -2146,7 +2064,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a parry.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLPARRIEDSELFOTHER", {"%s", "%n"});
 
@@ -2160,7 +2077,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a block.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLBLOCKEDSELFOTHER", {"%s", "%n"});
@@ -2176,7 +2092,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a resist.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLRESISTSELFOTHER", {"%s", "%n"});
 
@@ -2190,7 +2105,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an absorb.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGABSORBSELFOTHER", {"%s", "%n"});
@@ -2206,7 +2120,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an immune.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLIMMUNESELFOTHER", {"%s", "%n"});
 
@@ -2220,7 +2133,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a reflect.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLREFLECTSELFOTHER", {"%s", "%n"});
@@ -2236,7 +2148,6 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an evade
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLEVADEDSELFOTHER", {"%s", "%n"});
 
@@ -2251,11 +2162,9 @@ function MikCEH.ParseForOutgoingSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for outgoing damage shield damage.
@@ -2335,7 +2244,6 @@ function MikCEH.ParseForOutgoingDamageShieldDamage(combatMessage)
   return true;
  end
 
-
  -- Look for a dodge.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLDODGEDSELFOTHER", {"%s", "%n"});
 
@@ -2350,7 +2258,6 @@ function MikCEH.ParseForOutgoingDamageShieldDamage(combatMessage)
   return true;
  end
 
-
  -- Look for a parry.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLPARRIEDSELFOTHER", {"%s", "%n"});
 
@@ -2364,7 +2271,6 @@ function MikCEH.ParseForOutgoingDamageShieldDamage(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a block.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLBLOCKEDSELFOTHER", {"%s", "%n"});
@@ -2384,7 +2290,6 @@ function MikCEH.ParseForOutgoingDamageShieldDamage(combatMessage)
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for outgoing heal info.
@@ -2407,7 +2312,6 @@ function MikCEH.ParseForOutgoingSpellHeals(combatMessage)
   return true;
  end
 
-
  -- Look for a heal to yourself.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "HEALEDSELFSELF", {"%s", "%a"});
 
@@ -2424,7 +2328,6 @@ function MikCEH.ParseForOutgoingSpellHeals(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a critical heal to someone else.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "HEALEDCRITSELFOTHER", {"%s", "%n", "%a"});
@@ -2460,11 +2363,9 @@ function MikCEH.ParseForOutgoingSpellHeals(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for outgoing dispel/purge resists.
@@ -2489,7 +2390,6 @@ function MikCEH.ParseForOutgoingDispelResists(combatMessage)
  return false;
 end
 
-
 -- **********************************************************************************
 -- Parses the passed combat message for outgoing Heals over time.
 -- **********************************************************************************
@@ -2512,11 +2412,9 @@ function MikCEH.ParseForOutgoingHoTs(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for outgoing DoTs.
@@ -2551,11 +2449,9 @@ function MikCEH.ParseForOutgoingDoTs(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for outgoing pet hits.
@@ -2577,7 +2473,6 @@ function MikCEH.ParseForOutgoingPetHits(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a pet crit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "COMBATHITCRITOTHEROTHER", {"%c", "%n", "%a"});
@@ -2627,11 +2522,9 @@ function MikCEH.ParseForOutgoingPetHits(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for outgoing pet misses.
@@ -2666,7 +2559,6 @@ function MikCEH.ParseForOutgoingPetMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a parry.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSPARRYOTHEROTHER", {"%c", "%n"});
 
@@ -2680,7 +2572,6 @@ function MikCEH.ParseForOutgoingPetMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a block.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSBLOCKOTHEROTHER", {"%c", "%n"});
@@ -2696,7 +2587,6 @@ function MikCEH.ParseForOutgoingPetMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an absorb.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSABSORBOTHEROTHER", {"%c", "%n"});
 
@@ -2710,7 +2600,6 @@ function MikCEH.ParseForOutgoingPetMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an immune.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSIMMUNEOTHEROTHER", {"%c", "%n"});
@@ -2726,7 +2615,6 @@ function MikCEH.ParseForOutgoingPetMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an evade.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VSEVADEOTHEROTHER", {"%c", "%n"});
 
@@ -2741,11 +2629,9 @@ function MikCEH.ParseForOutgoingPetMisses(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for outgoing pet spell hits and misses.
@@ -2768,7 +2654,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an ability crit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGCRITOTHEROTHER", {"%c", "%s", "%n", "%a"});
 
@@ -2785,7 +2670,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a spell hit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGSCHOOLOTHEROTHER", {"%c", "%s", "%n", "%a", "%t"});
@@ -2804,7 +2688,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for spell crit.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGCRITSCHOOLOTHEROTHER", {"%c", "%s", "%n", "%a", "%t"});
 
@@ -2822,7 +2705,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a miss.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLMISSOTHEROTHER", {"%c", "%s", "%n"});
 
@@ -2836,7 +2718,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a dodge.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLDODGEDOTHEROTHER", {"%c", "%s", "%n"});
@@ -2852,7 +2733,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a parry.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLPARRIEDOTHEROTHER", {"%c", "%s", "%n"});
 
@@ -2866,7 +2746,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for a block.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLBLOCKEDOTHEROTHER", {"%c", "%s", "%n"});
@@ -2882,7 +2761,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for a resist.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLRESISTOTHEROTHER", {"%c", "%s", "%n"});
 
@@ -2896,7 +2774,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an absorb.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLLOGABSORBOTHEROTHER", {"%c", "%s", "%n"});
@@ -2912,7 +2789,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Look for an immune.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLIMMUNEOTHEROTHER", {"%c", "%s", "%n"});
 
@@ -2926,7 +2802,6 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   -- Return the parse was successful.
   return true;
  end
-
 
  -- Look for an evade
  local capturedData = MikCEH.GetCapturedData(combatMessage, "SPELLEVADEDOTHEROTHER", {"%c", "%s", "%n"});
@@ -2942,11 +2817,9 @@ function MikCEH.ParseForOutgoingPetSpellHitsAndMisses(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for incoming item buff info.
@@ -2981,11 +2854,9 @@ function MikCEH.ParseForIncomingItemBuffs(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for buff fades.
@@ -3005,11 +2876,9 @@ function MikCEH.ParseForBuffFades(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for honor gains.
@@ -3043,11 +2912,9 @@ function MikCEH.ParseForHonorGains(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for reputation gains/losses.
@@ -3081,11 +2948,9 @@ function MikCEH.ParseForReputationGainsAndLosses(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for skill gains.
@@ -3105,11 +2970,9 @@ function MikCEH.ParseForSkillGains(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for experience gains.
@@ -3129,11 +2992,9 @@ function MikCEH.ParseForExperienceGains(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parses the passed combat message for killing blows.
@@ -3164,11 +3025,9 @@ function MikCEH.ParseForKillingBlows(combatMessage)
   return true;
  end
 
-
  -- Return the parse was NOT successful.
  return false;
 end
-
 
 -- **********************************************************************************
 -- Parse the passed combat message for partial actions and populate the info
@@ -3187,7 +3046,6 @@ function MikCEH.ParseForPartialActions(combatMessage, eventData)
   return true;  
  end
 
-
  -- Look for a partial block.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "BLOCK_TRAILER", {"%a"});
 
@@ -3199,7 +3057,6 @@ function MikCEH.ParseForPartialActions(combatMessage, eventData)
   -- Return that partial effect information was found.
   return true;  
  end
-
 
  -- Look for a partial resist.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "RESIST_TRAILER", {"%a"});
@@ -3213,7 +3070,6 @@ function MikCEH.ParseForPartialActions(combatMessage, eventData)
   return true;  
  end
 
-
  -- Look for a vulnerability bonus.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "VULNERABLE_TRAILER", {"%a"});
 
@@ -3226,7 +3082,6 @@ function MikCEH.ParseForPartialActions(combatMessage, eventData)
   return true;  
  end
 
-
  -- Look for a crushing blow.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "CRUSHING_TRAILER", {});
  -- If a match was found.
@@ -3236,7 +3091,6 @@ function MikCEH.ParseForPartialActions(combatMessage, eventData)
   -- Return that partial action information was found.
   return true;  
  end
-
 
  -- Look for a glancing blow.
  local capturedData = MikCEH.GetCapturedData(combatMessage, "GLANCING_TRAILER", {});
@@ -3248,11 +3102,9 @@ function MikCEH.ParseForPartialActions(combatMessage, eventData)
   return true;  
  end
 
-
  -- Return that no partial action information was found.
  return false;
 end
-
 
 -------------------------------------------------------------------------------------
 -- Utility functions.
@@ -3373,7 +3225,6 @@ function MikCEH.GetGlobalStringInfo(globalStringName)
  return globalStringInfoArray[globalStringName];
 end
 
-
 -- **********************************************************************************
 -- This function returns the captured data table with all the captured data in fields.
 -- If the pattern wasn't found then nil is returned.
@@ -3400,7 +3251,6 @@ function MikCEH.GetCapturedData(combatMessage, globalStringName, captureOrder)
  local globalStringInfo = MikCEH.GetGlobalStringInfo(globalStringName);
 
  -- Whether or not the search pattern was found.
- local stringFound = false;
 
  -- Erase old captured data.
  MikCEH.EraseTable(orderedCaptureData);
@@ -3442,7 +3292,6 @@ function MikCEH.GetCapturedData(combatMessage, globalStringName, captureOrder)
  return nil;
 end
 
-
 -- **********************************************************************************
 -- This function populates the unordered capture data table with all of the
 -- parameters passed.
@@ -3464,7 +3313,6 @@ function MikCEH.GetUnorderedCaptureDataTable(c1, c2, c3, c4, c5, c6, c7, c8, c9)
  -- Return the populated unordered capture data table.
  return unorderedCaptureData;
 end
-
 
 -- **********************************************************************************
 -- Gets the damage type number for the given string.
@@ -3493,7 +3341,6 @@ function MikCEH.GetDamageTypeNumber(damageTypeString)
  return MikCEH.DAMAGETYPE_UNKNOWN;
 end
 
-
 -- **********************************************************************************
 -- Get a string for the passed damage type.
 -- **********************************************************************************
@@ -3519,7 +3366,6 @@ function MikCEH.GetDamageTypeString(damageType)
  return UNKNOWN;
 end
 
-
 -- **********************************************************************************
 -- Populates the combat event data table for a damage event with the passed info.
 -- **********************************************************************************
@@ -3529,7 +3375,6 @@ function MikCEH.GetDamageEventData(directionType, actionType, hitType, damageTyp
 
  -- Erase the combat event data table.
  MikCEH.EraseTable(eventData);
-
 
  -- Populate the event data fields.
  eventData.EventType = MikCEH.EVENTTYPE_DAMAGE;
@@ -3544,7 +3389,6 @@ function MikCEH.GetDamageEventData(directionType, actionType, hitType, damageTyp
  -- Return the event data.
  return eventData;
 end
-
 
 -- **********************************************************************************
 -- Populates the combat event data table for a heal event with the passed info.
@@ -3567,7 +3411,6 @@ function MikCEH.GetHealEventData(directionType, healType, amount, effectName, na
  -- Return the event data.
  return eventData;
 end
-
 
 -- **********************************************************************************
 -- Populates the combat event data table for a notification event with the passed
@@ -3594,7 +3437,6 @@ function MikCEH.GetNotificationEventData(notificationType, amount, effectName, S
  -- Return the event data.
  return eventData;
 end
-
 
 -- **********************************************************************************
 -- Gets a unit id for the name.
@@ -3653,7 +3495,6 @@ function MikCEH.GetUnitIDFromName(uName)
  return unitID;
 end
 
-
 -- **********************************************************************************
 -- Populates the passed event data with overheal info.
 -- **********************************************************************************
@@ -3682,7 +3523,6 @@ function MikCEH.PopulateOverhealData(eventData)
  end
 end
 
-
 -- **********************************************************************************
 -- Sends the event to MSBT's combat events handler function.
 -- **********************************************************************************
@@ -3692,7 +3532,6 @@ function MikCEH.SendEvent(eventData)
   MikSBT.CombatEventsHandler(eventData);
  end
 end
-
 
 -- **********************************************************************************
 -- Erases the passed table without losing the reference to the original memory.
@@ -3707,7 +3546,6 @@ function MikCEH.EraseTable(t)
  -- Set the length of the table to 0.
  table.setn(t, 0);
 end
-
 
 -------------------------------------------------------------------------------------
 -- Trigger utility functions.
@@ -3724,7 +3562,6 @@ function MikCEH.EnableEventSearching(pattern)
  searchModePattern = pattern;
 end
 
-
 -- **********************************************************************************
 -- Disables event searching mode.
 -- **********************************************************************************
@@ -3733,7 +3570,6 @@ function MikCEH.DisableEventSearching()
  searchMode = false;
  searchModePattern = nil;
 end
-
 
 -- **********************************************************************************
 -- Sends the trigger to MSBT's trigger events handler function.
@@ -3744,7 +3580,6 @@ function MikCEH.SendTriggerEvent(eventData)
   MikSBT.TriggerHandler(eventData);
  end
 end
-
 
 -- **********************************************************************************
 -- Populates the trigger event data table using the passed info
@@ -3770,7 +3605,6 @@ function MikCEH.GetSearchTriggerEventData(triggerKey, capturedData)
  return eventData;
 end
 
-
 -- **********************************************************************************
 -- Populates the trigger event data table using the passed info
 -- **********************************************************************************
@@ -3789,7 +3623,6 @@ function MikCEH.GetThresholdTriggerEventData(triggerKey, triggerAmount)
  -- Return the event data.
  return eventData;
 end
-
 
 -------------------------------------------------------------------------------------
 -- Trigger functions.
@@ -3841,7 +3674,6 @@ function MikCEH.RegisterTrigger(triggerKey, triggerSettings)
  end   -- Is trigger for class?
 end
 
-
 -- **********************************************************************************
 -- Unregisters all of the triggers.
 -- **********************************************************************************
@@ -3854,7 +3686,6 @@ function MikCEH.UnregisterAllTriggers()
  MikCEH.EraseTable(friendlyHealthTriggers);
  MikCEH.EraseTable(searchPatternTriggers);
 end
-
 
 -- **********************************************************************************
 -- Parses the self health triggers.
@@ -3879,7 +3710,6 @@ function MikCEH.ParseSelfHealthTriggers()
  -- Update the last health percentage.
  lastSelfHealthPercentage = healthPercentage;
 end
-
 
 -- **********************************************************************************
 -- Parses the self mana triggers.
@@ -3916,7 +3746,6 @@ function MikCEH.ParseSelfManaTriggers()
  end
 end
 
-
 -- **********************************************************************************
 -- Parses the pet health triggers.
 -- **********************************************************************************
@@ -3937,7 +3766,6 @@ function MikCEH.ParsePetHealthTriggers()
  -- Update the last health percentage.
  lastPetHealthPercentage = healthPercentage;
 end
-
 
 -- **********************************************************************************
 -- Parses the enemy health triggers.
@@ -3960,7 +3788,6 @@ function MikCEH.ParseEnemyHealthTriggers()
  lastEnemyHealthPercentage = healthPercentage;
 end
 
-
 -- **********************************************************************************
 -- Parses the friendly health triggers.
 -- **********************************************************************************
@@ -3981,8 +3808,6 @@ function MikCEH.ParseFriendlyHealthTriggers()
  -- Update the last health percentage.
  lastFriendlyHealthPercentage = healthPercentage;
 end
-
-
 
 -- **********************************************************************************
 -- Parses the search pattern triggers for a match with the passed combat message

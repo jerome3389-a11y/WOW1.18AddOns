@@ -23,7 +23,6 @@ FHH_State.TamingType = nil;
 -- Constants
 MAX_REPORTED_ZONES = 4;
 
-
 function FHH_OnLoad()
 
 	this:RegisterEvent("PLAYER_ENTERING_WORLD");
@@ -644,7 +643,6 @@ function FHH_CreatureListString(critterList)
 				name = unlocalizedName;
 			end
 			listString = listString .. name .. " ";
-			local myLevel = UnitLevel("player");
 			local minLevel = info.min;
 			local maxLevel = info.max;
 			if (info.min > UnitLevel("player")) then
@@ -1073,4 +1071,3 @@ function FHH_ProcessAliases()
 		end
 	end
 end
-

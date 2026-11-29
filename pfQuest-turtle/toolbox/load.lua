@@ -240,8 +240,6 @@ sanitize_table(pfDB)
 -- [ Create Diff ] --
 local data = "data-turtle"
 local base = "data"
-local locale_base = "enUS"
-local locale_new = "enUS-turtle"
 
 pfDB["areatrigger"]["data-turtle"] = tablesubstract(pfDBF["areatrigger"]["data"], pfDB["areatrigger"]["data"])
 pfDB["units"]["data-turtle"] = tablesubstract(pfDBF["units"]["data"], pfDB["units"]["data"])

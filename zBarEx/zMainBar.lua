@@ -4,7 +4,6 @@
 	make the original bars under controll of zBar
 --]]
 local zEnableDebug = true
-local function zDebug(msg) if zEnableDebug then DEFAULT_CHAT_FRAME:AddMessage(msg) end end
 
 local _G = getfenv(0)
 AllIcons = {}

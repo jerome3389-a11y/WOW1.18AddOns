@@ -76,7 +76,6 @@ mifontCyan   = "|cff00ffff"
 mifontOrange = "|cffff7000"
 MI2_QualityColor = { [1]=mifontGray, [2]=mifontWhite, [3]=mifontGreen, [4]=mifontItemBlue, [5]=mifontMageta, [6]=mifontOrange, [7]=mifontRed }
 
-
 -----------------------------------------------------------------------------
 -- MI2_GetMobData( mobName, mobLevel [, unitId] )
 --
@@ -164,7 +163,6 @@ function MI2_GetMobData( mobName, mobLevel, unitId )
 	return mobData
 end -- MI2_GetMobData()
 
-
 -----------------------------------------------------------------------------
 -- MI2_GetMobDataFromMobInfo()
 --
@@ -180,7 +178,6 @@ function MI2_GetMobDataFromMobInfo( mobInfo, mobData )
 	MI2_DecodeItemList( mobInfo, mobData )
 	MI2_DecodeResists( mobInfo, mobData )
 end -- MI2_GetMobDataFromMobInfo()
-
 
 -----------------------------------------------------------------------------
 -- MI2_GetUnitBasedMobData()
@@ -207,7 +204,6 @@ function MI2_GetUnitBasedMobData( mobIndex, mobData, unitId, mobLevel )
 
 	mobData.color = GetDifficultyColor( mobLevel )
 end -- MI2_GetUnitBasedMobData()
-
 
 -----------------------------------------------------------------------------
 -- MI2_FetchMobData()
@@ -241,7 +237,6 @@ function MI2_FetchMobData( mobIndex )
 	end
 	return mobData
 end -- MI2_FetchMobData()
-
 
 -----------------------------------------------------------------------------
 -- MI2_DecodeBasicMobData()
@@ -279,7 +274,6 @@ function MI2_DecodeBasicMobData( mobInfo, mobData, mobIndex )
 	end
 end -- MI2_DecodeBasicMobData()
 
-
 -----------------------------------------------------------------------------
 -- MI2_DecodeMobLocation()
 --
@@ -309,7 +303,6 @@ function MI2_DecodeMobLocation( mobInfo, mobData, mobIndex )
 	end
 end -- MI2_DecodeMobLocation()
 
-
 -----------------------------------------------------------------------------
 -- MI2_DecodeQualityOverview()
 --
@@ -331,7 +324,6 @@ function MI2_DecodeQualityOverview( mobInfo, mobData, mobIndex )
 		mobData.r5	= tonumber(r5)
 	end
 end -- MI2_DecodeQualityOverview
-
 
 -----------------------------------------------------------------------------
 -- MI2_DecodePlayerSpecificData()
@@ -359,7 +351,6 @@ function MI2_DecodePlayerSpecificData( mobInfo, mobData, playerName, mobIndex )
 		end
 	end
 end
-
 
 -----------------------------------------------------------------------------
 -- MI2_DecodeResists()
@@ -391,7 +382,6 @@ function MI2_DecodeResists( mobInfo, mobData, mobIndex )
 	end
 end -- MI2_DecodeMobLocation()
 
-
 -----------------------------------------------------------------------------
 -- MI2_DecodeItemList()
 --
@@ -414,7 +404,6 @@ function MI2_DecodeItemList( mobInfo, mobData, mobIndex )
 		end
 	end
 end -- MI2_DecodeItemList()
-
 
 -----------------------------------------------------------------------------
 -- MI2_StoreBasicInfo()
@@ -445,7 +434,6 @@ local function MI2_StoreBasicInfo( mobIndex, mobData )
 	end
 end -- MI2_StoreBasicInfo()
 
-
 -----------------------------------------------------------------------------
 -- MI2_StoreLocation()
 --
@@ -464,7 +452,6 @@ function MI2_StoreLocation( mobIndex, loc )
 	end
 end -- MI2_StoreLocation()
 
-
 -----------------------------------------------------------------------------
 -- MI2_StoreCharData()
 --
@@ -482,7 +469,6 @@ local function MI2_StoreCharData( mobIndex, mobData, playerName )
 		mobInfo[playerName] = playerInfo
 	end
 end -- MI2_StoreCharData()
-
 
 -----------------------------------------------------------------------------
 -- MI2_StoreLootItems()
@@ -514,7 +500,6 @@ local function MI2_StoreLootItems( mobIndex, mobData )
 	end
 end -- MI2_StoreLootItems()
 
-
 -----------------------------------------------------------------------------
 -- MI2_StoreResistData()
 --
@@ -542,7 +527,6 @@ function MI2_StoreResistData( mobIndex )
 		mobInfo.re = resistString
 	end
 end -- MI2_StoreResistData()
-
 
 -----------------------------------------------------------------------------
 -- MI2_StoreAllMobData()
@@ -575,7 +559,6 @@ function MI2_StoreAllMobData( mobData, mobName, mobLevel, playerName, mobIndex )
 	end
 end -- MI2_StoreAllMobData()
 
-
 -----------------------------------------------------------------------------
 -- MI2_RemoveCharData()
 --
@@ -588,7 +571,6 @@ function MI2_RemoveCharData( mobInfo )
 		end
 	end
 end -- MI2_RemoveCharData()
-
 
 -----------------------------------------------------------------------------
 -- MI2_PrepareForImport()
@@ -660,7 +642,6 @@ function MI2_DeleteMobData( mobIndex, deleteHealth )
 	end
 end  -- MI2_DeleteMobData()
 
-
 -----------------------------------------------------------------------------
 -- MI2_DeleteItemFromDB()
 --
@@ -678,7 +659,6 @@ function MI2_DeleteItemFromDB( itemID )
 	MI2_ItemNameTable[itemID] = nil
 end  -- MI2_DeleteItemFromDB()
 
-
 -----------------------------------------------------------------------------
 -- MI2_DeleteAllMobData()
 --
@@ -695,7 +675,6 @@ function MI2_SetPlayerName()
 	MI2_PlayerName = MI2_CharTable[charName]
 end -- MI2_SetPlayerName()
 
-
 -----------------------------------------------------------------------------
 -- MI2_ClearMobCache()
 --
@@ -705,7 +684,6 @@ function MI2_ClearMobCache()
 	MI2_MobCache = {}
 	MI2_MobCacheIdx = 1
 end -- MI2_ClearMobCache
-
 
 -----------------------------------------------------------------------------
 -- MI2_DeleteAllMobData()
@@ -722,7 +700,6 @@ function MI2_DeleteAllMobData()
 	MI2_ZoneTable = { }
 end  -- MI2_DeleteAllMobData()
 
-
 -----------------------------------------------------------------------------
 -- chattext()
 --
@@ -733,7 +710,6 @@ function chattext(txt)
 		DEFAULT_CHAT_FRAME:AddMessage( mifontLightBlue.."<MI2> "..txt)
 	end
 end -- chattext()
-
 
 -----------------------------------------------------------------------------
 -- midebug()
@@ -751,7 +727,6 @@ function midebug( txt, dbgLevel )
 		end
 	end
 end -- midebug()
-
 
 -----------------------------------------------------------------------------
 -- MI2_InitOptions()
@@ -821,7 +796,6 @@ end -- midebug()
 	if  MobInfoConfig.SaveQualityData	then	MobInfoConfig.SaveQualityData = nil	end
 end -- MI2_InitOptions()
 
-
 -----------------------------------------------------------------------------
 -- MI2_IndexComponents()
 --
@@ -832,7 +806,6 @@ function MI2_GetIndexComponents( mobIndex )
 	mobLevel = tonumber(mobLevel)
 	return mobName, mobLevel
 end  -- MI2_IndexComponents()
-
 
 -----------------------------------------------------------------------------
 -- MI2_UpdateDatabaseToV7()
@@ -916,7 +889,6 @@ local function MI2_UpdateDatabaseToV7()
 	end -- for
 end -- MI2_UpdateDatabaseToV7()
 
-
 -----------------------------------------------------------------------------
 -- MI2_UpdateDatabaseV7ToV8()
 --
@@ -954,7 +926,6 @@ local function MI2_UpdateDatabaseV7ToV8()
 	end
 end -- MI2_UpdateDatabaseV7ToV8()
 
-
 -----------------------------------------------------------------------------
 -- MI2_CleanupDatabases()
 --
@@ -989,7 +960,6 @@ function MI2_CleanupDatabases()
 	MobInfoDB["DatabaseVersion:0"] = { ver = MI2_DB_VERSION, loc=GetLocale() }
 end  -- MI2_CleanupDatabases()
 
-
 -----------------------------------------------------------------------------
 -- MI2_SetNewZone()
 --
@@ -1018,7 +988,6 @@ function MI2_SetNewZone( zoneName,  continent, zone)
 	MI2_CurZone = zone
 end -- MI2_SetNewZone()
 
-
 -----------------------------------------------------------------------------
 -- MI2_AddItemToXRefTable()
 --
@@ -1033,7 +1002,6 @@ local function MI2_AddItemToXRefTable( mobIndex, itemName, itemAmount )
 	local oldAmount = MI2_XRefItemTable[itemName][mobIndex]
 	MI2_XRefItemTable[itemName][mobIndex] = (oldAmount or 0) + itemAmount
 end -- MI2_AddItemToXRefTable()
-
 
 -----------------------------------------------------------------------------
 -- MI2_BuildXRefItemTable()
@@ -1061,7 +1029,6 @@ function MI2_BuildXRefItemTable()
 	end
 end -- MI2_BuildXRefItemTable()
 
-
 -----------------------------------------------------------------------------
 -- MI2_CombineLocations()
 --
@@ -1088,7 +1055,6 @@ local function MI2_CombineLocations( mobData, loc2, correctWrongZone )
 		end
 	end
 end -- MI2_CombineLocations
-
 
 -----------------------------------------------------------------------------
 -- MI2_RecordLocationAndType()
@@ -1128,7 +1094,6 @@ function MI2_RecordLocationAndType( mobIndex )
 	end
 end -- MI2_RecordLocationAndType()
 
-
 -----------------------------------------------------------------------------
 -- MI2_RecordExtraMobType()
 --
@@ -1143,7 +1108,6 @@ function MI2_RecordLowHpAction( creature, action )
 		MI2_StoreBasicInfo( MI2_Target.mobIndex, mobData )
 	end
 end -- MI2_RecordExtraMobType()
-
 
 -----------------------------------------------------------------------------
 -- MI2_RecordKill()
@@ -1183,7 +1147,6 @@ function MI2_RecordKill( creatureName, xp )
 	end
 end -- MI2_RecordKill()
 
-
 -----------------------------------------------------------------------------
 -- MI2_RecordDamage()
 --
@@ -1204,7 +1167,6 @@ function MI2_RecordDamage( mobIndex, damage )
 	end
 end -- MI2_RecordDamage()
 
-
 -----------------------------------------------------------------------------
 -- MI2_RecordDps()
 --
@@ -1222,7 +1184,6 @@ function MI2_RecordDps( mobIndex, deltaTime, damage  )
 		midebug( MI_TXT_REC_NEW_DPS.."="..mobIndex..", "..MI_TXT_NEW_DPS.."="..mobData.dps, 1 )
 	end
 end -- MI2_RecordDps()
-
 
 -----------------------------------------------------------------------------
 -- MI2_AddTwoMobs()
@@ -1307,7 +1268,6 @@ function MI2_AddTwoMobs( mobData1, mobData2 )
 	if mobData1.r5 == 0 then mobData1.r5 = nil end
 end  -- MI2_AddTwoMobs
 
-
 -----------------------------------------------------------------------------
 -- MI2_GetMobHealthStr()
 --
@@ -1320,7 +1280,6 @@ local function MI2_GetMobHealthStr( index, healthPercent )
 		return string.format("%d / %d", (healthPercent * ppp) + 0.5, (100 * ppp) + 0.5)
 	end
 end -- MI2_GetMobHealthStr()
-
 
 -----------------------------------------------------------------------------
 -- copper2text()
@@ -1344,7 +1303,6 @@ function copper2text(copper)
 
 	return mifontWhite..c..mifontGold..'c'
 end
-
 
 -----------------------------------------------------------------------------
 -- lootName2Copper()
@@ -1376,7 +1334,6 @@ function lootName2Copper(item)
 
 	return money
 end -- lootName2Copper()
-
 
 -----------------------------------------------------------------------------
 -- MI2_FindItemValue()
@@ -1422,7 +1379,6 @@ function MI2_FindItemValue( itemID )
 	return price or 0
 end -- MI2_FindItemValue()
 
-
 -----------------------------------------------------------------------------
 -- GetLootId()
 --
@@ -1439,7 +1395,6 @@ local function GetLootId( slot )
 
 	return itemId
 end -- GetLootId()
-
 
 -----------------------------------------------------------------------------
 -- MI2_RecordLootSlotData()
@@ -1506,7 +1461,6 @@ local function MI2_RecordLootSlotData( mobIndex, mobData, slotID )
 	return false,false
 end -- MI2_RecordLootSlotData()
 
-
 -----------------------------------------------------------------------------
 -- MI2_RecordAllLootItems()
 --
@@ -1543,7 +1497,6 @@ function MI2_RecordAllLootItems( mobIndex, numItems )
 	end
 end -- MI2_RecordAllLootItems()
 
-
 -----------------------------------------------------------------------------
 -- MI2_GetCorpseId()
 --
@@ -1566,7 +1519,6 @@ function MI2_GetCorpseId( index )
 
 	return corpseId
 end -- MI2_GetCorpseId()
-
 
 -----------------------------------------------------------------------------
 -- MI2_StoreCorpseId()
@@ -1593,7 +1545,6 @@ function MI2_StoreCorpseId( corpseId, isNewCorpse )
 		end
 	end
 end -- MI2_StoreCorpseId()
-
 
 -----------------------------------------------------------------------------
 -- MI2_CheckForCorpseReopen()
@@ -1623,7 +1574,6 @@ function MI2_CheckForCorpseReopen( mobIndex )
 	return isReopen
 end -- MI2_CheckForCorpseReopen()
 
-
 -----------------------------------------------------------------------------
 -- MI2_GetLootItemString()
 --
@@ -1642,7 +1592,6 @@ function MI2_GetLootItemString( itemID )
 
 	return itemString, (color or mifontLightRed)
 end -- MI2_GetLootItemString()
-
 
 -----------------------------------------------------------------------------
 -- MI2_AddOneItemToTooltip()
@@ -1681,7 +1630,6 @@ local function MI2_AddOneItemToTooltip( mobData, itemID, amount, useFilter )
 	
 	GameTooltip:AddLine( itemColor..itemText )
 end -- MI2_AddOneItemToTooltip
-
 
 -----------------------------------------------------------------------------
 -- MI2_AddItemsToTooltip()
@@ -1738,7 +1686,6 @@ local function MI2_AddItemsToTooltip( mobData )
 	end
 end -- MI2_AddItemsToTooltip
 
-
 -----------------------------------------------------------------------------
 -- MI2_AddLocationToTooltip()
 --
@@ -1758,7 +1705,6 @@ local function MI2_AddLocationToTooltip( location, showFullLocation )
 		end
 	end
 end -- MI2_AddLocationToTooltip()
-
 
 -----------------------------------------------------------------------------
 -- MI2_AddResistToTooltip()
@@ -1793,7 +1739,6 @@ local function MI2_AddResistToTooltip( resistData )
 		GameTooltip:AddLine( mifontGold..MI_TXT_IMMUN..mifontWhite..immunities )
 	end
 end -- MI2_AddResistToTooltip
-
 
 -----------------------------------------------------------------------------
 -- MI2_CreateNormalTooltip()
@@ -1916,7 +1861,6 @@ local function MI2_CreateNormalTooltip( mobData, mobIndex, showFullLocation )
 	end
 end -- MI2_CreateNormalTooltip()
 
-
 -----------------------------------------------------------------------------
 -- MI2_CreateDebugTooltip()
 --
@@ -1937,7 +1881,6 @@ local function MI2_CreateDebugTooltip( mobIndex )
 	if MobHealthDB[mobIndex] then GameTooltip:AddDoubleLine(MI_TXT_DEBUG_DBG..mifontGold..MI_TXT_DEBUG_HP.."=",mifontWhite..MobHealthDB[mobIndex]) end
 end
 
-
 -----------------------------------------------------------------------------
 -- MI2_CreateCompactTooltip()
 --
@@ -1945,7 +1888,6 @@ end
 -- corresponding "Show" flag is set
 -----------------------------------------------------------------------------
 local function MI2_CreateCompactTooltip( mobData, mobIndex, showFullLocation )
-	local firstLine = GameTooltip:NumLines() + 1
 
 	if mobData.lowHpAction == 1 then
 		GameTooltip:AddLine( mifontLightRed..">>>  "..MI2_CHATMSG_MONSTEREMOTE.."  <<<" )
@@ -2019,7 +1961,6 @@ local function MI2_CreateCompactTooltip( mobData, mobIndex, showFullLocation )
 	end
 end -- MI2_CreateCompactTooltip()
 
-
 -----------------------------------------------------------------------------
 -- MI2_BuildQualityString()
 --
@@ -2039,7 +1980,6 @@ local function MI2_BuildQualityString( mobData )
 		end
 	end
 end  -- MI2_CreateQualityString
-
 
 -----------------------------------------------------------------------------
 -- MI2_BuildMobInfoTooltip()
@@ -2106,7 +2046,6 @@ function MI2_BuildMobInfoTooltip( mobName, mobLevel, showFullLocation )
 	end
 end -- MI2_BuildMobInfoTooltip()
 
-
 -----------------------------------------------------------------------------
 -- MI2_DebugShowContainerItemInfo()
 --
@@ -2138,7 +2077,6 @@ local function MI2_DebugShowContainerItemInfo()
 		end
 	end
 end -- MI2_DebugShowContainerItemInfo()
-
 
 -----------------------------------------------------------------------------
 -- MI2_BuildItemDataTooltip()
@@ -2210,7 +2148,6 @@ function MI2_BuildItemDataTooltip( itemName )
 	return true
 end -- MI2_BuildItemDataTooltip()
 
-
 -----------------------------------------------------------------------------
 -- MI2_ScanSpellbook()
 --
@@ -2242,7 +2179,6 @@ function MI2_ScanSpellbook()
 	end
 end -- MI2_ScanSpellbook
 
-
 -----------------------------------------------------------------------------
 -- MI2_RecordHit()
 --
@@ -2273,7 +2209,6 @@ function MI2_RecordHit( damage, spell, school, isPeriodic )
 	end
 end  -- MI2_RecordHit()
 
-
 -----------------------------------------------------------------------------
 -- MI2_RecordImmunResist()
 --
@@ -2295,7 +2230,6 @@ function MI2_RecordImmunResist( mobName, spell, isResist )
 		end
 	end
 end -- MI2_RecordImmunResist()
-
 
 -----------------------------------------------------------------------------
 -- MI2_UpdateMobInfoState()
@@ -2349,4 +2283,3 @@ function MI2_UpdateTooltipHealthMana( healthCur, healthMax )
 		end
 	end
 end -- MI2_UpdateTooltipHealthMana()
-

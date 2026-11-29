@@ -168,8 +168,6 @@ local maxGlobDeathCount = 18
 
 --[[ Physical analysis
 -- vMangos shows --
-local shatterCount = 100
-local explodeCount = 150
 
 -- Log analysis shows --
 176	entries
@@ -194,9 +192,6 @@ local explodeCount = 150
 
 --[[Frost analysis
 -- vMangos shows --
-local slowCount = 100
-local freezingCount = 150
-local frozenCount = 200
 
 -- Log analysis shows --
 5	"gains Winter's Chill",--CHAT_MSG_SPELL_PERIODIC_CREATURE_BUFFS

@@ -35,7 +35,6 @@ controlkey:SetScript("OnUpdate", function()
   end
 end)
 
-local validmaps = setmetatable({},{__mode="kv"})
 local rgbcache = setmetatable({},{__mode="kv"})
 local minimap_sizes = pfDB["minimap"]
 local minimap_zoom = {

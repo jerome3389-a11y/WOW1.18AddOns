@@ -22,7 +22,6 @@ ZBAR_IS_WARRIOR = nil
 
 -- [[ Debug ]] --
 local zIsDebug = true
-function zDebug(msg, r, g, b) if zIsDebug then DEFAULT_CHAT_FRAME:AddMessage(msg, r, g, b) end end
 
 -- [[ Default Options ]] --
 function zGetDefaultBar()

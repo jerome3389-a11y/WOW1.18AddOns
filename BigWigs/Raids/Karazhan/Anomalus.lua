@@ -137,7 +137,6 @@ local syncName = {
 	arcaneDampeningFade = "AnomalusArcaneDampeningFade" .. module.revision,
 }
 
-local maxManaboundPlayers = 10
 local arcaneOverloadCount = 0
 local manaboundStrikesPlayers = {}
 local dampenedPlayers = {}
