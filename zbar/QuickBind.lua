@@ -64,7 +64,7 @@ end
 function QuickBind.FindInTable(str, tbl)
     if not str or not tbl then return false end
     for k,v in pairs(tbl) do
-        if string.find(str, v) then
+        if string.find(str, v, 1, true) then
             return true;
         end
     end

@@ -141,6 +141,13 @@ function zTipFormat(unit)
 --]]
 	local r, g, b
 	local isplayer = UnitIsPlayer(unit)
+	-- per-show unit queries, once each (was 6x UnitName, 3x UnitClass,
+	-- 2x UnitRace, 5x UnitCreatureType, 2x GetGuildInfo per show)
+	local unitName, unitServer = UnitName(unit)
+	local className, classFile = UnitClass(unit)
+	local unitRace = UnitRace(unit)
+	local ctype = UnitCreatureType(unit)
+	local unitGuild = GetGuildInfo(unit)
 	
 	--~ 尸体，排除猎人假死
 	local bdead = UnitHealth(unit) <= 0 and (not isplayer or UnitIsDeadOrGhost(unit))
@@ -198,30 +205,29 @@ function zTipFormat(unit)
 		end
 		
 		-- race, class/ creature type/ creature family(pet)
-		if UnitRace(unit) and isplayer then
+		if unitRace and isplayer then
 			--race, it is a player
 			if UnitFactionGroup(unit) == UnitFactionGroup("player") then
 				tmp = "00FF33"
 			else
 				tmp = "FF3300"  -- 敌对阵营种族为暗红
 			end
-			tmp2 = format("%s |cff%s%s|r", tmp2, tmp, UnitRace(unit))
+			tmp2 = format("%s |cff%s%s|r", tmp2, tmp, unitRace)
 			-- 职业
-			_, tmp = UnitClass(unit)
-			tmp = zGetHexColor(RAID_CLASS_COLORS[(tmp or "")])
-			tmp2 = format("%s |cff%s%s|r", tmp2, tmp, UnitClass(unit))
+			tmp = zGetHexColor(RAID_CLASS_COLORS[(classFile or "")])
+			tmp2 = format("%s |cff%s%s|r", tmp2, tmp, className)
 		elseif UnitPlayerControlled(unit) then
 			--creature family, its is a pet
 			-- 非战斗宠没有物种的用类型
-			tmp2 = format("%s %s ",tmp2,(UnitCreatureFamily(unit) or UnitCreatureType(unit) or "") )
-		elseif UnitCreatureType(unit) then
+			tmp2 = format("%s %s ",tmp2,(UnitCreatureFamily(unit) or ctype or "") )
+		elseif ctype then
 			--creature type, it is a mob or npc
 			if zDisplayFaction and reaction and reaction > 4 then
-				tmp2 = format("%s |cffFFFFFF%s|r %s ", tmp2, UnitCreatureType(unit), zGetUnitFaction(unit))
-			elseif UnitCreatureType(unit) == locNotSpecified then
+				tmp2 = format("%s |cffFFFFFF%s|r %s ", tmp2, ctype, zGetUnitFaction(unit))
+			elseif ctype == locNotSpecified then
 				tmp2 = format("%s %s ", tmp2, locSpecified)
 			else
-				tmp2 = format("%s %s ", tmp2, UnitCreatureType(unit))
+				tmp2 = format("%s %s ", tmp2, ctype)
 			end
 		else
 			tmp2 = format("%s %s ",tmp2,UKNOWNBEING)
@@ -260,7 +266,7 @@ function zTipFormat(unit)
 	if isplayer == 1 then
 		--职业图标、军衔
 		z_ClassIcon:SetTexture("Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes")
-		local coord = CLASS_ICON_TCOORDS[select(2, UnitClass(unit))]
+		local coord = CLASS_ICON_TCOORDS[classFile]
 		if coord then
 			z_ClassIcon:SetTexCoord(unpack(coord))
 		end
@@ -270,19 +276,19 @@ function zTipFormat(unit)
 		
 		if zClassIcon == 1 and zDisplayPvPRank == 1 then
 			if tmp > 0 then
-				text:SetText("    "..UnitName(unit).."|CFFCCCC33".." [R" .. tmp2 .. "]|r")
+				text:SetText("    "..unitName.."|CFFCCCC33".." [R" .. tmp2 .. "]|r")
 			else
-				text:SetText("    "..UnitName(unit))
+				text:SetText("    "..unitName)
 			end
 			z_ClassIcon:Show()
 		elseif zClassIcon == 1 and not zDisplayPvPRank then
-			text:SetText("    "..UnitName(unit))
+			text:SetText("    "..unitName)
 			z_ClassIcon:Show()
 		elseif not zClassIcon and zDisplayPvPRank == 1 then
-			text:SetText(UnitName(unit).."|CFFCCCC33".." [R" .. tmp2 .. "]|r")
+			text:SetText(unitName.."|CFFCCCC33".." [R" .. tmp2 .. "]|r")
 			z_ClassIcon:Hide()
 		elseif not zClassIcon and not zDisplayPvPRank then
-			text:SetText(UnitName(unit))
+			text:SetText(unitName)
 			z_ClassIcon:Hide()
 		end
 	end
@@ -291,12 +297,12 @@ function zTipFormat(unit)
 	tip = nil
 	if isplayer then
 		-- 工会
-		tmp2 = GetGuildInfo(unit)
+		tmp2 = unitGuild
 		if tmp2 then
 			tip = "<"..tmp2..">"
 		end
 		-- 服务器
-		_, tmp = UnitName(unit)
+		_, tmp = unitName, unitServer
 		if zPlayerServer and (tmp or tip) then
 			if tmp and tip then
 				tmp2 = " @ "
@@ -367,7 +373,7 @@ function zTipFormat(unit)
 		end
 	end
 --~ 标记本工会为亮色
-	if isplayer and GetGuildInfo(unit) == GetGuildInfo("player") then
+	if isplayer and unitGuild == GetGuildInfo("player") then
 		GameTooltipTextLeft2:SetTextColor(0.9, 0.5, 0.9)
 	end
 	
@@ -503,19 +509,19 @@ local targetline
 GameTooltip:SetScript("OnUpdate", function()
 	--增加的
 	if GameTooltipStatusBar:IsShown() then
-		ManaBar:Show()
+		if not ManaBar:IsShown() then ManaBar:Show() end
 	else
-		ManaBar:Hide()
+		if ManaBar:IsShown() then ManaBar:Hide() end
 	end
 
 	if zClassIcon and UnitIsPlayer(this.unit) then
-		z_ClassIcon:Show()
+		if not z_ClassIcon:IsShown() then z_ClassIcon:Show() end
 	else
-		z_ClassIcon:Hide()
+		if z_ClassIcon:IsShown() then z_ClassIcon:Hide() end
 	end
 		
 	if not UnitExists("mouseover") then
-		if zClassIcon and not strfind(GameTooltipTextLeft1:GetText() or "", "    ") then
+		if zClassIcon and z_ClassIcon:IsShown() and not string.find(GameTooltipTextLeft1:GetText() or "", "    ", 1, true) then
 			z_ClassIcon:Hide()
 		end	
 		if isUnitTipShown then
