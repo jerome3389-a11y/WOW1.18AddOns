@@ -263,25 +263,16 @@ CreateFrame("Frame", "pfQuestLocaleCheck", UIParent):SetScript("OnUpdate", funct
   if not this.dryrun then
     -- give the server one iteration to return the itemname.
     -- this is required for clients that use a clean wdb folder.
-    ItemRefTooltip:SetOwner(UIParent, "ANCHOR_PRESERVE")
-    ItemRefTooltip:SetHyperlink("item:6948:0:0:0")
-    ItemRefTooltip:Hide()
+    GetItemInfo(6948)
     this.dryrun = true
     return
   end
 
-  -- try to load hearthstone into tooltip
-  ItemRefTooltip:SetOwner(UIParent, "ANCHOR_PRESERVE")
-  ItemRefTooltip:SetHyperlink("item:6948:0:0:0")
-
-  -- check tooltip for results
-  if ItemRefTooltip:IsShown() and ItemRefTooltipTextLeft1 and ItemRefTooltipTextLeft1:IsVisible() then
-    -- once the tooltip shows up, read the name and hide it
-    local name = ItemRefTooltipTextLeft1:GetText()
-    ItemRefTooltip:Hide()
-
+  -- read the localized hearthstone name straight from the game
+  local name = GetItemInfo(6948)
+  if name then
     -- check for noloc
-    if name and name ~= "" and pfDB["items"][loc] and pfDB["items"][loc][6948] then
+    if name ~= "" and pfDB["items"][loc] and pfDB["items"][loc][6948] then
       if not strfind(name, pfDB["items"][loc][6948], 1) then
         pfDatabase.dbstring = ""
         for id, db in pairs(dbs) do
