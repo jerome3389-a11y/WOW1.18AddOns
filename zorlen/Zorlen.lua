@@ -6567,6 +6567,14 @@ function Zorlen_SpellCastTime(SpellName, SpellRank)
 		return 0
 	end
 
+	-- Nampower：有施法时间的法术直接读毫秒（瞬发/引导法术 castTime 为 0，走提示框回退）
+	if GetSpellRecField then
+		local ok, ms = pcall(GetSpellRecField, SpellID, "castTime")
+		if ok and ms and ms > 0 then
+			return ms / 1000
+		end
+	end
+
 	ZORLEN_Buff_Tooltip:SetSpell(SpellID, BOOKTYPE_SPELL)
 	local castTime = ZORLEN_Buff_TooltipTextLeft3:GetText()
 	if not castTime or castTime == "" then
@@ -6594,6 +6602,14 @@ function Zorlen_SpellCost(SpellName, SpellRank)
 	local SpellID = Zorlen_GetSpellID(SpellName, SpellRank)
 	if not SpellID then
 		return 0
+	end
+
+	-- Nampower：法力值直接读 DBC（GetSpellRec.manaCost）
+	if GetSpellRec then
+		local rec = GetSpellRec(SpellID)
+		if rec and rec.manaCost then
+			return rec.manaCost
+		end
 	end
 
 	ZORLEN_Buff_Tooltip:SetSpell(SpellID, BOOKTYPE_SPELL)
