@@ -38,6 +38,34 @@ function InventoryCounter_UpdateBagsAndBank()
 	end
 end
 
+-- 每袋一份内存分表：BAG_UPDATE 只重扫变了的那只袋，再由分表汇总出保存的背包合计
+--（与原来全袋重扫的合计完全一致；分表本身不存盘，登录时建一次）。
+local S_ItemTip_BagCounts = {}
+function S_ItemTip_RescanBag(bag)
+	local counts = {}
+	local bagSize = GetContainerNumSlots(bag)
+	if bagSize and bagSize > 0 then
+		for slot = 1, bagSize do
+			local _, itemCount = GetContainerItemInfo(bag, slot)
+			local itemLink = GetContainerItemLink(bag, slot)
+			if itemLink and itemCount and itemCount > 1 then
+				local _, _, itemName = string.find(itemLink, "%[(.-)%]")
+				if itemName then counts[itemName] = (counts[itemName] or 0) + itemCount end
+			end
+		end
+	end
+	S_ItemTip_BagCounts[bag] = counts
+end
+function S_ItemTip_RebuildBackpack()
+	if not S_CountDB or not currentCharacter or not S_CountDB[currentCharacter] then return end
+	S_CountDB[currentCharacter]["背包"] = {}
+	for _, counts in pairs(S_ItemTip_BagCounts) do
+		for itemName, itemCount in pairs(counts) do
+			S_CountDB[currentCharacter]["背包"][itemName] = (S_CountDB[currentCharacter]["背包"][itemName] or 0) + itemCount
+		end
+	end
+end
+
 S_ItemTip_Frame = CreateFrame("Frame", "S_ItemTip_Frame", GameTooltipTemplate)
 S_ItemTip_Frame:RegisterEvent("VARIABLES_LOADED")
 S_ItemTip_Frame:RegisterEvent("BAG_UPDATE")
@@ -52,21 +80,18 @@ S_ItemTip_Frame:SetScript("OnEvent", function (self)
 		if not S_CountDB[currentCharacter] then
 			S_CountDB[currentCharacter] = {}
 		end
+		for b = 0, 4 do S_ItemTip_RescanBag(b) end
 	end
 
 	if event == "BAG_UPDATE" then
-		S_Position = "背包"
-		S_CountDB[currentCharacter][S_Position] = nil
-		S_CountDB[currentCharacter][S_Position] = {}
-		for bag = 0, 4 do
-			bagSize = GetContainerNumSlots(bag)
-			if bagSize > 0 then
-				for slot = 1, bagSize do
-					local _, itemCount = GetContainerItemInfo(bag, slot)
-					local itemLink = GetContainerItemLink(bag, slot)
-					AddItemCount(S_CountDB, currentCharacter, "背包", itemLink, itemCount)
-				end
+		if S_CountDB and currentCharacter and S_CountDB[currentCharacter] then
+			local bag = arg1
+			if bag and bag >= 0 and bag <= 4 then
+				S_ItemTip_RescanBag(bag)
+			else
+				for b = 0, 4 do S_ItemTip_RescanBag(b) end
 			end
+			S_ItemTip_RebuildBackpack()
 		end
 	end
 	if event == "BANKFRAME_OPENED" then

@@ -125,14 +125,22 @@ function ItemSocre:ScanUnit(unit)
 	return nil
 end
 
+-- 按名取链接：直接问游戏（GetItemInfo 接受物品名，Automatonex/Gossip.lua:224、
+-- MTSL skill_detail_frame.lua:290 同款用法），命中才缓存；未缓存时返回 nil，
+-- 下次悬停再问（与原来全表扫不到未缓存物品的结果一致）。
+local itemLinkByNameCache = {}
 function ItemSocre:GetItemLinkByName(name)
-	for itemID = 1, 25818 do
-		local itemName, hyperLink, itemQuality = GetItemInfo(itemID)
-		if (itemName and itemName == name) then
-			local _, _, _, hex = GetItemQualityColor(tonumber(itemQuality))
-			return hex.. "|H"..hyperLink.."|h["..itemName.."]|h|r"
-		end
+	if not name then return nil end
+	local cached = itemLinkByNameCache[name]
+	if cached then return cached end
+	local itemName, hyperLink, itemQuality = GetItemInfo(name)
+	if itemName and hyperLink and itemQuality then
+		local _, _, _, hex = GetItemQualityColor(tonumber(itemQuality))
+		local link = hex.. "|H"..hyperLink.."|h["..itemName.."]|h|r"
+		itemLinkByNameCache[name] = link
+		return link
 	end
+	return nil
 end
 
 -- hooks

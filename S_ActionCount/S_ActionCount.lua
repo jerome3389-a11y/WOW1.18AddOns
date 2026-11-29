@@ -29,14 +29,23 @@ local function ActionCountColor(text, num)
 end
 
 --显示材料数量
-function ShowActionSpellCount()
+-- 试剂名只取决于格子里的法术：每格记一次，提示框只在格子内容变化时才扫；
+-- BAG_UPDATE 只重算数量（FindItemInfo），不再重复扫提示框。
+local S_ActionCount_Reagent = {}
+function ShowActionSpellCount(invalidate)
 	local text = getglobal(this:GetName().."Count")
 	local action = ActionButton_GetPagedID(this)
 
 	local texture = GetActionTexture(action)
 	if texture then
-		S_ActionCountLine:SetAction(action)
-		local _,_,Reagent = S_ActionCountLine:Find(SPELL_REAGENTS.."(.+)")
+		if invalidate then S_ActionCount_Reagent = {} end
+		local Reagent = S_ActionCount_Reagent[action]
+		if Reagent == nil then
+			S_ActionCountLine:SetAction(action)
+			local _,_, found = S_ActionCountLine:Find(SPELL_REAGENTS.."(.+)")
+			Reagent = found or false
+			S_ActionCount_Reagent[action] = Reagent
+		end
 		if Reagent then
 			local count = select(5,FindItemInfo(Reagent))
 			if count and count > 0 then
@@ -56,10 +65,13 @@ hooksecurefunc("ActionButton_OnEvent", function()
 	end
 	if ( event == "ACTIONBAR_SLOT_CHANGED" ) then
 		if ( arg1 == -1 or arg1 == ActionButton_GetPagedID(this) ) then
-			ShowActionSpellCount()
+			ShowActionSpellCount(true)
 		end
 	end
-	if ( event == "ACTIONBAR_PAGE_CHANGED" or event == "PLAYER_AURAS_CHANGED" or event == "UPDATE_BONUS_ACTIONBAR" ) then
+	if ( event == "ACTIONBAR_PAGE_CHANGED" or event == "UPDATE_BONUS_ACTIONBAR" ) then
+		ShowActionSpellCount(true)
+	end
+	if ( event == "PLAYER_AURAS_CHANGED" ) then
 		ShowActionSpellCount()
 	end
 	if ( event == "UNIT_INVENTORY_CHANGED" ) then
