@@ -127,7 +127,7 @@ local hasNampower = QueueSpellByName ~= nil
 
 `!Libs` 是所有库的集合（Ace2、Babble、Gratuity、Dewdrop、Tablet、SpecialEvents 等），名字带 `!` 所以最先加载。凡是用 `AceLibrary(...)` 的插件都必须直接或间接依赖它：
 
-- 直接依赖：`Attackbar`、`AuldLangSyne`、`Buffalo`、`BuyEmAll`、`diminfo`、`LootFilter`、`OneBag`、`S_ActionCount`、`S_AlreadyKnown`、`S_CastBar`、`S_EasyWeaponBuff`、`S_ItemTip`、`S_MiniMap`、`S_WorldMap`、`TankBuddyEnh`、`XLoot`、`oGlow`、`LockPort`（2026-11-28 补上，之前没声明）、`NotGrid`
+- 直接依赖：`Attackbar`、`AuldLangSyne`、`Buffalo`、`BuyEmAll`、`diminfo`、`LootFilter`、`OneBag`、`S_ActionCount`、`S_CastBar`、`S_EasyWeaponBuff`、`S_ItemTip`、`S_MiniMap`、`S_WorldMap`、`TankBuddyEnh`、`XLoot`、`oGlow`、`LockPort`（2026-11-28 补上，之前没声明）、`NotGrid`
 - 间接依赖：`OneBank`、`OneRing`、`OneView` 依赖 `OneBag`，`OneBag` 依赖 `!Libs`，所以能用
 
 `IsBuffActive` 也合进 `!Libs` 了（见下）。
@@ -236,7 +236,6 @@ DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容
 | RangeController | 调整战斗记录的收集范围，电脑配置低可调低以减少占用，范围调大能收全战斗数据；范围太小会影响 DPS 统计插件的精度。输入 /FW 打开设置。依赖：无 | 删死注册三行：RegisterEvent("PLAYER_LOGIN") + SetScript("OnEvent")，RC.OnEvent 全文件无定义（Init 已在文件末尾直接调用） | — | 已完成 |
 | Rares | 扫描并提示附近的稀有精英怪，带雷达、音效和地图标记，发现后在地图上记下位置，路过稀有不再错过。命令：/rares。可选依赖：FuBar | `alive` → `rare:IsAlive()` | — | 已完成 |
 | S_ActionCount | 动作条上的法术图标右下角会显示施法所需材料的剩余数量，所有需要材料的法术都显示，数量不足时变色提醒，缺材料一眼看清，省得打开背包数。依赖：!Libs | 删遮蔽的 `event` 参数 | — | 已完成 |
-| S_AlreadyKnown | 拍卖行浏览和商人货物里，已学会的配方会变成绿色显示，未学的保持原色，所有专业的配方都生效，不会重复买已经学过的图纸和配方。依赖：无 | OnEnable 开头加守卫 `if not hooksecurefunc then return end`；拍卖行分支加 else 白色重置；商人分支重构为一次求值（原来 GetMerchantItemLink 调 3 次、tooltip 扫描最多 2 次），已知染绿、任务物品染黄、两者皆否时顶点色全重置；文件里没有 select() 调用（审计计数错） | — | 已完成 |
 | S_CastBar | 简单施法条：鼠标可拖动，位置跟随玩家和目标头像，显示法术图标、读条进度和网络延迟，带边框装饰，施法快慢一眼看清。依赖：!Libs；可选依赖：Clique | OnUpdate 改走 CastingBarFrameStatusBar（原来对普通 Frame 调状态条方法，每帧报错）；渐变 r/g/b 改局部；`spellname` 拼错、`spellBookFrame` 大小写、频道跳数用 arg2、InCasting_SpellName 判空；Lua 5.0 无 select()，加 `third()` 垫片替了 5 处；string.byte(GetBarText) 加空值回退 | 动作图标改游戏读数（GetSpellInfo 取贴图），DefaultIcons 表作回退；引导跳数表外法术改 DBC 算（GetSpellDuration/跳间隔），表里 4 条核实值优先 | 未修：Clique 支持（表迭代错，需 Clique 数据结构）、SetPoint/ClearAllPoints 覆盖（需包一层框架重构）；roy 实测用着没问题 |
 | S_ChatBar | 在聊天框下方显示说、喊、密语、队伍等频道按钮，点一下切换频道，不用敲斜杠命令；自动加入世界频道并屏蔽频道进出提示。依赖：无 | 去 UTF-8 BOM、删死代码、时钟 12 小时改 24 小时、世界频道重复加入重写；登录自动加世界频道前先 GetChannelName 查是否已加入 | — | 已完成 |
 | S_EasyWeaponBuff | 按住 Ctrl 点背包里的毒药、磨刀石、平衡石、巫师之油、法力之油和钓鱼物品，快速给武器上 Buff，全职业都能用；左键主手，右键副手。依赖：无 | DressUpFrameCloseButton 改两框都存在才 Click()；两处 EquipCursorItem(slot) 改无参 EquipCursorItem() | — | 已完成 |
