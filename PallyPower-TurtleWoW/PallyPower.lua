@@ -1082,7 +1082,15 @@ function PallyPowerBuffButton_OnClick(btn, mousebtn)
             PP_Debug("Trying to cast on " .. unit);
             SpellTargetUnit(unit)
             PP_NextScan = 1
-			if (FiveMinBlessing == true) then
+			-- Nampower：用所施祝福的实际持续时间（毫秒转秒，留 2 倍余量）；无此函数时回退到原硬编码
+			local blessDur = nil
+			if GetSpellDuration then
+				local ok, ms = pcall(GetSpellDuration, AllPallys[UnitName("player")][btn.buffID]["id"])
+				if ok and ms and ms > 0 then blessDur = ms / 1000 * 2 end
+			end
+			if blessDur then
+				LastCast[btn.buffID .. btn.classID] = blessDur;
+			elseif (FiveMinBlessing == true) then
 				LastCast[btn.buffID .. btn.classID] = 10 * 60;
 			else
 				LastCast[btn.buffID .. btn.classID] = 30 * 60;
