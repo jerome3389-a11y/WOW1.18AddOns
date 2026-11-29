@@ -121,6 +121,10 @@ local isFadingOut = true
 -- 计时器变量
 local countdownTime = 0
 local countdownActive = false
+-- 倒计时文本前缀与上次显示的秒数：OnUpdate 原来每帧 GetText +
+-- string.match 重拼前缀再 SetText，秒数没变时全是浪费，跳过。
+local countdownPrefix = ""
+local countdownLastSecond = nil
 
 -- 渐变动画和倒计时逻辑
 caution:SetScript("OnUpdate", function()
@@ -148,13 +152,11 @@ caution:SetScript("OnUpdate", function()
             countdownActive = false
             caution:Hide()
         end
-        -- 更新倒计时文本
-        local currentText = caution.string:GetText()
-        if currentText then
-            local prefix = string.match(currentText, "(.+)，还有%d+秒")
-            if prefix then
-                caution.string:SetText(prefix .. "，还有" .. math.floor(countdownTime) .. "秒")
-            end
+        -- 更新倒计时文本（秒数没变时跳过 SetText；渐变色仍每帧设置，那是动画）
+        local second = math.floor(countdownTime)
+        if second ~= countdownLastSecond then
+            countdownLastSecond = second
+            caution.string:SetText(countdownPrefix .. "，还有" .. second .. "秒")
         end
     end
     
@@ -173,7 +175,9 @@ function Automaton_WorldBuffs:CHAT_MSG_CHANNEL()
                 countdownTime = 18
                 countdownActive = true
                 local buffMsg = config[faction][name] and config[faction][name].msg or name
-                caution.string:SetText("注意！" .. buffMsg .. " Buff倒计时，还有" .. math.floor(countdownTime) .. "秒")
+                countdownPrefix = "注意！" .. buffMsg .. " Buff倒计时"
+                countdownLastSecond = math.floor(countdownTime)
+                caution.string:SetText(countdownPrefix .. "，还有" .. countdownLastSecond .. "秒")
                 caution:Show()
             end
             if self.db.profile.sound then
@@ -198,7 +202,9 @@ SlashCmdList["TESTWORLDBUFF"] = function(msg)
         countdownTime = 18
         countdownActive = true
         local buffMsg = config[faction][dragonType].msg
-        caution.string:SetText("注意！" .. buffMsg .. " Buff倒计时，还有" .. math.floor(countdownTime) .. "秒")
+        countdownPrefix = "注意！" .. buffMsg .. " Buff倒计时"
+        countdownLastSecond = math.floor(countdownTime)
+        caution.string:SetText(countdownPrefix .. "，还有" .. countdownLastSecond .. "秒")
         caution:Show()
         
         PlayCustomSound()  -- 测试命令也使用统一音效函数

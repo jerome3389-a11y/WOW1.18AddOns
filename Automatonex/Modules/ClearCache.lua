@@ -63,6 +63,11 @@ function Automaton_ClearCache:OnDisable()
 self:UnhookAll()
 end
 function Automaton_ClearCache:OnUpdate()
+	-- gcinfo() 每帧调一次是浪费：缓存增长是分钟级的事，1 秒检查一次足够；
+	-- 清理最多延迟 1 秒，行为上无差别。
+	local now = GetTime()
+	if self.lastCheck and now - self.lastCheck < 1 then return end
+	self.lastCheck = now
 	self.curMem= gcinfo()
 	if self.curMem-self.lastMem>self.db.profile.optmem*1024 then
 		collectgarbage()

@@ -13,6 +13,7 @@ local L = {
 	["%d-man"] = "%d人"
 }
 local lastZone
+local lastZoneKey
 local t = {}
 ------------------------------
 --      Initialization      --
@@ -48,6 +49,7 @@ function Automaton_ZoneInfo:OnUpdate()
 	if not WorldMapDetailFrame:IsShown() or not WorldMapFrameAreaLabel:IsShown() then
 		self.frame.text:SetText("")
 		lastZone = nil
+		lastZoneKey = nil
 		return
 	end
 	local underAttack = false
@@ -59,7 +61,14 @@ function Automaton_ZoneInfo:OnUpdate()
 			zone = string.gsub(WorldMapFrameAreaDescription:GetText(), " |cff.+$", "")
 		end
 	end
-	if GetCurrentMapContinent() == 0 then
+	-- 输入（大陆/区域/受攻状态/地图文件/地图名）都没变时，上一帧已把显示写好，
+	-- 每帧重算 Tourist 查询 + 重写标签文本是浪费，直接返回。
+	local continent = GetCurrentMapContinent()
+	local mapFileName = GetMapInfo()
+	local zoneKey = tostring(continent) .. "|" .. (zone or "") .. "|" .. (underAttack and "1" or "0") .. "|" .. (mapFileName or "") .. "|" .. (WorldMapFrame.areaName or "")
+	if zoneKey == lastZoneKey then return end
+	lastZoneKey = zoneKey
+	if continent == 0 then
 		local c1, c2 = GetMapContinents()
 		if zone == c1 or zone == c2 then
 			WorldMapFrameAreaLabel:SetTextColor(1, 1, 1)
@@ -152,7 +161,6 @@ function Automaton_ZoneInfo:OnUpdate()
 		self.frame.text:SetText("")
 	end
 
-	local mapFileName = GetMapInfo()
 	if mapFileName == "Undercity" or mapFileName == "Ironforge" then
 		self.frame.text:SetText("")
 	end

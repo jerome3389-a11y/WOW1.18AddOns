@@ -206,18 +206,23 @@ function Automaton_Boomtime:UpdateAllTimers()
     local resetData = self.db.profile.lastResets or {}
     
     for i = 1, 5 do
+        local text
         if resetData[i] then
             local elapsed = now - resetData[i]
             if elapsed < 3600 then
                 local remain = 3600 - elapsed
                 local mins = math.floor(remain / 60)
                 local secs = math.mod(remain, 60)
-                self.timeTexts[i]:SetText(string.format(L.TIME_FORMAT, mins, secs))
+                text = string.format(L.TIME_FORMAT, mins, secs)
             else
-                self.timeTexts[i]:SetText(L.READY)
+                text = L.READY
             end
         else
-            self.timeTexts[i]:SetText(L.READY)
+            text = L.READY
+        end
+        -- 文本没变时跳过 SetText（每秒重设 5 个相同文本是浪费）。
+        if self.timeTexts[i]:GetText() ~= text then
+            self.timeTexts[i]:SetText(text)
         end
     end
 end

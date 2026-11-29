@@ -274,11 +274,14 @@ function Automaton_Superwow:TurnOnAutoloot()
     if Automaton_Superwow.db.profile.shiftloot then        
         if not Automaton_Superwow.f then
             Automaton_Superwow.f = CreateFrame("Frame")
+            -- 每帧调 SetAutoloot 是浪费：Shift 状态没变时什么都不用做，
+            -- 只在按下/松开的瞬间调一次，结果与原来完全一致。
+            Automaton_Superwow.f.lastShift = nil
             Automaton_Superwow.f:SetScript("OnUpdate", function()
-                if IsShiftKeyDown() then
-                    SetAutoloot(1)
-                else
-                    SetAutoloot(0)
+                local shift = IsShiftKeyDown()
+                if shift ~= Automaton_Superwow.f.lastShift then
+                    Automaton_Superwow.f.lastShift = shift
+                    SetAutoloot(shift and 1 or 0)
                 end
             end)
         end

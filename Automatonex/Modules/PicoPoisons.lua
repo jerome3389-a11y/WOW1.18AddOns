@@ -26,6 +26,8 @@ function Automaton_PicoPoisons:OnInitialize()
 end
 
 function Automaton_PicoPoisons:OnEnable()
+    -- 缓存清零：OnDisable 时标签被隐藏过，重启用后必须重写一次文本/显隐。
+    self.lastHasMain, self.lastMainCharges, self.lastHasOff, self.lastOffCharges = nil, nil, nil, nil
     -- 保存原函数并挂钩
     self.old_BuffFrame_Enchant_OnUpdate = BuffFrame_Enchant_OnUpdate
     BuffFrame_Enchant_OnUpdate = function(elapsed) self:BuffFrame_Enchant_OnUpdate(elapsed) end
@@ -84,6 +86,14 @@ function Automaton_PicoPoisons:BuffFrame_Enchant_OnUpdate(elapsed)
     end
     
     local hasMainHandEnchant, mainHandExpiration, mainHandCharges, hasOffHandEnchant, offHandExpiration, offHandCharges = GetWeaponEnchantInfo()
+    -- 毒药次数只在附魔/消耗时变：数值与上次完全相同就直接返回，
+    -- 跳过 getglobal + SetText/Show/Hide（此函数每帧都被原版调用）。
+    if hasMainHandEnchant == self.lastHasMain and mainHandCharges == self.lastMainCharges
+        and hasOffHandEnchant == self.lastHasOff and offHandCharges == self.lastOffCharges then
+        return
+    end
+    self.lastHasMain, self.lastMainCharges = hasMainHandEnchant, mainHandCharges
+    self.lastHasOff, self.lastOffCharges = hasOffHandEnchant, offHandCharges
     local buttonIndex = 1
     
     -- 更新副手毒药次数

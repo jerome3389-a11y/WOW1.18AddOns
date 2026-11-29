@@ -85,6 +85,10 @@ end
 
 function Automaton_ExpShow:TextStatusBar_UpdateTextString(textStatusBar)
     self.hooks.TextStatusBar_UpdateTextString(textStatusBar)
-    self:FormatExpText()
+    -- 原来任何状态条（血/蓝/宠/经验）更新都重算一次经验文本：
+    -- 只有经验条自己的更新会覆盖 MainMenuBarExpText，其它条与它无关。
+    if textStatusBar == MainMenuExpBar then
+        self:FormatExpText()
+    end
 end
 

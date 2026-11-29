@@ -157,6 +157,12 @@ local alertFrames = {}
 local actionProcStates = {}
 -- spell name -> action slot cache (validated per check, rescanned on move)
 local actionProcSlotCache = {}
+-- spell name -> proc texture cache. GetProcTexture (GetSpellIdForName +
+-- SpellInfo) ran on every ACTIONBAR_UPDATE_USABLE/COOLDOWN, which fires
+-- constantly in combat; the texture only changes when spells change.
+local procTextureCache = {}
+-- spell name -> spellbook index cache (full spellbook scan otherwise).
+local spellBookIndexCache = {}
 local timerFrame
 
 ------------------------------
@@ -240,8 +246,16 @@ end
 function Automaton_ProcDoc:CreateAlertSystem()
     -- 创建计时器更新帧
     timerFrame = CreateFrame("Frame")
-    timerFrame:SetScript("OnUpdate", function(self, elapsed)
-        Automaton_ProcDoc:UpdateAllTimers()
+    -- 计时器只显示 0.1 秒精度（"%.1f"）：每帧更新是浪费，0.1 秒节流后
+    -- 显示值不变（同一 0.1 秒档位内四舍五入结果相同）。
+    local accum = 0
+    timerFrame:SetScript("OnUpdate", function(_, elapsed)
+        local e = (type(elapsed) == "number" and elapsed) or arg1 or 0
+        accum = accum + e
+        if accum >= 0.1 then
+            accum = 0
+            Automaton_ProcDoc:UpdateAllTimers()
+        end
     end)
 end
 
@@ -253,6 +267,13 @@ function Automaton_ProcDoc:RegisterEvents()
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self:RegisterEvent("PLAYER_REGEN_ENABLED")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+    self:RegisterEvent("SPELLS_CHANGED")
+end
+
+-- 法术书变了（学/忘法术）：清掉贴图与序号缓存，下次检查重建。
+function Automaton_ProcDoc:SPELLS_CHANGED()
+    procTextureCache = {}
+    spellBookIndexCache = {}
 end
 
 -- 警报帧管理
@@ -314,7 +335,13 @@ function Automaton_ProcDoc:UpdateTimerDisplay(alertObj, remainingTime)
     
     for _, timer in ipairs(alertObj.timers) do
         if remainingTime > 0 then
-            timer:SetText(string.format("%.1f", remainingTime))
+            -- 文本不变时跳过 SetText（同一 0.1 秒档位内反复设置是浪费）；
+            -- 颜色仍每次设置：2.95~3.05 秒边界处文本同为 "3.0" 但颜色不同。
+            local text = string.format("%.1f", remainingTime)
+            if timer.lastText ~= text then
+                timer:SetText(text)
+                timer.lastText = text
+            end
             timer:Show()
             
             -- 根据剩余时间改变颜色
@@ -421,9 +448,14 @@ function Automaton_ProcDoc:UpdateAllTimers()
     end
 end
 
--- 法术书查找
+-- 法术书查找（结果缓存；SPELLS_CHANGED 清缓存。false 哨兵表示
+-- “查过，不存在”，与“没查过”(nil)区分。）
 local function FindSpellBookIndexByName(spellName)
     if not spellName then return nil end
+    local cached = spellBookIndexCache[spellName]
+    if cached ~= nil then
+        return cached or nil
+    end
     local numTabs = GetNumSpellTabs and GetNumSpellTabs() or 0
     for t = 1, numTabs do
         local _, _, offset, numSpells = GetSpellTabInfo(t)
@@ -431,11 +463,13 @@ local function FindSpellBookIndexByName(spellName)
             for i = offset + 1, offset + numSpells do
                 local sName = GetSpellName(i, BOOKTYPE_SPELL or "spell")
                 if sName == spellName then
+                    spellBookIndexCache[spellName] = i
                     return i
                 end
             end
         end
     end
+    spellBookIndexCache[spellName] = false
     return nil
 end
 
@@ -446,6 +480,10 @@ end
 -- 是本地化名），再试英文名（nampower 也可能按 DBC 英文名匹配）。
 local function GetProcTexture(actionProc)
     local spellName = actionProc.spellName
+    if spellName and procTextureCache[spellName] ~= nil then
+        return procTextureCache[spellName]
+    end
+    local result = actionProc.texture or ""
     if spellName and GetSpellIdForName and SpellInfo then
         local names = {}
         if BS and BS[spellName] then
@@ -457,12 +495,16 @@ local function GetProcTexture(actionProc)
             if spellId and spellId > 0 then
                 local _, _, tex = SpellInfo(spellId)
                 if tex and tex ~= "" then
-                    return tex
+                    result = tex
+                    break
                 end
             end
         end
     end
-    return actionProc.texture or ""
+    if spellName then
+        procTextureCache[spellName] = result
+    end
+    return result
 end
 
 -- 动作栏查找 (slot cached per spell; validated with one GetActionTexture call,
