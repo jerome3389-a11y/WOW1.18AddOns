@@ -175,6 +175,11 @@ function ZubanLib.Container.FindBagSlotByName(name)
 end
 
 function ZubanLib.Container.CountByName(name)
+	-- fast path: the caller passes a full item link, count by item ID
+	local _, _, itemId = string.find(name, "item:(%d+)");
+	if (itemId) then
+		return GetItemCount(tonumber(itemId));
+	end
 	local total = 0;
 	local itemLink;
 	local itemcount;

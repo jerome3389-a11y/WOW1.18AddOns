@@ -220,6 +220,14 @@ function Automaton_Gossip:CheckQuests(quests, func)
 end
 
 function Automaton_Gossip:SearchBagsForQuantity(itemname)
+    -- fast path: resolve the name to an item ID once, then count by ID
+    local _, itemLink = GetItemInfo(itemname)
+    if (itemLink) then
+        local _, _, itemId = string.find(itemLink, "item:(%d+)")
+        if (itemId) then
+            return GetItemCount(tonumber(itemId))
+        end
+    end
     local quantity = 0
     for bag = 0, 4 do
         if GetContainerNumSlots(bag) > 0 then

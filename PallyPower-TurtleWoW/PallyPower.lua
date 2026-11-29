@@ -908,19 +908,8 @@ function PallyPower_ScanInventory()
     end
     PP_Debug("Scanning for symbols");
     local oldcount = PP_Symbols
-    PP_Symbols = 0
-    for bag = 0, 4 do
-        local bagslots = GetContainerNumSlots(bag);
-        if (bagslots) then
-            for slot = 1, bagslots do
-                local link = GetContainerItemLink(bag, slot)
-                if (link and string.find(link, PallyPower_Symbol)) then
-                    local _, count, locked = GetContainerItemInfo(bag, slot);
-                    PP_Symbols = PP_Symbols + count
-                end
-            end
-        end
-    end
+    -- Symbol of Kings = item 21177 (pfQuest db enUS/zhCN items.lua:16040)
+    PP_Symbols = GetItemCount(21177)
     if PP_Symbols ~= oldcount then
         PallyPower_SendMessage("SYMCOUNT " .. PP_Symbols);
     end

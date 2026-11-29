@@ -3518,33 +3518,13 @@ function AtlasLoot_QueryLootPage()
 	end
 end
 
-local function idFromLink(itemlink)
-	if ( itemlink ) then
-		local _,_,id = string.find(itemlink, "|Hitem:([^:]+)%:")
-		return tonumber(id)
-	end
-	return nil
-end
-
 function AtlasLoot_CheckBagsForItems(id, qty)
 	if ( not id ) then DEFAULT_CHAT_FRAME:AddMessage("AtlasLoot_CheckBagsForItems: no ID specified!") return end
 	if ( not qty ) then qty = 1 end
-	local itemsfound = 0;
-	local itemName = GetItemInfo(id);
-	if ( not itemName ) then return nil end
-	for i = 0, NUM_BAG_FRAMES do
-		for j = 1, GetContainerNumSlots(i) do
-			local itemLink = GetContainerItemLink(i, j)
-			if ( itemLink and idFromLink(itemLink) == tonumber(id) ) then
-				local _, stackCount = GetContainerItemInfo(i, j)
-				itemsfound = itemsfound + stackCount
-			end
-		end
-	end
-	if ( itemsfound < qty ) then
-		return nil
-	else
+	if ( GetItemCount(id) >= qty ) then
 		return 1
+	else
+		return nil
 	end
 end
 
