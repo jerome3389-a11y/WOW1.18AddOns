@@ -151,6 +151,9 @@ function Abar_spellhit(msg)
         elseif spell and combatSpells[spell] and abar.h2h then
             Abar_selfhit()
         end
+        -- 14 个战斗模板是互斥的消息格式（动词不同），一条消息最多匹配一个；
+        -- 已匹配到法术名就停，不再扫剩余模板
+        if spell then break end
     end
 end
 
@@ -261,16 +264,35 @@ function Abar_Update()
         return
     end
 
-    local spark = getglobal(this:GetName() .. "Spark")
-    local tmrText = getglobal(this:GetName() .. "Tmr")
+    -- 子框体引用只查一次后缓存到条上：原来每帧两次 getglobal + 两次字符串拼接
+    local spark = this.spark
+    if not spark then
+        spark = getglobal(this:GetName() .. "Spark")
+        this.spark = spark
+    end
+    local tmrText = this.tmr
+    if not tmrText then
+        tmrText = getglobal(this:GetName() .. "Tmr")
+        this.tmr = tmrText
+    end
 
     if abar.timer and tmrText then
+        -- 倒计时只显示到 0.1 秒：值没变就不 format、不 SetText（原来每帧都做）
         local rem = math.max(0, this.et - now)
-        local dispRem = math.floor(rem * 10 + 0.5) / 10
-        tmrText:SetText(string.format("%.1f", dispRem))
-        tmrText:Show()
+        local tenths = math.floor(rem * 10 + 0.5)
+        if tenths ~= this.lastTenths then
+            this.lastTenths = tenths
+            tmrText:SetText(string.format("%.1f", tenths / 10))
+        end
+        if not this.tmrShown then
+            this.tmrShown = true
+            tmrText:Show()
+        end
     elseif tmrText then
-        tmrText:Hide()
+        if this.tmrShown then
+            this.tmrShown = false
+            tmrText:Hide()
+        end
     end
 
     this:SetValue(now)
@@ -307,6 +329,10 @@ local function Abar_StartBar(barFrame, textObj, bartime, text, r, g, b)
     -- 计时文本位置只在开条时设一次，不在每次 OnUpdate 里重复设
     local tmrText = getglobal(barFrame:GetName() .. "Tmr")
     if tmrText then tmrText:SetPoint("LEFT", barFrame, "LEFT", 114, 5) end
+    barFrame.spark = getglobal(barFrame:GetName() .. "Spark")
+    barFrame.tmr = tmrText
+    barFrame.lastTenths = nil
+    barFrame.tmrShown = nil
     barFrame:Show()
 end
 
