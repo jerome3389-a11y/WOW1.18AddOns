@@ -26,6 +26,8 @@ end
 
 do
 	function UPDATE()
+		-- 空闲时直接返回（原来每帧都建两张表、扫两遍监听器/线程表）。
+		if not next(listeners) and not next(threads) then return end
 		local needed = {}
 		for _, listener in listeners do
 			if not listener.killed then needed[listener.event] = true end

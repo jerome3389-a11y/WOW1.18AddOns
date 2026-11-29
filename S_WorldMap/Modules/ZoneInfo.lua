@@ -44,12 +44,14 @@ function ZoneInfo:OnDisable()
 end
 
 local lastZone
+local lastZoneKey
 local t = {}
 function ZoneInfo.OnUpdate()
 	local self = ZoneInfo
 	if not WorldMapDetailFrame:IsShown() or not WorldMapFrameAreaLabel:IsShown() then
 		self.frame.text:SetText("")
 		lastZone = nil
+		lastZoneKey = nil
 		return
 	end
 	
@@ -58,6 +60,7 @@ function ZoneInfo.OnUpdate()
 	if not zone then
 		self.frame.text:SetText("")
 		lastZone = nil
+		lastZoneKey = nil
 		return
 	end
 	
@@ -79,6 +82,10 @@ function ZoneInfo.OnUpdate()
 	if not zone or not Tourist:IsZoneOrInstance(zone) then
 		zone = WorldMapFrame.areaName
 	end
+	-- 区域/状态没变就不重算（原来每帧都 gsub、查 Tourist、反复 SetText）。
+	local zoneKey = (zone or "") .. "|" .. tostring(underAttack) .. "|" .. tostring(GetCurrentMapContinent())
+	if zoneKey == lastZoneKey then return end
+	lastZoneKey = zoneKey
 	WorldMapFrameAreaLabel:SetTextColor(1, 1, 1)
 	if zone and (Tourist:IsZoneOrInstance(zone) or Tourist:DoesZoneHaveInstances(zone)) then
 		if not underAttack then

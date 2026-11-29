@@ -9,33 +9,44 @@ Text:SetPoint("LEFT", diminfo_Durability, "RIGHT", 20, 0)
 diminfo_Bag:SetAllPoints(Text)
 
 local usedSlots, usedAmmoSlots, usedSoulSlots, usedProfSlots, ammoQuantity, totalSlots
+-- 每袋记一份：BAG_UPDATE 只重扫变了的那只袋，其余用缓存（原来每 BAG_UPDATE 全扫 5 袋）。
+local diminfo_BagCache = {}
+local function diminfo_ScanBag(bag)
+	local slots = GetContainerNumSlots(bag) or 0
+	local tmp, qty = 0, 0
+	for slot = 1, slots do
+		local texture, itemCount = GetContainerItemInfo(bag, slot)
+		if( texture) then
+			tmp = tmp + 1
+			qty = qty + itemCount
+		end
+	end
+	local isAmmo, isSoul, isProf = onestorage:GetBagTypes(bag)
+	local kind = isAmmo and "ammo" or isSoul and "soul" or isProf and "prof" or "normal"
+	diminfo_BagCache[bag] = { used = tmp, qty = qty, total = slots, kind = kind }
+end
 local function OnEvent()
 	-- 是否有箭袋、灵魂袋、专业袋的情况
+	if event == "BAG_UPDATE" and arg1 and arg1 >= 0 and arg1 <= 4 and diminfo_BagCache[arg1] then
+		diminfo_ScanBag(arg1)
+	else
+		for bag = 0, 4 do diminfo_ScanBag(bag) end
+	end
 	usedSlots, usedAmmoSlots, usedSoulSlots, usedProfSlots, ammoQuantity, totalSlots = 0, 0, 0, 0, 0, 0
-	local Bags = {0, 1, 2, 3, 4}
-	
-	for _, bag in Bags do
-		local tmp, qty = 0, 0
-		for slot = 1, GetContainerNumSlots(bag) do
-			local texture, itemCount = GetContainerItemInfo(bag, slot)
-			if( texture) then
-				tmp = tmp + 1
-				qty = qty + itemCount
+	for bag = 0, 4 do
+		local entry = diminfo_BagCache[bag]
+		if entry then
+			if entry.kind == "ammo" then
+				usedAmmoSlots = usedAmmoSlots + entry.used
+				ammoQuantity = ammoQuantity + entry.qty
+			elseif entry.kind == "soul" then
+				usedSoulSlots = usedSoulSlots + entry.used
+			elseif entry.kind == "prof" then
+				usedProfSlots = usedProfSlots + entry.used
+			else
+				usedSlots = usedSlots + entry.used
+				totalSlots = totalSlots + entry.total
 			end
-		end
-			
-		local isAmmo, isSoul, isProf = onestorage:GetBagTypes(bag)
-			
-		if isAmmo then
-			usedAmmoSlots = usedAmmoSlots + tmp
-			ammoQuantity = ammoQuantity + qty
-		elseif isSoul then
-			usedSoulSlots = usedSoulSlots + tmp
-		elseif isProf then
-			usedProfSlots = usedProfSlots + tmp
-		else
-			usedSlots = usedSlots + tmp
-			totalSlots = totalSlots + GetContainerNumSlots(bag)
 		end
 	end
 	

@@ -1,11 +1,3 @@
--- table.getn doesn't return sizes on tables that
--- are using a named index on which setn is not updated
-local function tablesize(tbl)
-  local count = 0
-  for _ in pairs(tbl) do count = count + 1 end
-  return count
-end
-
 function modulo(val, by)
   return val - math.floor(val/by)*by;
 end
@@ -39,7 +31,12 @@ local objectivepath = {}
 local playerpath = {} -- worldmap
 local mplayerpath = {} -- minimap
 
+-- next free texture slot per route path, reset by ClearPath;
+-- avoids a full table scan per route dot in DrawLine
+local drawCursor = {}
+
 local function ClearPath(path)
+  drawCursor[path] = 1
   for id, tex in pairs(path) do
     tex.enable = nil
     tex:Hide()
@@ -97,10 +94,8 @@ local function DrawLine(path,x,y,nx,ny,hl,minimap)
     end
 
     if display then
-      local nline = tablesize(path) + 1
-      for id, tex in pairs(path) do
-        if not tex.enable then nline = id break end
-      end
+      local nline = drawCursor[path] or 1
+      drawCursor[path] = nline + 1
 
       path[nline] = path[nline] or (minimap and pfMap.drawlayer or WorldMapButton.routes):CreateTexture(nil, "OVERLAY")
       path[nline]:SetWidth(4)

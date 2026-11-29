@@ -91,7 +91,17 @@ local function GetLayerByTexture(tex)
   if layers[tex] then return layers[tex] else return 1 end
 end
 
+local indoor_cache_key, indoor_cache_state
 local function minimap_indoor()
+  -- cache on the only inputs this probe depends on (both zoom cvars
+  -- and the live zoom); the probe flips the zoom and restores it, so
+  -- skipping a repeated probe leaves the zoom untouched and returns
+  -- the same state.
+  local zoom_cvar = GetCVar("minimapZoom")
+  local inside_cvar = GetCVar("minimapInsideZoom")
+  local live_zoom = pfMap.drawlayer:GetZoom()
+  local indoor_key = zoom_cvar .. "|" .. inside_cvar .. "|" .. live_zoom
+  if indoor_cache_key == indoor_key then return indoor_cache_state end
   local tempzoom = 0
 	local state = 1
 	if GetCVar("minimapZoom") == GetCVar("minimapInsideZoom") then
@@ -109,6 +119,8 @@ local function minimap_indoor()
   end
 
   pfMap.drawlayer:SetZoom(pfMap.drawlayer:GetZoom() + tempzoom)
+	indoor_cache_key = indoor_key
+	indoor_cache_state = state
 	return state
 end
 
@@ -407,12 +419,18 @@ function pfMap:GetMapNameByID(id)
   return pfDB["zones"]["loc"][id] or nil
 end
 
+local map_name_to_id, map_name_to_id_src
 function pfMap:GetMapIDByName(search)
-  for id, name in pairs(pfDB["zones"]["loc"]) do
-    if name == search then
-      return id
+  -- the zone loc table is static once the locale check has settled;
+  -- rebuild the reverse lookup only if the table itself was swapped
+  if map_name_to_id_src ~= pfDB["zones"]["loc"] then
+    map_name_to_id = {}
+    map_name_to_id_src = pfDB["zones"]["loc"]
+    for id, name in pairs(pfDB["zones"]["loc"]) do
+      if not map_name_to_id[name] then map_name_to_id[name] = id end
     end
   end
+  return map_name_to_id[search]
 end
 
 function pfMap:ShowMapID(map)
@@ -860,6 +878,8 @@ function pfMap:UpdateNode(frame, node, color, obj, distance)
   frame.node = node
 end
 
+local coord_cache = {}
+
 function pfMap:UpdateNodes()
   pfQuest:Debug("Update Nodes")
 
@@ -883,8 +903,15 @@ function pfMap:UpdateNodes()
 
         pfMap:UpdateNode(pfMap.pins[i], node, color)
 
-        -- set position
-        local _, _, x, y = strfind(coords, "(.*)|(.*)")
+        -- set position (coord cache shared with UpdateMinimap)
+        local x, y
+        if coord_cache[coords] then
+          x, y = coord_cache[coords][1], coord_cache[coords][2]
+        else
+          local _, _, strx, stry = strfind(coords, "(.*)|(.*)")
+          x, y = strx + 0, stry + 0
+          coord_cache[coords] = { x, y }
+        end
 
         -- write points to the route plan
         if ( pfQuest_config["routecluster"] == "1" and pfMap.pins[i].layer >= 9 ) or
@@ -928,7 +955,6 @@ function pfMap:UpdateNodes()
   end
 end
 
-local coord_cache = {}
 function pfMap:UpdateMinimap()
   -- check for disabled minimap nodes
   if pfQuest_config["minimapnodes"] == "0" then

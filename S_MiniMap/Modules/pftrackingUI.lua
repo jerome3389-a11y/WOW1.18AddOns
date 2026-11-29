@@ -19,7 +19,7 @@ function trackingUI:OnInitialize()
 		type = "toggle",
 		desc = L["show/hide tracking icon"],
 		get = function() return self.db.profile.showtracking end,
-		set = function(v) self.db.profile.showtracking = v end,
+		set = function(v) self.db.profile.showtracking = v self:SetShow() end,
 	}
 	self:SetShow()
 end
@@ -96,9 +96,18 @@ end
   tracking:SetScript("OnEvent", function()
     if event == "SPELLS_CHANGED" then
 		state.spells = {}
+		state.spellsBuilt = nil
+	elseif event == "UPDATE_SHAPESHIFT_FORMS" then
+		-- 德鲁伊形态变化可能增减追踪（非豹形态不追踪人形）：重建一次
+		state.spellsBuilt = nil
 	end
 		
-    this:RefreshSpells()
+    -- 法术书只在 SPELLS_CHANGED / 形态变化 / 首次进入时才扫（原来每次
+    -- PLAYER_AURAS_CHANGED 都全扫法术书）；追踪图标本身每事件都查，变化立即反映。
+    if not state.spellsBuilt then
+      this:RefreshSpells()
+      state.spellsBuilt = true
+    end
     local texture = GetTrackingTexture()
     if texture and texture ~= state.texture then
       state.texture = texture
@@ -119,6 +128,7 @@ end
         this:Hide()
       end
     end
+    trackingUI:RefreshTrackingVisibility()
   end)
 
   tracking:SetScript("OnUpdate", function()
@@ -171,7 +181,7 @@ end
 
         -- scan for generic tracking icons
         for _, texture in pairs(knownTrackingSpellTextures["any"]) do
-          if spellTexture and strfind(spellTexture, texture) and not state.spells[texture] then
+          if spellTexture and strfind(spellTexture, texture, 1, true) and not state.spells[texture] then
             state.spells[texture] = {
               index = spellIndex,
               name = GetSpellName(spellIndex, BOOKTYPE_SPELL),
@@ -183,7 +193,7 @@ end
         -- scan class specific tracking icons
         if knownTrackingSpellTextures[playerClass] then
           for _, texture in pairs(knownTrackingSpellTextures[playerClass]) do
-            if spellTexture and strfind(spellTexture, texture) and not state.spells[texture] then
+            if spellTexture and strfind(spellTexture, texture, 1, true) and not state.spells[texture] then
                 state.spells[texture] = {
                   index = spellIndex,
                   name = GetSpellName(spellIndex, BOOKTYPE_SPELL),
@@ -206,7 +216,7 @@ end
       local form = GetShapeshiftForm()
       if form and form > 0 then
         local texture = GetShapeshiftFormInfo(form)
-        if texture and strfind(texture, "CatForm") then
+        if texture and strfind(texture, "CatForm", 1, true) then
           return true
         end
       end
@@ -236,14 +246,20 @@ end
     end, "MENU");
   end
   
-function trackingUI:SetShow(v)
-	Minimap:SetScript("OnUpdate", function()
-	if self.db.profile.showtracking then 
+-- 追踪图标显隐：事件驱动（原来是 Minimap 每帧 OnUpdate 里反复 Show/Hide，
+-- 还覆盖了小地图自己的 OnUpdate）。法术书建好/追踪变化时由 tracking 的
+-- OnEvent 调，开关切换时由选项 set 调。
+function trackingUI:RefreshTrackingVisibility()
+	if not self.db or not self.db.profile then return end
+	if self.db.profile.showtracking then
 		if HasEntries(state.spells) then
 			tracking:Show()
 		end
 	else
 		tracking:Hide()
 	end
-	end)
+end
+
+function trackingUI:SetShow(v)
+	self:RefreshTrackingVisibility()
 end

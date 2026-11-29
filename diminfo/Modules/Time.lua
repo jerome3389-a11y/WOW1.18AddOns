@@ -88,6 +88,7 @@ local sw_reset = function()
 	saved_time = 0
 end
 
+local lastSwText = nil
 local sw_OnUpdate = function()
 	local time = GetTime()
 	local h, m, s
@@ -100,7 +101,8 @@ local sw_OnUpdate = function()
 		s = s - h*3600
 		m = floor(s/60)
 		s = s - m*60
-		t:SetText(string.format("%02d:%02d:%02d", pad(h), pad(m), pad(s)))
+		local text = string.format("%02d:%02d:%02d", pad(h), pad(m), pad(s))
+		if text ~= lastSwText then lastSwText = text t:SetText(text) end
 	end
 end
 
@@ -142,7 +144,18 @@ reset:SetScript("OnClick", sw_reset)
 diminfo_Time:RegisterEvent("PLAYER_ENTERING_WORLD")
 diminfo_Time:SetScript("OnEvent", function() if event == "PLAYER_ENTERING_WORLD" then starttime = GetTime() end end)
 
-diminfo_Time:SetScript("OnUpdate", function() Text:SetText(date("%H:%M")) end)
+-- 分钟才变：1 秒一查、文字没变不重设（原来每帧调 date()、每帧 SetText）。
+local lastTimeText, nextTimeTick = nil, 0
+diminfo_Time:SetScript("OnUpdate", function()
+	local now = GetTime()
+	if now < nextTimeTick then return end
+	nextTimeTick = now + 1
+	local text = date("%H:%M")
+	if text ~= lastTimeText then
+		lastTimeText = text
+		Text:SetText(text)
+	end
+end)
 diminfo_Time:SetScript("OnMouseDown", function()
 	if arg1 == "LeftButton"  then
 		sw_show()

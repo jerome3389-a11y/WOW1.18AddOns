@@ -825,4 +825,24 @@ window.Refresh = function(force, report)
   end
 end
 
-table.insert(parser.callbacks.refresh, window.Refresh)
+-- 战斗记录每行都触发全量重排 + 重建 bars：0.5 秒节流，期间的刷新记 pending
+-- 由 OnUpdate 补刷（直接点的按钮/滚动/重置调 window.Refresh() 本身，不受影响）。
+local refreshLast, refreshPending = 0, false
+local function RefreshThrottled()
+  local now = GetTime()
+  if now - refreshLast >= 0.5 then
+    refreshLast = now
+    refreshPending = false
+    window.Refresh()
+  else
+    refreshPending = true
+  end
+end
+window:SetScript("OnUpdate", function()
+  if refreshPending and GetTime() - refreshLast >= 0.5 then
+    refreshLast = GetTime()
+    refreshPending = false
+    window.Refresh()
+  end
+end)
+table.insert(parser.callbacks.refresh, RefreshThrottled)

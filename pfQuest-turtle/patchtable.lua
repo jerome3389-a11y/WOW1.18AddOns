@@ -171,6 +171,7 @@ updatecheck:SetScript("OnEvent", function()
       -- remove quest cache to force reinitialisation of all quests.
       pfQuest:Debug("New quests found. Reloading |cff33ffccCache|r")
       pfQuest_questcache = {}
+      pfQuest_questid_fast = {}
     end
 
     -- write current count to the saved variable

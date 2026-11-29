@@ -57,6 +57,7 @@ hook:SetScript("OnUpdate",  function()
 		this:RegisterEvent"PLAYER_TARGET_CHANGED"
 		this:UnregisterEvent"ADDON_LOADED"
 		loaded = true
+		this:SetScript("OnUpdate", nil)
 	end
 end);
 

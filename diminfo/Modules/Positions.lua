@@ -23,7 +23,12 @@ local function OnEvent()
 	if not pvp[1] then pvp[1] = "neutral" end
 	local r,g,b = unpack(colorT[pvp[1]][2])
 
+	local lastPosText, nextPosTick = nil, 0
 	this:SetScript("OnUpdate", function()
+		-- 坐标 0.2 秒一刷、文字没变不重设（原来每帧读坐标、每帧 SetText）。
+		local now = GetTime()
+		if now < nextPosTick then return end
+		nextPosTick = now + 0.2
 		local x, y = GetPlayerMapPosition("player")
 	
 		if x == 0 and y == 0 then 
@@ -32,8 +37,12 @@ local function OnEvent()
 			posXY = Round(x * 100)..","..Round(y *100)
 		end
 
-		Text:SetText((subzone ~= "") and subzone..posXY or zone..posXY)
-		Text:SetTextColor(r,g,b)
+		local text = (subzone ~= "") and subzone..posXY or zone..posXY
+		if text ~= lastPosText then
+			lastPosText = text
+			Text:SetText(text)
+			Text:SetTextColor(r,g,b)
+		end
 	end)
 end
 	
