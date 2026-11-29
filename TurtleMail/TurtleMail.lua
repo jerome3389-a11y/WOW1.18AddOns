@@ -1330,7 +1330,7 @@ function TurtleMail.log.filters_menu( level )
   local info = {}
   info.keepShownOnClick = 1
 
-  local values = { "Money", "付款取信", "其他" }
+  local values = { "Money", "COD", "Other" }
   if m.current_log_type == "Received" then
     table.insert( values, "Returned" )
     table.insert( values, "AH" )
@@ -1347,7 +1347,7 @@ function TurtleMail.log.filters_menu( level )
       m.api.UIDropDownMenu_AddButton( info, level )
     end
   elseif level == 2 then
-    for _, filter in { "拍卖成功", "已取消", "已到期", "竞拍", "一口价" } do
+    for _, filter in { "Sold", "Cancelled", "Expired", "Won", "Outbid" } do
       info.text = L[ filter ]
       info.checked = filters[ "AH" .. filter ]
       info.arg1 = filter

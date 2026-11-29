@@ -320,9 +320,9 @@ pfQuest.route.arrow:SetScript("OnDragStop", function()
 end)
 
 local invalid, lasttarget
-local xplayer, yplayer, wrongmap, wrongmap
+local xplayer, yplayer, wrongmap
 local xDelta, yDelta, dir, angle
-local player, perc, column, row, xstart, ystart, xend, yend
+local player, perc, column, row, xstart, ystart, xend, yend, cell
 local area, alpha, texalpha, color
 local defcolor = "|cffffcc00"
 local r, g, b

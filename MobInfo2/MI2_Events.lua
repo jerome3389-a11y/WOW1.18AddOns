@@ -510,7 +510,6 @@ local function MI2_EventSpellPeriodic_ZHTW()
 	--*** 2006/10/4 Modified by zhTW DOT message parsing
 	if not MI2_Target.mobIndex then return end
 	
-	--local s,e, mob, damage, school, spell = string.find(arg1, MI2_ChatScanStrings[9])
 	local s,e, spell, mob, damage, school = string.find(arg1, MI2_ChatScanStrings[9])
 --if damage then chattext( "DBG: PERIODICAURADAMAGESELFOTHER: dmg="..damage..", spell="..spell..", school="..school ) end
 

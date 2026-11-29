@@ -166,7 +166,6 @@ end
 function XGuild_WhoList_Update()
 	oldWhoList_Update()
 
-	local numWhos, totalCount = GetNumWhoResults()
 	local whoOffset = FauxScrollFrame_GetOffset(WhoListScrollFrame)
 
 	local myZone = GetRealZoneText()
@@ -175,7 +174,6 @@ function XGuild_WhoList_Update()
 
 	for i=1, WHOS_TO_DISPLAY, 1 do
 		local name, guild, level, race, class, zone = GetWhoInfo(whoOffset + i)
-		local color
 		if (not name) then
 			break
 		end
@@ -227,14 +225,12 @@ function XGuild_FriendsList_Update()
 	local nameLocationText;
 	local infoText;
 
-	local numFriends = GetNumFriends();
 	local friendOffset = FauxScrollFrame_GetOffset(FriendsFrameFriendsScrollFrame)
 	
 	local myZone = GetRealZoneText()
 
 	for i=1, FRIENDS_TO_DISPLAY, 1 do
 		local name, level, class, zone, online = GetFriendInfo(friendOffset + i)
-		local color
 		if (not name) then
 			break
 		end

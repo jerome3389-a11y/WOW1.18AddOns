@@ -3,10 +3,8 @@
 	author: Zero Fire
 	make the original bars under controll of zBar
 --]]
-local zEnableDebug = true
 
 local _G = getfenv(0)
-AllIcons = {}
 -- override bar list
 ZBARS = {
 	"zBar1","zBar2","zBar3","zBar4",
@@ -59,8 +57,6 @@ local function OnEvent()
 	tmp:SetWidth(36)
 	tmp:SetHeight(36)
 	tmp:SetMovable(true)
-	--tmp:EnableMouse(true)
-	--tmp:SetToplevel(true)
 	tmp:SetFrameStrata("LOW")
 	tmp:SetClampedToScreen(true)
 	tmp:SetPoint("BOTTOM", "UIParent", "BOTTOM", -195, 0)
@@ -88,8 +84,6 @@ local function OnEvent()
 	tmp:SetWidth(36)
 	tmp:SetHeight(36)
 	tmp:SetMovable(nil)
-	--tmp:EnableMouse(nil)
-	--tmp:SetToplevel(true)
 	tmp:SetFrameStrata("LOW")
 	tmp:SetClampedToScreen(true)
 	tmp:SetPoint("TOP", zMainBar, "TOP", 0, 0)
@@ -126,8 +120,6 @@ local function OnEvent()
 	for i=5,8 do
 		tmp = getglobal(ZBARS[i])
 		tmp:SetID(i)
-		--tmp:EnableMouse(true)
-		--tmp:SetToplevel(true)
 		tmp:SetWidth(36)
 		tmp:SetHeight(36)
 		tmp:SetMovable(true)
@@ -154,8 +146,6 @@ local function OnEvent()
 	tmp:SetWidth(30)
 	tmp:SetHeight(30)
 	tmp:SetMovable(true)
-	--tmp:EnableMouse(true)
-	--tmp:SetToplevel(true)
 	tmp:SetFrameStrata("LOW")
 	tmp:SetClampedToScreen(true)
 	tmp:SetPoint("BOTTOM", "UIParent", "BOTTOM", -140, 138)
@@ -185,8 +175,6 @@ local function OnEvent()
 	tmp:SetWidth(37)
 	tmp:SetHeight(37)
 	tmp:SetMovable(true)
-	--tmp:EnableMouse(true)
-	--tmp:SetToplevel(true)
 	tmp:SetFrameStrata("LOW")
 	tmp:SetClampedToScreen(true)
 	tmp:SetPoint("BOTTOMLEFT",CharacterMicroButton,"TOPLEFT",0,-18)
@@ -194,10 +182,6 @@ local function OnEvent()
 	CreateFrame("Button", "zBagBarTab", tmp, "zBarTabTemplate")
 	zBagBarTab:SetScale(1.1)
     -- buttons
---[[
-	MainMenuBarBackpackButton:ClearAllPoints()
-	MainMenuBarBackpackButton:SetPoint("CENTER",tmp,"CENTER")
-	]]
 	MainMenuBarBackpackButton:SetParent(tmp)
 	setglobal("zBagBarButton5", MainMenuBarBackpackButton)
 	for i=0,3 do
@@ -228,8 +212,6 @@ local function OnEvent()
 	tmp:SetWidth(29)
 	tmp:SetHeight(36)
 	tmp:SetMovable(true)
-	--tmp:EnableMouse(true)
-	--tmp:SetToplevel(true)
 	tmp:SetFrameStrata("LOW")
 	tmp:SetClampedToScreen(true)
 	tmp:SetPoint("BOTTOM","Minimap","LEFT",15,-150)
@@ -264,8 +246,6 @@ local function OnEvent()
 	tmp:SetWidth(29)
 	tmp:SetHeight(32)
 	tmp:SetMovable(true)
-	--tmp:EnableMouse(true)
-	--tmp:SetToplevel(true)
 	tmp:SetFrameStrata("LOW")
 	tmp:SetClampedToScreen(true)
 	tmp:ClearAllPoints()
@@ -320,11 +300,6 @@ end
 
 EventFrame:SetScript("OnEvent", OnEvent)
 EventFrame:RegisterEvent("VARIABLES_LOADED")
---[[
-    General Override
---]]
---UIPARENT_MANAGED_FRAME_POSITIONS["MultiBarBottomLeft"] = nil
---UIPARENT_MANAGED_FRAME_POSITIONS["ShapeshiftBarFrame"] = nil
 
 MultiActionBar_Update = function() VIEWABLE_ACTION_BAR_PAGES = {1,1} end
 
@@ -389,7 +364,7 @@ function ReputationWatchBar_Update(newLevel)
 	zOld_ReputationWatchBar_Update(newLevel)
 	
 	ReputationWatchBar:ClearAllPoints()
-	if zBar.Bars[15].hide then
+	if zBar.Bars[15] and zBar.Bars[15].hide then
 		zXPBar:Hide()
 	end
 end

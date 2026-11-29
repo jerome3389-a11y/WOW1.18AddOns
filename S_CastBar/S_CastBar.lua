@@ -1,5 +1,4 @@
-local _ok, S_CastBar_Tooltip = pcall(AceLibrary, "Gratuity-2.0")
-local S_CastBar_SpellName, InCasting_SpellName, S_icon = nil, nil, false
+local InCasting_SpellName, S_icon = nil, false
 -- Lua 5.0 has no select(); 3rd-return helper for GetSpellInfo/GetNetStats
 local function third(a, b, c) return c end
 local dir = "Interface\\Icons\\"
@@ -106,8 +105,6 @@ end
 hooksecurefunc("UseAction", function(slot, checkCursor, onSelf)
 	if not GetActionText(slot) then
 		S_icon = GetActionTexture(slot)
-		S_CastBar_Tooltip:SetAction(slot)
-		S_CastBar_SpellName = S_CastBar_Tooltip:GetLine(1)
 	end
 end)
 
@@ -124,17 +121,8 @@ end)
 --hook CastSpellByName函数
 hooksecurefunc("CastSpellByName", function(spell)
 	local _, _, spellName = string.find(spell, "^([^%(]+)")
-	local _,_,spellrank = string.find(spell,"(%d+)")
 
-	if spellrank then
-		S_icon = third(GetSpellInfo(spellName))
-	else
-		S_icon = third(GetSpellInfo(spellName))
-	end
-
-	if spellName then
-		S_CastBar_SpellName = spellName
-	end
+	S_icon = third(GetSpellInfo(spellName))
 end)
 
 --hook CastingBarFrame_OnEvent事件

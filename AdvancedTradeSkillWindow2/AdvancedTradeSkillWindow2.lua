@@ -1382,7 +1382,6 @@ local function GetCraftingTime(Name, Amount)
 	end
 end
 
-ATSW_TEST = 9000
 
 function ATSW_TooltipSetSkill(Tooltip, Index)
 	if ATSW_TradeSkill() then
@@ -4145,7 +4144,9 @@ local function GetAttributes(Recipe)
 			end
 		end
 		
-		local cR, cG, cB = _G['ATSWRecipeItemTooltipTextLeft' .. I]:GetTextColor()
+		local lineFS = _G['ATSWRecipeItemTooltipTextLeft' .. I]
+		local cR, cG, cB = 1, 1, 1
+		if lineFS then cR, cG, cB = lineFS:GetTextColor() end
 		
 		cR = math.floor(cR + 0.5)
 		cG = math.floor(cG + 0.5)
@@ -4270,7 +4271,7 @@ local function GetAttributes(Recipe)
 				end
 			end
 		end
-	until not Text
+	until not Text or I >= ATSWRecipeItemTooltip:NumLines()
 	
 	ATSWRecipeItemTooltip:SetOwner(this, '')
 	

@@ -1000,8 +1000,9 @@ function pfMap:UpdateMinimap()
 
         if pfQuestCompat.rotateMinimap then
           -- TODO: this part is broken and does not work yet.
-          local sinFacing = sin(pfQuestCompat.GetPlayerFacing())
-          local cosFacing = cos(pfQuestCompat.GetPlayerFacing())
+          local facing = pfQuestCompat.GetPlayerFacing()
+          local sinFacing = sin(facing)
+          local cosFacing = cos(facing)
 
           local dx, dy = xPos, -yPos
           xPos = (dx * cosFacing) + (dy * sinFacing)

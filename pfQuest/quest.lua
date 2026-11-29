@@ -125,7 +125,7 @@ pfQuest.questlog = {}
 pfQuest.questlog_tmp = {}
 
 local function tsize(tbl)
-  if not tbl or not type(tbl) == "table" then return 0 end
+  if not tbl or type(tbl) ~= "table" then return 0 end
   local c = 0
   for _ in pairs(tbl) do c = c + 1 end
   return c

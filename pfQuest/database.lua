@@ -33,7 +33,7 @@ end
 -- Return the best cluster point for a coordiante table
 local best, neighbors = { index = 1, neighbors = 0 }, 0
 local cache, cacheindex = {}
-local ymin, ymax, xmin, ymax
+local ymin, ymax, xmin, xmax
 local function getcluster(tbl, name)
   local count = 0
   best.index, best.neighbors = 1, 0
