@@ -6,12 +6,56 @@ StatScanner_setcount = {};
 StatScanner_setsproperty = {};
 STATCOMPARE_SETPROPERTY_PATTERN = "^%((%d+)%) "..STATCOMPARE_SET_PREFIX;
 
+-- Base stats via GetItemStats (nampower): DBC bonusStat ID -> StatCompare key.
+-- Source: TrinityCore ItemModType enum (ItemTemplate.h / trinitycore.info item_template)
+-- and MaNGOSZero (vanilla 1.12) item_template docs: 0=MANA, 1=HEALTH, 3=AGILITY,
+-- 4=STRENGTH, 5=INTELLECT, 6=SPIRIT, 7=STAMINA. Only direct-value base stats are
+-- mapped. Rating stats (hit/crit/dodge/defense/block/parry) are NOT mapped: the DBC
+-- value is a rating number, but StatCompare stores the percentage from the tooltip,
+-- so a direct mapping would add the wrong number. Resistances live in the separate
+-- GetItemStats "resistances" array, not in bonusStat, and stay on the tooltip path.
+local SC_API_STATMAP = { [0] = "MANA", [1] = "HEALTH", [3] = "AGI", [4] = "STR", [5] = "INT", [6] = "SPI", [7] = "STA" };
+-- Keys the API added for the item currently being scanned (reset per item).
+-- Used by StatScanner_ScanToken to skip tooltip lines already covered by the API.
+StatScanner_APIAdded = {};
+-- True while scanning a "Set:" set-bonus line: set bonuses are extra, never covered
+-- by GetItemStats, so they must never be skipped even if the key is in APIAdded.
+StatScanner_InSetBonus = false;
+
+-- Read base stats for one item link from GetItemStats (nampower) and add them to
+-- StatScanner_bonuses. Returns true if any base stat was added. Safe no-op when
+-- GetItemStats is absent, the link has an enchant or a random suffix (those add stats
+-- the DBC base record does not contain, so the tooltip stays authoritative), or the
+-- item cannot be found. Tables returned by GetItemStats are reused references:
+-- values are extracted immediately, never stored.
+function StatScanner_AddBaseStatsFromAPI(link)
+	StatScanner_APIAdded = {};
+	if (not GetItemStats or not link) then return false; end
+	local _, _, itemId, enchantId, _, _, _, suffixId = string.find(link, "item:(%d+):(%d+):(%d+):(%d+):(%d+):(%d+)");
+	if (not itemId) then return false; end
+	if ((tonumber(enchantId) or 0) ~= 0 or (tonumber(suffixId) or 0) ~= 0) then return false; end
+	local ok, stats = pcall(GetItemStats, tonumber(itemId));
+	if (not ok or not stats or type(stats.bonusStat) ~= "table" or type(stats.bonusAmount) ~= "table") then return false; end
+	local added = false;
+	for i = 1, getn(stats.bonusStat) do
+		local key = SC_API_STATMAP[stats.bonusStat[i]];
+		local amt = stats.bonusAmount[i];
+		if (key and amt and amt ~= 0) then
+			StatScanner_AddValue(key, amt);
+			StatScanner_APIAdded[key] = true;
+			added = true;
+		end
+	end
+	return added;
+end
+
 function StatScanner_Scan(link)
 	StatScanner_bonuses = {};
 	StatScanner_sets = {};
 	StatScanner_setcount = {};
 	StatScanner_currentset = "";
 	StatScanner_currentsetcount = "";
+	StatScanner_AddBaseStatsFromAPI(link);
 
 	SCItemTooltip:SetOwner(DressUpFrame, "ANCHOR_NONE");
 	SCItemTooltip:SetPoint("TOPLEFT", DressUpFrame:GetName(), "TOPRIGHT", -30, -12);
@@ -97,6 +141,7 @@ function StatScanner_ScanAllInspect(unit, sets)
 		end
 		if (link~=nil) then
 			local item = gsub(link, ".*(item:%d+:%d+:%d+:%d+).*", "%1", 1);
+			StatScanner_AddBaseStatsFromAPI(link);
 			SCObjectTooltip:Hide()
 			SCObjectTooltip:SetOwner(UIParent, "ANCHOR_NONE");
 
@@ -163,6 +208,7 @@ function StatScanner_ScanAllInspect(unit, sets)
 	end
 
 	if(ifScanSet == 0) then
+		StatScanner_APIAdded = {};
 		found = StatScanner_ScanSetPropertyAll();
 	end
 
@@ -219,7 +265,9 @@ function StatScanner_ScanLine(line,ifScanSet)
 			and ifScanSet==1) then
 
 		tmpStr = string.sub(line,string.len(STATCOMPARE_SET_PREFIX)+1);
+		StatScanner_InSetBonus = true;
 		found = StatScanner_ScanPassive(tmpStr);
+		StatScanner_InSetBonus = false;
 
 	-- any other line (standard stats, enchantment, set name, etc.)
 	else
@@ -316,6 +364,20 @@ function StatScanner_ScanToken(token, value)
 	local i, p, s1, s2;
 	
 	if(STATCOMPARE_TOKEN_EFFECT[token]) then
+		-- Base stats already read from GetItemStats: skip the tooltip line so the
+		-- value is not counted twice. Set-bonus lines are never skipped (see flag).
+		if (not StatScanner_InSetBonus) then
+			local eff = STATCOMPARE_TOKEN_EFFECT[token];
+			if (type(eff) == "string") then
+				if (StatScanner_APIAdded[eff]) then return true; end
+			else
+				local allAPI = true;
+				for i = 1, getn(eff) do
+					if (not StatScanner_APIAdded[eff[i]]) then allAPI = false; break; end
+				end
+				if (allAPI) then return true; end
+			end
+		end
 		StatScanner_AddValue(STATCOMPARE_TOKEN_EFFECT[token], value);
 		return true;
 	else
