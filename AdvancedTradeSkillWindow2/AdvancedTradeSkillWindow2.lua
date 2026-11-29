@@ -5921,9 +5921,8 @@ end
 function ATSWItemButton_OnEnter()
 	local Link = this:GetParent().Link
 	
-	Link = string.gsub(Link, '|c(%x+)|H(item:%d+:%d+:%d+:%d+)|h%[(.-)%]|h|r', '%2')
-	
     if Link then
+		Link = string.gsub(Link, '|c(%x+)|H(item:%d+:%d+:%d+:%d+)|h%[(.-)%]|h|r', '%2')
         GameTooltip:SetOwner(this, 'ANCHOR_BOTTOMRIGHT')
         GameTooltip:SetPoint('BOTTOMLEFT', this:GetName(), 'TOPLEFT')
         GameTooltip:SetHyperlink(Link)
@@ -6165,6 +6164,8 @@ function ATSW_ShowRecipeTooltip()
 	end
 	
 	local R = Recipe(GetRecipeSortedPosition(this.Name))
+	
+	if not R then return end
 	
 	if IsBeastTraining() then
 		if R then
