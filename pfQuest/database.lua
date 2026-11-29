@@ -1566,9 +1566,25 @@ function pfDatabase:GetQuestIDs(qid)
     return { [1] = safe_quest_id }
   end
 
-  if GetQuestLink then
-    local questLink = GetQuestLink(qid)
-      if questLink then
+  -- direct quest ID from the DLL when available (SuperWoW 2.2 / 2.1).
+  -- Turtle bundles 1.5.1 (no quest ID function), so these are nil-guarded
+  -- and fall through to title matching below.
+  -- NOTE: the old GetQuestLink check was dead code: GetQuestLink only existed
+  -- in SuperWoW 2.1 (renamed to GetQuestLinkForID in 2.2) and takes a quest
+  -- ID, not a log index, so it could never resolve a questlog entry.
+  if GetQuestIDForLogIndex then
+    local id = GetQuestIDForLogIndex(qid)
+    if id and tonumber(id) then return { [1] = tonumber(id) } end
+  end
+
+  if GetQuestID then
+    local id = GetQuestID(qid)
+    if id and tonumber(id) then return { [1] = tonumber(id) } end
+  end
+
+  if GetQuestLinkForLogIndex then
+    local questLink = GetQuestLinkForLogIndex(qid)
+    if questLink then
       local _, _, id = strfind(questLink, "|c.*|Hquest:([%d]+):([-]?[%d]+)|h%[(.*)%]|h|r")
       if id then return { [1] = tonumber(id) } end
     end
@@ -1587,7 +1603,24 @@ function pfDatabase:GetQuestIDs(qid)
   pfQuest_questcache = pfQuest_questcache or {}
 
   if pfQuest_questcache[identifier] and pfQuest_questcache[identifier][1] then
-    return pfQuest_questcache[identifier]
+    -- a cached title string means the quest was unknown when cached
+    -- (e.g. before pfQuest-turtle was installed or the db was updated).
+    -- if the title now resolves in the loc table, drop the stale entry
+    -- and re-run matching instead of returning "unknown" forever.
+    if type(pfQuest_questcache[identifier][1]) == "string" then
+      local cached_title = pfQuest_questcache[identifier][1]
+      local now_known = false
+      for id, data in pairs(pfDB["quests"]["loc"]) do
+        if quests[id] and data.T == cached_title then now_known = true break end
+      end
+      if now_known then
+        pfQuest_questcache[identifier] = nil
+      else
+        return pfQuest_questcache[identifier]
+      end
+    else
+      return pfQuest_questcache[identifier]
+    end
   end
 
   local _, race = UnitRace("player")
