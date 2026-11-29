@@ -8,7 +8,7 @@ Automaton_AlreadyKnown.modulename = "已学物品标记"
 Automaton_AlreadyKnown.moduledesc = "在拍卖行和商人界面标记已学物品和任务物品"
 Automaton_AlreadyKnown.options = {}
 
-local IsAlreadyKnown, IsQuest
+local IsAlreadyKnown, IsQuest, CheckItemFlags
 do
     local lines = {}
     for i = 1, 40 do
@@ -16,30 +16,35 @@ do
         tooltip:AddFontStrings(lines[i], tooltip:CreateFontString())
     end
 
-    function IsAlreadyKnown(itemLink)
-        if (not itemLink) then return end
+    -- 一次提示框扫描同时判断“已学”和“任务物品”：原来商人页每件物品
+    -- 建两次提示框（IsAlreadyKnown + IsQuest 各一次），结果完全相同。
+    function CheckItemFlags(itemLink)
+        if (not itemLink) then return false, false end
 
         tooltip:ClearLines()
         local item = gsub(itemLink, ".*(item:%d+:%d+:%d+:%d+).*", "%1", 1)
         tooltip:SetHyperlink(item)
+        local known, quest = false, false
         for i = 1, tooltip:NumLines() do
-            if (lines[i]:GetText() == ITEM_SPELL_KNOWN) then
-                return true
+            local text = lines[i]:GetText()
+            if (text == ITEM_SPELL_KNOWN) then
+                known = true
+            elseif (text == ITEM_BIND_QUEST) then
+                quest = true
             end
+            if known and quest then break end
         end
+        return known, quest
+    end
+
+    function IsAlreadyKnown(itemLink)
+        local known = CheckItemFlags(itemLink)
+        return known or nil
     end
 
     function IsQuest(itemLink)
-        if (not itemLink) then return end
-
-        tooltip:ClearLines()
-        local item = gsub(itemLink, ".*(item:%d+:%d+:%d+:%d+).*", "%1", 1)
-        tooltip:SetHyperlink(item)
-        for i = 1, tooltip:NumLines() do
-            if (lines[i]:GetText() == ITEM_BIND_QUEST) then
-                return true
-            end
-        end
+        local _, quest = CheckItemFlags(itemLink)
+        return quest or nil
     end
 end
 
@@ -94,8 +99,10 @@ function Automaton_AlreadyKnown:OnEnable()
             if (itemButton and itemButton:IsShown()) then
                 local _, _, _, _, numAvailable, isUsable = GetMerchantItemInfo(index)
                 local itemLink = GetMerchantItemLink(index)
-                local known = isUsable and IsAlreadyKnown(itemLink)
-                local quest = isUsable and IsQuest(itemLink)
+                local known, quest = false, false
+                if isUsable then
+                    known, quest = CheckItemFlags(itemLink)
+                end
                 if (known) then
                     local r, g, b = COLOR.r, COLOR.g, COLOR.b
                     if (numAvailable == 0) then

@@ -78,6 +78,16 @@ end
 --      Event Handlers      --
 ------------------------------
 
+-- 关键字匹配模式只在关键字/大小写选项变时重建：原来每条队伍消息都 format 一次。
+local cachedFollowKeyword, cachedFollowPattern, cachedFollowIgnoreCase
+local function GetFollowPattern(keyword, ignoreCase)
+    if keyword ~= cachedFollowKeyword or ignoreCase ~= cachedFollowIgnoreCase then
+        cachedFollowKeyword, cachedFollowIgnoreCase = keyword, ignoreCase
+        cachedFollowPattern = format("^%s$", ignoreCase and string.lower(keyword) or keyword)
+    end
+    return cachedFollowPattern
+end
+
 -- 仅保留队伍聊天频道的处理逻辑
 function Automaton_follow:CHAT_MSG_PARTY(text, from)
 	local keyword = Automaton_follow.db.profile.followString
@@ -89,7 +99,7 @@ function Automaton_follow:CHAT_MSG_PARTY(text, from)
 	end
 	
 	-- 匹配关键字且排除自身发送的消息
-	if string.find(msg, format("^%s$", keyword)) and from ~= UnitName("player") then
+	if string.find(msg, GetFollowPattern(Automaton_follow.db.profile.followString, Automaton_follow.db.profile.ignoreCase)) and from ~= UnitName("player") then
 		FollowByName(from)
 		if Automaton_follow.db.profile.reply then
 			SendChatMessage("收到跟随指令，正在跟随!", "WHISPER", nil, from)

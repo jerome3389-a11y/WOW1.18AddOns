@@ -105,12 +105,21 @@ local function SmartDismount(msg)
     if form and form > 0 then
         formTexture = GetShapeshiftFormInfo(form)
     end
+    -- 形态图标小写只算一次；形态检查放提示框扫描之前：形态 buff
+    -- 不用扫提示框就能认出来，省掉该槽的整轮提示框扫描（同一槽两种
+    -- 路径取消的是同一个 buff，结果相同）。
+    local formTextureLower = formTexture and string.lower(formTexture)
     for i = 0, 31 do -- 遍历所有buff栏位
         local texture = GetPlayerBuffTexture(i)
 
         if texture then
+            -- 形态：buff 图标等于当前形态图标即取消
+            if formTextureLower and string.lower(texture) == formTextureLower then
+                CancelPlayerBuff(i)
+                return
+            end
+
             -- 通过工具提示检测坐骑
-			
             scanner:ClearLines()
             scanner:SetPlayerBuff(i)
             local tipText = DismountScannerTextLeft2:GetText()
@@ -120,12 +129,6 @@ local function SmartDismount(msg)
                     CancelPlayerBuff(i)
                     return
                 end
-            end
-			
-            -- 形态：buff 图标等于当前形态图标即取消
-            if formTexture and string.lower(texture) == string.lower(formTexture) then
-                CancelPlayerBuff(i)
-                return
             end
         end
     end

@@ -200,6 +200,16 @@ end
 --      Event Handlers      --
 ------------------------------
 
+-- 关键字匹配模式只在关键字/大小写选项变时重建：原来每条密语/工会消息都 format 一次。
+local cachedInviteKeyword, cachedInvitePattern, cachedInviteIgnoreCase
+local function GetInvitePattern(keyword, ignoreCase)
+    if keyword ~= cachedInviteKeyword or ignoreCase ~= cachedInviteIgnoreCase then
+        cachedInviteKeyword, cachedInviteIgnoreCase = keyword, ignoreCase
+        cachedInvitePattern = format("^%s$", ignoreCase and string.lower(keyword) or keyword)
+    end
+    return cachedInvitePattern
+end
+
 function Automaton_Invite:CHAT_MSG_WHISPER(text, from)
 	local keyword, msg
 	local player = from
@@ -209,7 +219,7 @@ function Automaton_Invite:CHAT_MSG_WHISPER(text, from)
 		keyword = string.lower(keyword)
 		msg = string.lower(msg)
 	end
-	if string.find(msg, format("^%s$", keyword)) then
+	if string.find(msg, GetInvitePattern(Automaton_Invite.db.profile.inviteString, Automaton_Invite.db.profile.ignoreCase)) then
 		if not self.db.profile.anyone then
 			local acceptFrom = {}
 			if self.db.profile.guild then
@@ -231,7 +241,7 @@ function Automaton_Invite:CHAT_MSG_WHISPER(text, from)
 				end
 			end
 
-			if foreachi(acceptFrom, function(i, v) if string.lower(v) == string.lower(player) then return true end end) then
+			if foreachi(acceptFrom, function(i, v) if v == player then return true end end) then
 				InviteByName(player)
 			end
 		else
@@ -249,7 +259,7 @@ function Automaton_Invite:CHAT_MSG_GUILD(text, from)
 		keyword = string.lower(keyword)
 		msg = string.lower(msg)
 	end
-	if string.find(msg, format("^%s$", keyword)) then
+	if string.find(msg, GetInvitePattern(Automaton_Invite.db.profile.inviteString, Automaton_Invite.db.profile.ignoreCase)) then
 		if not self.db.profile.anyone then
 			local acceptFrom = {}
 			if self.db.profile.guild then
@@ -271,7 +281,7 @@ function Automaton_Invite:CHAT_MSG_GUILD(text, from)
 				end
 			end
 
-			if foreachi(acceptFrom, function(i, v) if string.lower(v) == string.lower(player) then return true end end) then
+			if foreachi(acceptFrom, function(i, v) if v == player then return true end end) then
 				InviteByName(player)
 			end
 		else

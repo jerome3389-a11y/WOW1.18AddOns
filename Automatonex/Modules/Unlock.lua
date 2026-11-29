@@ -74,7 +74,7 @@ local function GetLockpickingSpellSlot()
                 -- 名称匹配（GetSpellInfo 第 3 个返回值是图标不是 ID，不能用来比对）
                 local bookSpellName = GetSpellName(i, "spell")
                 if bookSpellName and bookSpellName == spellName then
-                    return i, "spell"
+                    return i, "spell", spellName
                 end
             end
         end
@@ -110,8 +110,8 @@ function Automaton_Unlock:OnInitialize()
     Automaton:SetDisabledAsDefault(self, "Unlock")
     self:RegisterOptions(self.options)
     
-    -- 缓存开锁技能信息
-    self.spellId, self.spellBook = GetLockpickingSpellSlot()
+    -- 缓存开锁技能信息（含技能名，供右键时一次校验用）
+    self.spellId, self.spellBook, self.spellName = GetLockpickingSpellSlot()
     
     -- 获取玩家职业信息
     local classLocale, classEn = UnitClass("player")
@@ -147,8 +147,11 @@ end
 function Automaton_Unlock:OnBagItemClick(button, ignoreShift)
     local isRogue = (self.playerClass.en == "ROGUE") or (self.playerClass.locale == "盗贼")
     if button == "RightButton" and self.db.profile.rightClick and isRogue then
-        -- 右键点击时强制刷新技能信息
-        self.spellId, self.spellBook = GetLockpickingSpellSlot()
+        -- 缓存的槽位仍是开锁技能时直接用（一次 GetSpellName 校验）；
+        -- 只有失效（未学/法术书变了）时才全扫法术书。原来每次右键都全扫。
+        if not (self.spellId and self.spellName and GetSpellName(self.spellId, "spell") == self.spellName) then
+            self.spellId, self.spellBook, self.spellName = GetLockpickingSpellSlot()
+        end
         
         local bag, slot = this:GetParent():GetID(), this:GetID()
         Automaton.gratuity:SetBagItem(bag, slot)

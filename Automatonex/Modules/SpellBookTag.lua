@@ -108,9 +108,9 @@ function Automaton_SpellBookTag:UpdateActionButtonList()
     SpellBookTagActionButtonList = {}
     local st_id, st_name, st_rank, spellname
     
+    SpellBookTagToolTip:SetOwner(UIParent, "ANCHOR_NONE")
     for st_id = 1, 108 do
         if HasAction(st_id) then
-            SpellBookTagToolTip:SetOwner(UIParent, "ANCHOR_NONE")
             SpellBookTagToolTip:SetAction(st_id)
             st_name = SpellBookTagToolTipTextLeft1:GetText()
             
@@ -118,7 +118,9 @@ function Automaton_SpellBookTag:UpdateActionButtonList()
                 st_rank = self:RankConvert(SpellBookTagToolTipTextRight1:IsShown() 
                     and SpellBookTagToolTipTextRight1:GetText() or "")
                 spellname = st_name .. st_rank
-                table.insert(SpellBookTagActionButtonList, spellname)
+                -- 按名建索引表：ShowBorders 原来每个法术都线性扫整个列表，
+                -- 改成一次查表（只做成员判断，行为不变）。
+                SpellBookTagActionButtonList[spellname] = true
             end
             SpellBookTagToolTip:Hide()
         end
@@ -139,14 +141,9 @@ function Automaton_SpellBookTag:ShowBorders()
         local st_spellName, st_spellRank = GetSpellName(st_spellId, BOOKTYPE_SPELL)
         if st_spellName then
             st_spellRank = self:RankConvert(st_spellRank)
-            local found = false
+            local found = SpellBookTagActionButtonList[st_spellName .. st_spellRank] ~= nil
             
-            for _, name in ipairs(SpellBookTagActionButtonList) do
-                if name == st_spellName .. st_spellRank then
-                    found = true
-                    break
-                end
-            end
+
             
             local buttonName = "SpellButton" .. self:SlotConvert(spellpos) .. "SpellName"
             local textFrame = getglobal(buttonName)

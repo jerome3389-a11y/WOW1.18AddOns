@@ -35,6 +35,11 @@ end
 function FromatQuestsMsg(message)
     local strUnitname, strItemName, iNumItems, iNumNeeded
     local outstr = message
+    -- 两个任务进度格式串都含 "%d/%d"：消息里没有 "/" 就不可能匹配，
+    -- 先用一次纯文本查找挡掉绝大多数非任务错误消息，省掉两次 Deformat。
+    if not string.find(message, "/", 1, true) then
+        return message
+    end
     -- 先试怪物击杀进度（游戏全局格式串，不分语言），不匹配再试物品收集进度
     strUnitname, iNumItems, iNumNeeded = Automaton.Deformat:Deformat(message, QUEST_MONSTERS_KILLED)
     if not strUnitname then

@@ -88,8 +88,8 @@ messages = {
 }
 
 function Unshapeshift:UI_ERROR_MESSAGE(msg)
-	if class == "PRIEST" and msg == ERR_CANT_INTERACT_WHILE_SHAPESHIFTED then return end
-	if messages[msg] then
+	if class == "PRIEST" and msg == messages[ERR_CANT_INTERACT_WHILE_SHAPESHIFTED] then return end
+	if messages[msg] and strfind(msg, "在变形状态") then
 		self:Unshapeshift()
 	end
 end
@@ -108,7 +108,7 @@ function Unshapeshift:Unshapeshift()
 			for i=0,31,1 do
 				currBuffTex = GetPlayerBuffTexture(i);
 				if (currBuffTex) then
-					if string.find(string.lower(currBuffTex), "spell_nature_spiritwolf") then
+					if string.find(string.lower(currBuffTex), "spell_nature_spiritwolf", 1, true) then
 						CancelPlayerBuff(i);
 					end
 				end
@@ -119,7 +119,7 @@ function Unshapeshift:Unshapeshift()
 			for i=0,31,1 do
 				currBuffTex = GetPlayerBuffTexture(i);
 				if (currBuffTex) then
-					if string.find(string.lower(currBuffTex), "spell_shadow_shadowform") then
+					if string.find(string.lower(currBuffTex), "spell_shadow_shadowform", 1, true) then
 						CancelPlayerBuff(i);
 					end
 				end

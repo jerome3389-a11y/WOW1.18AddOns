@@ -45,6 +45,7 @@ local CHAT_PATTERNS = {
     ["你感到喝醉了。喔哦！"] = DRUNK_STATES.TIPSY,
     ["你感觉喝醉了。喔哦！"] = DRUNK_STATES.DRUNK,
     ["你感觉完全喝醉了。"] = DRUNK_STATES.SMASHED,
+    ["经验值"] = DRUNK_STATES.SMASHED
 }
 
 local STATE_COLORS = {
@@ -135,7 +136,8 @@ end
 
 local function OnChatMessage(msg)
     for pattern, state in pairs(CHAT_PATTERNS) do
-        if string.find(msg, pattern) then
+        -- 模式串就是原消息文本（无通配符）：纯文本查找更快，结果相同。
+        if string.find(msg, pattern, 1, true) then
             local previousState = currentState
             currentState = state
             Automaton_DrunkTracker:UpdateGUI()

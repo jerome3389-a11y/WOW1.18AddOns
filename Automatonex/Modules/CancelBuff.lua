@@ -89,15 +89,20 @@ end
 --      Event Handlers      --
 ------------------------------
 function Automaton_CancelBuff:CancelBuff()
-	for k,v in pairs(self.db.profile.buffs) do
-		for i = 0, 31, 1 do
-			-- GetPlayerBuffName 直读本地化名，零提示框（目录 §1 最优解）。
-			-- 不用 break 而跳过空槽：GetPlayerBuffName(0) 可能为空而高位仍有 buff
-			--（TankBuddyEnh:788 对此有守卫），跳过空槽两种情形都正确。
-			local name = GetPlayerBuffName(i)
-			if name and name == v then
-				CancelPlayerBuff(i)
-			end
+	-- 原来每加一个 buff 就全扫 32 槽：N 个 buff = N*32 次 GetPlayerBuffName。
+	-- 改成先建名集合再单扫 32 槽（倒序：取消会使高位序号移位，倒序扫不受影响）。
+	local wanted = {}
+	for _, v in pairs(self.db.profile.buffs) do
+		wanted[v] = true
+	end
+	if not next(wanted) then return end
+	for i = 31, 0, -1 do
+		-- GetPlayerBuffName 直读本地化名，零提示框（目录 §1 最优解）。
+		-- 不用 break 而跳过空槽：GetPlayerBuffName(0) 可能为空而高位仍有 buff
+		--（TankBuddyEnh:788 对此有守卫），跳过空槽两种情形都正确。
+		local name = GetPlayerBuffName(i)
+		if name and wanted[name] then
+			CancelPlayerBuff(i)
 		end
 	end
 end

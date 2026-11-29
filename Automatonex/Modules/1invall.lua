@@ -11,6 +11,11 @@ Automaton_invall.modulename = "自动邀请周围玩家"
 Automaton_invall.moduledesc = "自动邀请周围通过说，大喊：inv,invite,组关键的字的玩家"
 Automaton_invall.options = {}
 
+-- 关键字表只建一次：原来每条密语/说/喊话都重建一次表。
+local keyword = {
+     "组", "invite","inv"
+}
+
 ------------------------------
 --      Initialization      --
 ------------------------------
@@ -60,12 +65,9 @@ function Automaton_invall:InvUnit(text, player)
     local groupType = UnitInRaid("player") and "raid" or "party"
 	local members = groupType == "raid" and GetNumRaidMembers() or GetNumPartyMembers()
     if members==40 then return end
-    local keyword = {
-         "组", "invite","inv"
-    }
     local msg = string.lower(text)
     for _, k in pairs(keyword) do
-        if string.find(msg, k) then
+        if string.find(msg, k, 1, true) then
             InviteByName(player)
             break
         end

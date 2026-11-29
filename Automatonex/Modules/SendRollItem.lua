@@ -118,12 +118,10 @@ end
 ------------------------------
 
 function Automaton_SendRollItem:IsWhiteListItem(itemId)
-    for k, _ in pairs(self.whiteList) do
-        if k == itemId then
-            return true
-        end
-    end
-    return false
+    -- 白名单本就是以物品 ID 为键的表：原来每格掉落都 pairs 全扫 28 项，
+    -- 直接查表即可（itemId 为 nil 时原来返回 false，这里同样处理）。
+    if not itemId then return false end
+    return self.whiteList[itemId] ~= nil
 end
 
 ------------------------------

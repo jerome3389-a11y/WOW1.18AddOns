@@ -4,6 +4,8 @@ local debuffName = "黑暗屈从"      -- DEBUFF名称
 local bossName = "国王"            -- BOSS名称
 local bossSpell = "国王之怒"       -- BOSS技能名称
 local DEBUG = false                -- 调试模式开关
+-- BOSS 施放句式只拼一次：原来每条生物战斗消息都重拼一次。
+local bossCastPattern = bossName .. "开始施放" .. bossSpell
 
 assert(Automaton, "Automaton not found!")
 
@@ -349,7 +351,7 @@ end
 
 -- 检查消息中是否包含指定的debuff名称
 function Automaton_KneelToQueen:CheckMessageForDebuff(message, debuffName)
-    if string.find(message, debuffName) then
+    if string.find(message, debuffName, 1, true) then
         self:DebugMessage(">>> 检测到debuff消息: " .. message)
         return true
     end
@@ -358,7 +360,7 @@ end
 
 -- 检查BOSS技能施放
 function Automaton_KneelToQueen:CheckBossSpellCast(message)
-    if string.find(message, bossName .. "开始施放" .. bossSpell) then
+    if string.find(message, bossCastPattern, 1, true) then
         self:ShowAlert(">>> 检测到BOSS技能: " .. message)
         self:DebugMessage(">>> 检测到BOSS技能: " .. message)
         self:StartLOSMonitoring(bossName, bossSpell, 4)

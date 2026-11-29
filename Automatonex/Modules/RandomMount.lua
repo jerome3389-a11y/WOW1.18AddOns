@@ -113,11 +113,8 @@ end
 local function GetTableLength(t)
     if not t then return 0 end
     
-    local count = 0
-    for _ in pairs(t) do
-        count = count + 1
-    end
-    return count
+    -- 调用处传的都是数组：pairs 全扫是浪费，table.getn 直接给长度。
+    return table.getn(t)
 end
 
 -- 检查玩家是否在安其拉神殿

@@ -232,8 +232,10 @@ function Automaton_Gossip:SearchBagsForQuantity(itemname)
     for bag = 0, 4 do
         if GetContainerNumSlots(bag) > 0 then
             for slot = 0, GetContainerNumSlots(bag) do
-                if GetContainerItemLink(bag, slot) then
-                    local _,_,link = string.find(GetContainerItemLink(bag, slot), "(item:%d+:%d+:%d+:%d+)")
+                -- 同一格子原来调两次 GetContainerItemLink：一次取一次用。
+                local bagItemLink = GetContainerItemLink(bag, slot)
+                if bagItemLink then
+                    local _,_,link = string.find(bagItemLink, "(item:%d+:%d+:%d+:%d+)")
                     local item = GetItemInfo(link)
                     if item == itemname then
                         local _,q = GetContainerItemInfo(bag, slot)
