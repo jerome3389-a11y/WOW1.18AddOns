@@ -76,3 +76,4 @@ Modules\QuestHook.lua
 Modules\S_ItemLinktoenUS.lua
 Modules\SendRollItem.lua
 Modules\SpellBookTag.lua
+Modules\Range.lua
