@@ -28,7 +28,9 @@ local function tb_hide_group(prefix)
 	end
 end
 
--- 隐藏暴雪原生目标框体自带的 5 个 Buff 槽位（保留 Debuff 槽位以免影响原计时插件）
+local tb_nativeHidden = false
+
+-- 隐藏暴雪原生目标框体自带的 5 个 Buff 槽位
 local function tb_hide_native_target_buffs()
 	for i = 1, 5 do
 		local nativeBuff = getglobal("TargetFrameBuff" .. i)
@@ -38,6 +40,42 @@ local function tb_hide_native_target_buffs()
 			nativeBuff:SetAlpha(0)
 		end
 	end
+	tb_nativeHidden = true
+end
+
+-- 隐藏暴雪原生目标框体自带的 16 个 Debuff 槽位（本插件自己显示减益 + 倒计时，
+-- 原生槽位留着会重复显示；关掉本插件时由 tb_restore_native_target_auras 恢复）
+local function tb_hide_native_target_debuffs()
+	for i = 1, 16 do
+		local nativeDebuff = getglobal("TargetFrameDebuff" .. i)
+		if nativeDebuff then
+			nativeDebuff:UnregisterEvent("UNIT_AURA")
+			nativeDebuff:Hide()
+			nativeDebuff:SetAlpha(0)
+		end
+	end
+	tb_nativeHidden = true
+end
+
+-- 恢复暴雪原生目标框体 Buff/Debuff 槽位（/tb off 或无目标时调用）
+local function tb_restore_native_target_auras()
+	if not tb_nativeHidden then return end
+	tb_nativeHidden = false
+	for i = 1, 5 do
+		local nativeBuff = getglobal("TargetFrameBuff" .. i)
+		if nativeBuff then
+			nativeBuff:RegisterEvent("UNIT_AURA")
+			nativeBuff:SetAlpha(1)
+		end
+	end
+	for i = 1, 16 do
+		local nativeDebuff = getglobal("TargetFrameDebuff" .. i)
+		if nativeDebuff then
+			nativeDebuff:RegisterEvent("UNIT_AURA")
+			nativeDebuff:SetAlpha(1)
+		end
+	end
+	if TargetFrame_Update then TargetFrame_Update() end
 end
 
 -- 根据目标是否为怪物/敌方强制设置扩展框体位置
@@ -62,38 +100,299 @@ if type(tb_orig_TargetFrame_Update) == "function" then
 	end
 end
 
--- 取目标某 Debuff 的本地化名：DLL 优先（SuperWoW 的 UnitDebuff 第 4 返回值是法术 ID，
--- SpellInfo 直接给名，零提示框）；无 SuperWoW 时回退到 DebuffTimers 的 UnitDebuffText
---（它自己内部也是先 SpellInfo 再提示框）；都没有时返回 nil，计时不显示。
-local function tb_get_debuff_name(i)
+-- 自带计时引擎：不再读 DebuffTimers 的 timers 表，也不再调 UnitDebuffText。
+-- 原理：每 0.25 秒扫一遍目标光环槽位，首次出现的光环记下出现时间 applied；
+-- 剩余 = 持续时间 - (现在 - applied)。光环消失即清除记录；目标切换清空全部。
+-- 仍在但已过预期时间时视为被刷新，重定 applied（持续时间本身可能不准，
+-- 刷新时重算会放大误差，所以刷新不重复算递减）。
+-- 持续时间来源（DLL 优先）：nampower GetSpellDuration(spellID, 1)（毫秒，
+-- ignoreModifiers=1，目标身上的光环多半是别人施的，自己的天赋修正不适用）；
+-- 没有则查下面从 DebuffTimers/Debuffs.lua 移植的持续时间表（按本地化名）；
+-- 都没有就不显示计时，只显示图标，绝不报错、绝不显示错数字。
+
+-- 隐藏提示框：无 SuperWoW 时用来读光环名（标准旧方法），平时不显示。
+local tb_scanTip = CreateFrame("GameTooltip", "TB_ScanTooltip", UIParent, "GameTooltipTemplate")
+tb_scanTip:SetOwner(UIParent, "ANCHOR_NONE")
+tb_scanTip:Hide()
+
+local function tb_tooltip_aura_name(index, isDebuff)
+	if not tb_scanTip then return nil end
+	tb_scanTip:SetOwner(UIParent, "ANCHOR_NONE")
+	if isDebuff then
+		tb_scanTip:SetUnitDebuff("target", index)
+	else
+		tb_scanTip:SetUnitBuff("target", index)
+	end
+	local fs = getglobal("TB_ScanTooltipTextLeft1")
+	if fs then return fs:GetText() end
+	return nil
+end
+
+-- 取光环本地化名：DLL 优先（SuperWoW 的 UnitBuff/UnitDebuff 第 3/4 返回值是法术 ID，
+-- SpellInfo 直接给名，零提示框）；没有法术 ID 时回退到提示框扫描。
+local function tb_get_aura_name(index, isDebuff, spellID)
+	if spellID and SpellInfo then
+		local name = SpellInfo(spellID)
+		if name then return name end
+	end
+	return tb_tooltip_aura_name(index, isDebuff)
+end
+
+-- 持续时间表（从 DebuffTimers/Debuffs.lua 的 EFFECT 表移植，按本地化名查秒数；
+-- 10 个职业表里同名同持续时间的只留一条；战争践踏 9 个职业是 2 秒、仅 WARLOCK 表里
+-- 写 5 秒，取多数 2 秒）。中文客户端用；英文客户端名对不上时查不到，走无计时分支。
+local tb_fallbackDurations = {
+	["休眠"] = 30,
+	["低吼"] = 3,
+	["侦测魔法"] = 120,
+	["偷袭"] = 4,
+	["催眠术"] = 30,
+	["元素易伤"] = 30,
+	["元素诅咒"] = 300,
+	["冰冻"] = 5,
+	["冰冻陷阱效果"] = 10,
+	["冰封武器"] = 8,
+	["冰锥术"] = 8,
+	["冰霜新星"] = 8,
+	["冰霜陷阱光环"] = 30,
+	["冰霜震击"] = 8,
+	["冲击波"] = 6,
+	["冲锋击昏"] = 1,
+	["凿击"] = 4,
+	["制裁之锤"] = 5,
+	["刺耳怒吼"] = 6,
+	["割裂"] = 6,
+	["厄运诅咒"] = 60,
+	["反击"] = 5,
+	["变形术"] = 20,
+	["变形术：奶牛"] = 50,
+	["变形术：猪"] = 50,
+	["变形术：龟"] = 50,
+	["吸取法力"] = 5,
+	["吸取灵魂"] = 15,
+	["吸取生命"] = 5,
+	["吸血鬼的拥抱"] = 60,
+	["嘲讽"] = 3,
+	["噬灵瘟疫"] = 24,
+	["地狱火效果"] = 2,
+	["复仇昏迷"] = 3,
+	["安抚动物"] = 15,
+	["寒冰箭"] = 5,
+	["强化摔绊"] = 5,
+	["强化断筋"] = 5,
+	["强化星火术"] = 3,
+	["强化震荡射击"] = 4,
+	["心灵尖啸"] = 8,
+	["忏悔"] = 6,
+	["恐吓野兽"] = 15,
+	["恐惧嚎叫"] = 10,
+	["恐惧术"] = 15,
+	["惩戒痛击"] = 6,
+	["战争践踏"] = 2,
+	["扫击"] = 9,
+	["拦截昏迷"] = 3,
+	["挑战咆哮"] = 6,
+	["挑战怒吼"] = 6,
+	["挫志咆哮"] = 30,
+	["挫志怒吼"] = 30,
+	["摔绊"] = 10,
+	["撒网器"] = 10,
+	["撕扯"] = 12,
+	["撕裂"] = 21,
+	["放逐术"] = 20,
+	["断筋"] = 15,
+	["无畏冲锋"] = 30,
+	["昏阙"] = 3,
+	["暗影易伤"] = 12,
+	["暗影灼烧"] = 5,
+	["暗影诅咒"] = 300,
+	["暗言术：痛"] = 18,
+	["月火术"] = 12,
+	["束缚亡灵"] = 30,
+	["死亡缠绕"] = 3,
+	["残废术"] = 15,
+	["毒蛇钉刺"] = 15,
+	["毒蝎钉刺"] = 20,
+	["法术反制 - 沉默"] = 10,
+	["法术封锁"] = 8,
+	["清算"] = 5,
+	["火焰冲撞"] = 3,
+	["火球术"] = 4,
+	["炎爆术"] = 12,
+	["点燃"] = 4,
+	["烈焰震击"] = 12,
+	["烈焰风暴"] = 8,
+	["爆炸陷阱效果"] = 20,
+	["猎人印记"] = 120,
+	["献祭"] = 15,
+	["献祭陷阱效果"] = 15,
+	["生命虹吸"] = 30,
+	["疲劳诅咒"] = 12,
+	["痛苦诅咒"] = 24,
+	["破甲"] = 30,
+	["破甲攻击"] = 30,
+	["破胆怒吼"] = 8,
+	["神圣之火"] = 10,
+	["精灵之火"] = 40,
+	["精灵之火（野性）"] = 40,
+	["纠缠根须"] = 12,
+	["绞喉"] = 18,
+	["缴械"] = 10,
+	["翼龙钉刺"] = 12,
+	["肾击"] = 3,
+	["胁迫"] = 3,
+	["脚踢 - 沉默"] = 2,
+	["腐坏之血效果"] = 10,
+	["腐蚀术"] = 18,
+	["致命毒药"] = 12,
+	["致死打击"] = 10,
+	["致残毒药"] = 12,
+	["致盲"] = 10,
+	["虚弱灵魂"] = 15,
+	["虚弱诅咒"] = 120,
+	["虫群"] = 12,
+	["蝰蛇钉刺"] = 8,
+	["血袭"] = 2,
+	["语言诅咒"] = 30,
+	["诱惑"] = 15,
+	["诱捕"] = 5,
+	["超度亡灵"] = 10,
+	["还击"] = 6,
+	["重击"] = 3,
+	["野性冲锋"] = 4,
+	["野性冲锋效果"] = 4,
+	["锤类武器专精"] = 3,
+	["闷棍"] = 45,
+	["雷霆一击"] = 30,
+	["震荡射击"] = 4,
+	["震荡猛击"] = 5,
+	["霜寒刺骨"] = 5,
+	["风暴打击"] = 12,
+	["驱散射击"] = 4,
+	["鲁莽诅咒"] = 120,
+}
+
+-- 递减（DR）分类表（从 DebuffTimers/DebuffTimers.lua 的 DR_CLASS 移植，按本地化名查类别）。
+-- 只对玩家目标生效（NPC 没有递减机制）；类别内 15 秒无施加则等级重置。
+local tb_drClass = {
+	["重击"] = 1,
+	["制裁之锤"] = 1,
+	["偷袭"] = 1,
+	["冲锋击昏"] = 1,
+	["拦截昏迷"] = 1,
+	["震荡猛击"] = 1,
+	["恐惧术"] = 2,
+	["恐惧嚎叫"] = 2,
+	["诱惑"] = 2,
+	["破胆怒吼"] = 2,
+	["心灵尖啸"] = 2,
+	["变形术"] = 3,
+	["闷棍"] = 3,
+	["凿击"] = 3,
+	["纠缠根须"] = 4,
+	["冰霜新星"] = 4,
+	["冰冻陷阱效果"] = 5,
+	["翼龙钉刺"] = 5,
+	["致盲"] = 6,
+	["休眠"] = 7,
+	["精神控制"] = 8,
+	["肾击"] = 9,
+	["死亡缠绕"] = 10,
+	["冰霜震击"] = 11,
+}
+local tb_drFactor = { 1, 0.5, 0.25, 0 }
+local TB_DR_RESET = 15
+
+-- 跟踪表：key = 法术 ID（有 SuperWoW）或贴图路径（无 SuperWoW），value = { applied, duration }
+local tb_buffTimers = {}
+local tb_debuffTimers = {}
+local tb_drState = {}  -- [类别] = { level, last }
+local tb_currentTarget = nil
+
+local function tb_target_id()
 	if SpellInfo then
-		local _, _, _, spellID = UnitDebuff("target", i)
-		if spellID then
-			local name = SpellInfo(spellID)
-			if name then return name end
+		local _, guid = UnitExists("target")
+		if guid then return guid end
+	end
+	return UnitName("target")
+end
+
+local function tb_clear_tracking()
+	tb_buffTimers = {}
+	tb_debuffTimers = {}
+	tb_drState = {}
+	tb_currentTarget = nil
+end
+
+local function tb_prune_track(track, seen)
+	for key in pairs(track) do
+		if not seen[key] then
+			track[key] = nil
 		end
 	end
-	if UnitDebuffText then
-		return UnitDebuffText("target", i)
+end
+
+-- 持续时间查法：先 nampower GetSpellDuration（毫秒转秒），再移植表；都没有返回 nil。
+local function tb_get_aura_duration(spellID, name)
+	if spellID and GetSpellDuration then
+		local ok, ms = pcall(GetSpellDuration, spellID, 1)
+		if ok and ms and ms > 0 then
+			return ms / 1000
+		end
+	end
+	if name then
+		local dur = tb_fallbackDurations[name]
+		if dur then return dur end
+		-- 表里有些名带“效果”后缀，实际光环名可能不带，反之亦然，两边都试
+		if string.find(name, "效果$") then
+			local stripped = string.gsub(name, "效果$", "")
+			if tb_fallbackDurations[stripped] then return tb_fallbackDurations[stripped] end
+		else
+			if tb_fallbackDurations[name .. "效果"] then return tb_fallbackDurations[name .. "效果"] end
+		end
 	end
 	return nil
 end
 
--- 从全局 timers（若存在）查找当前目标某 Debuff 的剩余时间
-local function tb_get_debuff_remaining(debuffName)
-	if not debuffName or type(timers) ~= "table" then return nil end
-	local tName = UnitName("target")
-	if not tName then return nil end
-
-	local now = GetTime()
-	for _, timer in pairs(timers) do
-		if type(timer) == "table" and not timer.DR and timer.END and timer.END > now and timer.UNIT == tName then
-			if timer.EFFECT == debuffName then
-				return math.ceil(timer.END - now)
-			end
-		end
+-- 递减：某类别首次施加按当前等级折算持续时间，等级 1→1.0、2→0.5、3→0.25、4→0（免疫）。
+-- 仅玩家目标调用；15 秒内无同类施加则等级重置。
+local function tb_dr_duration(name, baseDuration, now)
+	local cat = name and tb_drClass[name]
+	if not cat or not baseDuration then return baseDuration end
+	local st = tb_drState[cat]
+	if not st then
+		st = { level = 1, last = now }
+		tb_drState[cat] = st
 	end
-	return nil
+	if now - st.last > TB_DR_RESET then
+		st.level = 1
+	end
+	local dur = baseDuration * (tb_drFactor[st.level] or 0)
+	st.level = math.min(4, st.level + 1)
+	st.last = now
+	return dur
+end
+
+-- 跟踪一个光环并返回剩余秒数（ceil）。首次出现时记 applied 并定持续时间；
+-- 仍在但已过预期时间时视为被刷新，重定 applied；无持续时间返回 nil（只显示图标）。
+local function tb_track_aura(track, key, index, isDebuff, spellID, now, isPlayerTarget)
+	local ent = track[key]
+	if not ent then
+		local name = tb_get_aura_name(index, isDebuff, spellID)
+		local dur = tb_get_aura_duration(spellID, name)
+		if dur and isPlayerTarget and name then
+			dur = tb_dr_duration(name, dur, now)
+		end
+		ent = { applied = now, duration = dur }
+		track[key] = ent
+	end
+	if not ent.duration or ent.duration <= 0 then return nil end
+	local rem = ent.duration - (now - ent.applied)
+	if rem <= 0 then
+		ent.applied = now
+		rem = ent.duration
+	end
+	return math.ceil(rem)
 end
 
 function TB_AuraButton_OnEnter(btn)
@@ -112,17 +411,37 @@ end
 function TB_RefreshTargetAuras()
 	if not TargetAuraExtFrame then return end
 
-	tb_hide_native_target_buffs()
-
-	if TB_ShowTargetAuras == 0 or not UnitExists("target") or not TargetFrame or not TargetFrame:IsShown() then
+	if not UnitExists("target") then
 		tb_hide_group("TargetAuraBuff")
 		tb_hide_group("TargetAuraDebuff")
+		tb_restore_native_target_auras()
+		tb_clear_tracking()
 		return
 	end
 
+	if TB_ShowTargetAuras == 0 or not TargetFrame or not TargetFrame:IsShown() then
+		tb_hide_group("TargetAuraBuff")
+		tb_hide_group("TargetAuraDebuff")
+		tb_restore_native_target_auras()
+		return
+	end
+
+	tb_hide_native_target_buffs()
+	tb_hide_native_target_debuffs()
+
+	-- 目标切换时清空跟踪（旧目标的计时对新目标无效）
+	local tid = tb_target_id()
+	if tid ~= tb_currentTarget then
+		tb_clear_tracking()
+		tb_currentTarget = tid
+	end
+
+	local now = GetTime()
+	local isPlayerTarget = UnitIsPlayer("target")
 	tb_update_anchor_pos()
 
-	-- 刷新最多 24 个目标 Buff（每行 6 个，共 4 行）
+	-- 刷新最多 24 个目标 Buff（每行 6 个，共 4 行）+ 自带倒计时
+	local seenBuffs = {}
 	for i = 1, TB_MAX_AURAS do
 		local btn = getglobal("TargetAuraBuff" .. i)
 		if btn then
@@ -130,15 +449,26 @@ function TB_RefreshTargetAuras()
 			if i > TB_NumShownBuffs then
 				btn:Hide()
 			else
-				local tex, stacks = UnitBuff("target", i)
+				local tex, stacks, spellID = UnitBuff("target", i)
 				if tex then
+					local key = spellID or tex
+					seenBuffs[key] = true
+					local rem = tb_track_aura(tb_buffTimers, key, i, false, spellID, now, isPlayerTarget)
 					local icon = getglobal(btn:GetName() .. "Icon")
 					local count = getglobal(btn:GetName() .. "Count")
 					local border = getglobal(btn:GetName() .. "Border")
 					local timerTxt = getglobal(btn:GetName() .. "Timer")
 					if icon then icon:SetTexture(tex) end
 					if border then border:Hide() end
-					if timerTxt then timerTxt:Hide() end
+					if timerTxt then
+						if rem and rem > 0 then
+							timerTxt:SetText(rem .. "s")
+							timerTxt:Show()
+						else
+							timerTxt:SetText("")
+							timerTxt:Hide()
+						end
+					end
 					if count then
 						if stacks and stacks > 1 then
 							count:SetText(stacks)
@@ -155,8 +485,10 @@ function TB_RefreshTargetAuras()
 			end
 		end
 	end
+	tb_prune_track(tb_buffTimers, seenBuffs)
 
-	-- 刷新最多 24 个目标 Debuff（每行 6 个，共 4 行）+ 同步 Debuff 倒计时秒数
+	-- 刷新最多 24 个目标 Debuff（每行 6 个，共 4 行）+ 自带倒计时
+	local seenDebuffs = {}
 	for i = 1, TB_MAX_AURAS do
 		local btn = getglobal("TargetAuraDebuff" .. i)
 		if btn then
@@ -164,8 +496,11 @@ function TB_RefreshTargetAuras()
 			if i > TB_NumShownDebuffs then
 				btn:Hide()
 			else
-				local tex, stacks, debuffType = UnitDebuff("target", i)
+				local tex, stacks, debuffType, spellID = UnitDebuff("target", i)
 				if tex then
+					local key = spellID or tex
+					seenDebuffs[key] = true
+					local rem = tb_track_aura(tb_debuffTimers, key, i, true, spellID, now, isPlayerTarget)
 					local icon = getglobal(btn:GetName() .. "Icon")
 					local count = getglobal(btn:GetName() .. "Count")
 					local border = getglobal(btn:GetName() .. "Border")
@@ -195,8 +530,6 @@ function TB_RefreshTargetAuras()
 						end
 					end
 					if timerTxt then
-						local dName = tb_get_debuff_name(i)
-						local rem = dName and tb_get_debuff_remaining(dName)
 						if rem and rem > 0 then
 							timerTxt:SetText(rem .. "s")
 							timerTxt:Show()
@@ -212,6 +545,7 @@ function TB_RefreshTargetAuras()
 			end
 		end
 	end
+	tb_prune_track(tb_debuffTimers, seenDebuffs)
 end
 
 function TB_OnUpdate(elapsed)
