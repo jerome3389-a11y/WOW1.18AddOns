@@ -154,6 +154,29 @@ function Abar_spellhit(msg)
     end
 end
 
+-- Aimed-shot speed modifiers by spell ID (verified vanilla 1.12 IDs).
+-- SuperWoW UnitBuff returns spellID as 3rd return, UnitDebuff as 4th;
+-- without SuperWoW both are nil and the old texture match is the fallback.
+-- Inner Rage has no verifiable spell ID (1134/11560/11563 all claimed by
+-- different sources) -- it stays on texture match only, never guessed.
+local ABAR_SPEED_BUFFS = {
+    [3045]  = 1.4,       -- Rapid Fire
+    [20554] = "berserk", -- Berserking (melee)
+    [26635] = "berserk", -- Berserking (ranged)
+    [28866] = 1.2,       -- Kiss of the Spider
+}
+local ABAR_SLOW_DEBUFFS = {
+    [1714]  = 0.5,       -- Curse of Tongues rank 1
+    [11719] = 0.5,       -- Curse of Tongues rank 2
+}
+
+local function Abar_BerserkMult()
+    local hpMax = UnitHealthMax("player")
+    local hpRatio = (hpMax and hpMax > 0) and (UnitHealth("player") / hpMax) or 1
+    local berserkBonus = (hpRatio >= 0.40) and ((1.30 - hpRatio) / 3) or 0.30
+    return 1 + berserkBonus
+end
+
 local function Abar_GetAimedCastTime()
     local baseCast = 3.0
     local mult = 1.0
@@ -161,32 +184,46 @@ local function Abar_GetAimedCastTime()
     -- buffs: stop at the end of the list, or once all 4 speed buffs are found
     local found = 0
     for i = 1, 32 do
-        local buffTex = UnitBuff("player", i)
+        local buffTex, _, buffId = UnitBuff("player", i)
         if not buffTex then break end
-        if buffTex == "Interface\\Icons\\Ability_Warrior_InnerRage" then
+        local matched = false
+        if buffId and ABAR_SPEED_BUFFS[buffId] then
+            local v = ABAR_SPEED_BUFFS[buffId]
+            if v == "berserk" then
+                mult = mult * Abar_BerserkMult()
+            else
+                mult = mult * v
+            end
+            matched = true
+        elseif buffTex == "Interface\\Icons\\Ability_Warrior_InnerRage" then
+            -- Inner Rage: no verifiable spell ID, texture match only
             mult = mult * 1.3
-            found = found + 1
-        elseif buffTex == "Interface\\Icons\\Ability_Hunter_RunningShot" then
-            mult = mult * 1.4
-            found = found + 1
-        elseif buffTex == "Interface\\Icons\\Racial_Troll_Berserk" then
-            local hpMax = UnitHealthMax("player")
-            local hpRatio = (hpMax and hpMax > 0) and (UnitHealth("player") / hpMax) or 1
-            local berserkBonus = (hpRatio >= 0.40) and ((1.30 - hpRatio) / 3) or 0.30
-            mult = mult * (1 + berserkBonus)
-            found = found + 1
-        elseif buffTex == "Interface\\Icons\\Inv_Trinket_Naxxramas04" then
-            mult = mult * 1.2
-            found = found + 1
+            matched = true
+        elseif not buffId then
+            -- no SuperWoW spell ID: fall back to the old texture match
+            if buffTex == "Interface\\Icons\\Ability_Hunter_RunningShot" then
+                mult = mult * 1.4
+                matched = true
+            elseif buffTex == "Interface\\Icons\\Racial_Troll_Berserk" then
+                mult = mult * Abar_BerserkMult()
+                matched = true
+            elseif buffTex == "Interface\\Icons\\Inv_Trinket_Naxxramas04" then
+                mult = mult * 1.2
+                matched = true
+            end
         end
+        if matched then found = found + 1 end
         if found == 4 then break end
     end
 
     -- debuffs: only Curse of Tongues matters, stop when found or list ends
     for i = 1, 32 do
-        local debuffTex = UnitDebuff("player", i)
+        local debuffTex, _, _, debuffId = UnitDebuff("player", i)
         if not debuffTex then break end
-        if debuffTex == "Interface\\Icons\\Spell_Shadow_CurseOfTongues" then
+        if debuffId and ABAR_SLOW_DEBUFFS[debuffId] then
+            mult = mult * ABAR_SLOW_DEBUFFS[debuffId]
+            break
+        elseif not debuffId and debuffTex == "Interface\\Icons\\Spell_Shadow_CurseOfTongues" then
             mult = mult * 0.5
             break
         end
