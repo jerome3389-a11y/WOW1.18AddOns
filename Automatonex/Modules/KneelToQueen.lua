@@ -198,8 +198,12 @@ function Automaton_KneelToQueen:CreateLOSMonitor()
                 end
             end
             
-            -- 检查视野（这里需要根据实际情况调整）
-            local hasLOS = true  -- 默认有视野，需要根据实际情况实现
+            -- 检查视野：UnitXP 存在时用真视线（先例 GTCT:63），
+            -- 不存在时保持默认有视野；inSight 返回 nil（未知）也视为有视野。
+            local hasLOS = true
+            if UnitXP then
+                hasLOS = UnitXP("inSight", "player", "target") ~= false
+            end
             
             -- 如果视野未遮挡且尚未警告，显示警告
             if hasLOS and not this.warned then

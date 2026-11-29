@@ -54,8 +54,11 @@ end
 ------------------------------
 
 function Automaton_Release:PLAYER_DEAD()
-	if MiniMapBattlefieldFrame.status == "active" then
-		self:Debug("Releasing...")
-		RepopMe()
+	for i = 1, MAX_BATTLEFIELD_QUEUES do
+		if GetBattlefieldStatus(i) == "active" then
+			self:Debug("Releasing...")
+			RepopMe()
+			return
+		end
 	end
 end

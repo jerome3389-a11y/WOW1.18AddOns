@@ -7,6 +7,32 @@ assert(Automaton, "Automaton not found!")
 local L = AceLibrary("AceLocale-2.2"):new("Unshapeshift")
 local _, class = UnitClass("player")
 
+-- 本地化法术名（Babble-Spell-2.2；zhCN：幽魂之狼/暗影形态）。
+-- Babble 不在时回退到硬编码中文名（与旧行为一致）。
+local BS = AceLibrary:HasInstance("Babble-Spell-2.2") and AceLibrary("Babble-Spell-2.2")
+local ghostWolfName = BS and BS["Ghost Wolf"] or "幽魂之狼"
+local shadowformName = BS and BS["Shadowform"] or "暗影形态"
+
+-- 按名取消 buff：IsBuffActive（返回当前序号）优先，否则 GetPlayerBuffName
+-- 循环；返回是否取消了该 buff。找不到时调用方走贴图扫描回退。
+local function CancelBuffByName(name)
+	if IsBuffActive then
+		local ok, idx = IsBuffActive(name, "player")
+		if ok and idx then
+			CancelPlayerBuff(idx)
+			return true
+		end
+		return false
+	end
+	for i = 0, 31 do
+		if GetPlayerBuffName(i) == name then
+			CancelPlayerBuff(i)
+			return true
+		end
+	end
+	return false
+end
+
 ----------------------------
 --      Localization      --
 ----------------------------
@@ -78,20 +104,24 @@ function Unshapeshift:Unshapeshift()
 			end
 		end
 	elseif class == "SHAMAN" then
-		for i=0,31,1 do
-			currBuffTex = GetPlayerBuffTexture(i);
-			if (currBuffTex) then
-				if string.find(string.lower(currBuffTex), "spell_nature_spiritwolf") then
-					CancelPlayerBuff(i);
+		if not CancelBuffByName(ghostWolfName) then
+			for i=0,31,1 do
+				currBuffTex = GetPlayerBuffTexture(i);
+				if (currBuffTex) then
+					if string.find(string.lower(currBuffTex), "spell_nature_spiritwolf") then
+						CancelPlayerBuff(i);
+					end
 				end
 			end
 		end
 	elseif class == "PRIEST" then
-		for i=0,31,1 do
-			currBuffTex = GetPlayerBuffTexture(i);
-			if (currBuffTex) then
-				if string.find(string.lower(currBuffTex), "spell_shadow_shadowform") then
-					CancelPlayerBuff(i);
+		if not CancelBuffByName(shadowformName) then
+			for i=0,31,1 do
+				currBuffTex = GetPlayerBuffTexture(i);
+				if (currBuffTex) then
+					if string.find(string.lower(currBuffTex), "spell_shadow_shadowform") then
+						CancelPlayerBuff(i);
+					end
 				end
 			end
 		end

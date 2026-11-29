@@ -133,7 +133,9 @@ local function IsInAhnQiraj()
     
     for i = 1, GetTableLength(aqPatterns) do
         local pattern = aqPatterns[i]
-        if zoneName == pattern then
+        -- 子串匹配：GetRealZoneText() 在神殿/废墟返回“安其拉神殿”/“安其拉废墟”，
+        -- 全等“安其拉”几乎永远为假，虫子坐骑分支从未触发。
+        if string.find(zoneName, pattern, 1, true) then
             DebugMessage("检测到当前位置：" .. zoneName .. "，判定为安其拉区域")
             return true
         end
@@ -197,6 +199,17 @@ local function IsNonMountSpell(spellName)
     return false
 end
 
+-- 检查某法术名是否已在坐骑列表中（避免 1-300 兜底扫描把坐骑页已收录的
+-- 乌龟/职业坐骑重复插入，重复项会抬高其被随机抽中的概率）
+local function IsMountInList(list, spellName)
+    for _, mount in ipairs(list) do
+        if mount.name == spellName then
+            return true
+        end
+    end
+    return false
+end
+
 -- 获取玩家可用的坐骑
 local function GetPlayerMounts()
     local bugMountList = {}
@@ -240,10 +253,10 @@ local function GetPlayerMounts()
         end
     end
     
-    -- 特别检查是否有骑乘乌龟和职业坐骑
+    -- 特别检查是否有骑乘乌龟和职业坐骑（坐骑页已收录的不再重复插入）
     for i = 1, 300 do -- 检查一个合理范围内的法术ID
         local spellName = GetSpellName(i, BOOKTYPE_SPELL)
-        if spellName and spellName ~= "" then
+        if spellName and spellName ~= "" and not IsMountInList(normalMountList, spellName) then
             -- 特殊检查骑乘乌龟
             if string.find(spellName, "骑乘乌龟") or string.find(spellName, "Riding Turtle") then
                 table.insert(normalMountList, {name = spellName, id = i})

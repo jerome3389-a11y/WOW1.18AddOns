@@ -71,12 +71,13 @@ function Automaton_LegionShackles:OnInitialize()
     -- 当前区域变量
     self.currentZone = nil
     self.isInAllowedZone = false
+    -- 军团镣铐是否在身（PLAYER_AURAS_CHANGED 维护）
+    self.hasShackles = false
 end
 
 function Automaton_LegionShackles:OnEnable()
     -- 模块启用时的初始化操作
-    self:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE")
-    self:RegisterEvent("CHAT_MSG_SPELL_AURA_GONE_SELF")
+    self:RegisterEvent("PLAYER_AURAS_CHANGED")
     self:RegisterEvent("PLAYER_DEAD")
     self:RegisterEvent("ZONE_CHANGED_NEW_AREA")
     self:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -98,6 +99,7 @@ function Automaton_LegionShackles:OnDisable()
     end
     
     -- 确保模块禁用时恢复按键绑定
+    self.hasShackles = false
     self:RestoreMovementKeys()
     
     DEFAULT_CHAT_FRAME:AddMessage("|cFF00FF00[军团镣铐]|r |cFFFF0000<<< 模块已禁用！>>>|r")
@@ -291,37 +293,32 @@ function Automaton_LegionShackles:RestoreMovementKeys()
     self:ShowAlert("移动按键已恢复", 2)
 end
 
--- 检查消息中是否包含指定的debuff名称
-function Automaton_LegionShackles:CheckMessageForDebuff(message)
-    if string.find(message, debuffName) or string.find(message, debuffNameEN) then
-        self:DebugMessage("检测到军团镣铐相关消息: " .. message)
-        return true
-    end
-    return false
-end
-
 ------------------------------
 --      Event Handlers      --
 ------------------------------
 
-function Automaton_LegionShackles:CHAT_MSG_SPELL_PERIODIC_SELF_DAMAGE()
+-- 自身 debuff 获得/消失改走 PLAYER_AURAS_CHANGED + UnitDebuff 名比对
+--（目录 §11 最优解；玩家自身 debuff，UnitDebuff 完全覆盖获得与消失）。
+-- 区域门控与按键逻辑不变。
+function Automaton_LegionShackles:PLAYER_AURAS_CHANGED()
     if not self.isInAllowedZone then
-        self:DebugMessage("不在允许区域，忽略军团镣铐事件")
         return
     end
-    
-    if self:CheckMessageForDebuff(arg1) then
+    local found = false
+    for i = 1, 32 do
+        local name = UnitDebuff("player", i)
+        if not name then break end
+        if name == debuffName or name == debuffNameEN then
+            found = true
+            break
+        end
+    end
+    if found and not self.hasShackles then
+        self.hasShackles = true
         self:DebugMessage("检测到军团镣铐效果，禁用移动按键")
         self:DisableMovementKeys()
-    end
-end
-
-function Automaton_LegionShackles:CHAT_MSG_SPELL_AURA_GONE_SELF()
-    if not self.isInAllowedZone then
-        return
-    end
-    
-    if self:CheckMessageForDebuff(arg1) then
+    elseif not found and self.hasShackles then
+        self.hasShackles = false
         self:DebugMessage("军团镣铐效果消失，恢复移动按键")
         self:RestoreMovementKeys()
     end
@@ -329,5 +326,6 @@ end
 
 function Automaton_LegionShackles:PLAYER_DEAD()
     self:DebugMessage("玩家死亡，恢复移动按键")
+    self.hasShackles = false
     self:RestoreMovementKeys()
 end

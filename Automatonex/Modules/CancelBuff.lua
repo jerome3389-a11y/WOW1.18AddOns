@@ -5,7 +5,6 @@ assert(Automaton, "Automaton not found!")
 ------------------------------
 
 local L = AceLibrary("AceLocale-2.2"):new("Automaton_CancelBuff")
-local gratuity = AceLibrary("Gratuity-2.0")
 ----------------------------
 --      Localization      --
 ----------------------------
@@ -92,10 +91,11 @@ end
 function Automaton_CancelBuff:CancelBuff()
 	for k,v in pairs(self.db.profile.buffs) do
 		for i = 0, 31, 1 do
-			gratuity:SetPlayerBuff(i)
-			local name = gratuity:GetLine(1)
-			if not name then break end
-			if name == v then
+			-- GetPlayerBuffName 直读本地化名，零提示框（目录 §1 最优解）。
+			-- 不用 break 而跳过空槽：GetPlayerBuffName(0) 可能为空而高位仍有 buff
+			--（TankBuddyEnh:788 对此有守卫），跳过空槽两种情形都正确。
+			local name = GetPlayerBuffName(i)
+			if name and name == v then
 				CancelPlayerBuff(i)
 			end
 		end

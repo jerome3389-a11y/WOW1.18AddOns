@@ -9,40 +9,46 @@ Automaton_FreeBagSlots.modulename = "背包剩余栏位显示"
 Automaton_FreeBagSlots.moduledesc = "在背包栏位处显示背包剩余空位"
 Automaton_FreeBagSlots.options = {}
 
--- 引入 OneStorage-2.0 库
-local onestorage
+-- 包类型名（GetItemInfo 第 5/6 返回是本地化名；取值与 OneStorage-2.0 的 L 表一致）
+local bagTypeNames
+if GetLocale() == "zhCN" then
+	bagTypeNames = { Quiver = "箭袋", SoulBag = "灵魂袋", Container = "背包", Bag = "包裹" }
+else
+	bagTypeNames = { Quiver = "Quiver", SoulBag = "Soul Bag", Container = "Container", Bag = "Bag" }
+end
+
+-- 内联自 OneStorage-2.0:GetBagTypes（:157-165）：纯原版 API，
+-- 不再依赖 OneStorage 库。bag <= 0（背包本体）返回空，与原库一致。
+local function GetBagTypes(bag)
+	if bag <= 0 then return end
+	local _, _, id = strfind(GetInventoryItemLink("player", ContainerIDToInventoryID(bag)) or "", "item:(%d+)")
+	if id then
+		local _, _, _, _, itemType, subType = GetItemInfo(id)
+		return (itemType == bagTypeNames.Quiver or false), (subType == bagTypeNames.SoulBag or false), ((itemType == bagTypeNames.Container and not (subType == bagTypeNames.Bag or subType == bagTypeNames.SoulBag)) or false)
+	end
+end
 
 ------------------------------
 --      Initialization      --
 ------------------------------
 function Automaton_FreeBagSlots:OnInitialize()
     self:RegisterOptions(self.options)
-    
-    -- 尝试获取 OneStorage 库
-    onestorage = AceLibrary and AceLibrary:HasInstance("OneStorage-2.0") and AceLibrary("OneStorage-2.0")
 end
 
 function Automaton_FreeBagSlots:OnEnable()
-    -- 如果 OneStorage 可用，注册事件
-    if onestorage then
-        self:RegisterEvent('BAG_UPDATE')
-        self:RegisterEvent('PLAYER_LOGIN')
-        self:RegisterEvent('BANKFRAME_OPENED')
-        self:RegisterEvent('BANKFRAME_CLOSED')
-        self:UpdateDisplay()
-    else
-        self:Print("OneStorage-2.0 库未找到，无法启用背包空位显示")
-    end
+    self:RegisterEvent('BAG_UPDATE')
+    self:RegisterEvent('PLAYER_LOGIN')
+    self:RegisterEvent('BANKFRAME_OPENED')
+    self:RegisterEvent('BANKFRAME_CLOSED')
+    self:UpdateDisplay()
 end
 
 function Automaton_FreeBagSlots:OnDisable()
     self:UnregisterAllEvents()
 end
 
--- 使用 OneStorage 库的方法获取背包信息
+-- 获取背包信息（包类型分类已内联，不再依赖 OneStorage 库）
 function Automaton_FreeBagSlots:GetBagInfo()
-    if not onestorage then return 0, 0 end
-    
     local usedSlots, usedAmmoSlots, usedSoulSlots, usedProfSlots, ammoQuantity, totalSlots = 0, 0, 0, 0, 0, 0
     local Bags = {0, 1, 2, 3, 4}
     
@@ -56,7 +62,7 @@ function Automaton_FreeBagSlots:GetBagInfo()
             end
         end
             
-        local isAmmo, isSoul, isProf = onestorage:GetBagTypes(bag)
+        local isAmmo, isSoul, isProf = GetBagTypes(bag)
             
         if isAmmo then
             usedAmmoSlots = usedAmmoSlots + tmp
