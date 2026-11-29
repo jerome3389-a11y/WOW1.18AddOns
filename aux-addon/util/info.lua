@@ -339,6 +339,17 @@ do
 		-- ... TODO
 	}
 	function M.max_item_charges(item_id)
+	    -- Nampower：DBC 最大充能（spellCharges 数组，取最大）；无此函数或无充能法术时回退到硬编码表
+	    if GetItemStats then
+	        local ok, stats = pcall(GetItemStats, item_id)
+	        if ok and stats and stats.spellCharges then
+	            local maxc = nil
+	            for _, c in ipairs(stats.spellCharges) do
+	                if c and (not maxc or c > maxc) then maxc = c end
+	            end
+	            if maxc and maxc > 0 then return maxc end
+	        end
+	    end
 	    return data[item_id]
 	end
 end
