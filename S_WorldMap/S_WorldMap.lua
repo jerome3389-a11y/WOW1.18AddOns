@@ -110,9 +110,11 @@ function S_WorldMap_CommonInit()
                 end
             end 
         end
-        this.playerModel:SetAlpha(1)
-        this.playerModel:SetModelScale(1.3)
-        this.playerModel:SetFrameLevel(3)
+        if this.playerModel then
+            this.playerModel:SetAlpha(1)
+            this.playerModel:SetModelScale(1.3)
+            this.playerModel:SetFrameLevel(3)
+        end
     end)
 
     WorldMapFrame:SetScript("OnHide", function()
@@ -121,11 +123,11 @@ function S_WorldMap_CommonInit()
 
     WorldMapFrame:SetScript("OnMouseWheel", function()
         if IsShiftKeyDown() then
-            alpha = clamp(this:GetAlpha() + arg1/10, 0.1, 1.0)
+            local alpha = clamp(this:GetAlpha() + arg1/10, 0.1, 1.0)
             this:SetAlpha(alpha)
-            this.playerModel:SetAlpha(1)
+            if this.playerModel then this.playerModel:SetAlpha(1) end
         elseif IsControlKeyDown() then
-            scale = clamp(this:GetScale() + arg1/10, 0.1, 1.0)
+            local scale = clamp(this:GetScale() + arg1/10, 0.1, 1.0)
             this:SetScale(scale)
         end
     end)
@@ -197,7 +199,9 @@ end
 
 local function pfQuestButtonClick(frame, cmd)
     frame:SetScript("OnMouseDown", function()
-        SlashCmdList["PFDB"](cmd)
+        if SlashCmdList["PFDB"] then
+            SlashCmdList["PFDB"](cmd)
+        end
     end)
 end
 

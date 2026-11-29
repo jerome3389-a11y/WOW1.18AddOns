@@ -164,7 +164,6 @@ local areaname = {
     ["QUELLITHIENLODGE"] = "奎尔林斯小屋",
     ["PLAGUEWOOD"] = "病木林",
     ["STRATHOLME"] = "斯坦索姆",
-    ["THONDRORILRIVER"] = "索多里尔河",
     ["LAKEMERELDAR"] = "米雷达尔湖",
     ["THEINFECTISSCAR"] = "魔刃之痕",
     ["PESTILENTSCAR"] = "瘟疫之痕",
@@ -226,7 +225,6 @@ local areaname = {
     ["BLACKROCKSTRONGHOLD"] = "黑石要塞",
     ["PILLAROFASH"] = "灰烬之柱",
     ["BLACKROCKMOUNTAIN"] = "黑石山",
-    ["ALTAROFSTORMS"] = "风暴祭坛",
     ["BLACKROCKPASS"] = "黑石小径",
     ["MORGANSVIGIL"] = "摩根的岗哨",
     ["TERRORWINGPATH"] = "龙翼小径",
@@ -586,7 +584,6 @@ local areaname = {
     ["GREYMANESWATCH"] = "格雷迈恩哨岗",
     ["OLDROCKPASS"] = "旧石峡谷",
     ["STILLWARDCHURCH"] = "寂静守卫教堂",
-    ["THEGREYMANEWALL"] = "格雷迈恩之墙",
     ["BLACKTHORNSCAMP"] = "黑荆棘营地",
     ["DAWNSTONEMINE"] = "黎明石矿",
     ["KANEQNUUN"] = "卡纳克努恩",
@@ -720,7 +717,6 @@ local exploreEnter = function()
 	GameTooltip:Show()
 
 	if not explorecaches[this.name] then return end
-	local r,g,b,a = .4,.4,.4,1
 	for texture in pairs(explorecaches[this.name]) do
 	  texture:SetVertexColor(1,1,1,1)
 	end

@@ -62,6 +62,23 @@ if type(tb_orig_TargetFrame_Update) == "function" then
 	end
 end
 
+-- 取目标某 Debuff 的本地化名：DLL 优先（SuperWoW 的 UnitDebuff 第 4 返回值是法术 ID，
+-- SpellInfo 直接给名，零提示框）；无 SuperWoW 时回退到 DebuffTimers 的 UnitDebuffText
+--（它自己内部也是先 SpellInfo 再提示框）；都没有时返回 nil，计时不显示。
+local function tb_get_debuff_name(i)
+	if SpellInfo then
+		local _, _, _, spellID = UnitDebuff("target", i)
+		if spellID then
+			local name = SpellInfo(spellID)
+			if name then return name end
+		end
+	end
+	if UnitDebuffText then
+		return UnitDebuffText("target", i)
+	end
+	return nil
+end
+
 -- 从全局 timers（若存在）查找当前目标某 Debuff 的剩余时间
 local function tb_get_debuff_remaining(debuffName)
 	if not debuffName or type(timers) ~= "table" then return nil end
@@ -178,8 +195,8 @@ function TB_RefreshTargetAuras()
 						end
 					end
 					if timerTxt then
-						local dName = UnitDebuffText and UnitDebuffText("target", i)
-						local rem = tb_get_debuff_remaining(dName)
+						local dName = tb_get_debuff_name(i)
+						local rem = dName and tb_get_debuff_remaining(dName)
 						if rem and rem > 0 then
 							timerTxt:SetText(rem .. "s")
 							timerTxt:Show()

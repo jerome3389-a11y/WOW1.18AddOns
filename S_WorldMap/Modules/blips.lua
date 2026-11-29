@@ -1,7 +1,5 @@
 --世界地图队伍标记
 local _G = getfenv(0)
-local groupSize, groupType, frame
-local _, subgroup, class, color
 
 local modColour = function(icon, unit)
     if not (icon and unit) then return end
@@ -18,9 +16,9 @@ local modColour = function(icon, unit)
 
     local t = RAID_CLASS_COLORS[name]
     if math.ceil(GetTime()) < .5 then
-        if UnitAffectingCombat(unit) then       bu:SetVertexColor(.8, 0, 0)
-        elseif MapUnit_IsInactive(unit) then    bu:SetVertexColor(1, .8, 0)
-        elseif UnitIsDeadOrGhost(unit) then     bu:SetVertexColor(.2, .2, .2)
+        if UnitAffectingCombat(unit) then       icon:SetVertexColor(.8, 0, 0)
+        elseif MapUnit_IsInactive(unit) then    icon:SetVertexColor(1, .8, 0)
+        elseif UnitIsDeadOrGhost(unit) then     icon:SetVertexColor(.2, .2, .2)
         end
     elseif t then
         icon:SetVertexColor(t.r, t.g, t.b)

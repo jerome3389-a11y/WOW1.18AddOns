@@ -6,7 +6,6 @@ MovableFramesDB = {}
 
 -- 可移动的界面列表
 local MovableFramesList = {
-    -- "CharacterFrame",        -- 主界面
     "PaperDollFrame",      -- 人物界面
     "PetPaperDollFrame",   -- 宠物界面
     "ReputationFrame",     -- 声望界面
@@ -17,7 +16,6 @@ local MovableFramesList = {
     "TalentFrame",           -- 天赋界面
     "FriendsFrame",          -- 好友界面
     "MailFrame",             -- 邮箱界面
-    --"SendMailFrame",        -- 发送邮件界面
     "TradeFrame",            -- 交易界面
     "BankFrame",             -- 银行界面
     "MerchantFrame",         -- 商人界面
@@ -43,12 +41,6 @@ local MovableFramesList = {
     "DGossipFrame",          -- DialogUI对话界面
     "LFTFrame",              -- 组队查找器界面
 }
-
-
-
-
-   -- CharacterFrameTab1:SetPoint("CENTER", PaperDollFrame, "LeftButton", 0, 0)
-
 
 
 -- CharacterFrame的子界面列表（这些界面会遮挡主界面）
@@ -118,14 +110,17 @@ local function MakeFrameMovable(frameName)
         end
     end)
 
-    -- 恢复保存的位置
-    if not parentFrame then
-        if MovableFramesDB[frameName] then
-            local data = MovableFramesDB[frameName]
-            if data.point and data.relativePoint and data.xOfs and data.yOfs then
-                frame:ClearAllPoints()
-                frame:SetPoint(data.point, UIParent, data.relativePoint, data.xOfs, data.yOfs)
-            end
+    -- 恢复保存的位置（CharacterFrame 子界面拖动时存的是 CharacterFrame 的位置，
+    -- 这里按父框体恢复，否则保存的位置永远用不上）
+    local restoreFrame, restoreName = frame, frameName
+    if parentFrame then
+        restoreFrame, restoreName = parentFrame, parentFrame:GetName()
+    end
+    if MovableFramesDB[restoreName] then
+        local data = MovableFramesDB[restoreName]
+        if data.point and data.relativePoint and data.xOfs and data.yOfs then
+            restoreFrame:ClearAllPoints()
+            restoreFrame:SetPoint(data.point, UIParent, data.relativePoint, data.xOfs, data.yOfs)
         end
     end
 end
@@ -142,9 +137,7 @@ local function ResetFramePosition(frameName)
     frame:ClearAllPoints()
     
     -- 根据不同界面设置默认位置
-    if frameName == "CharacterFrame" then
-        frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, -116)
-    elseif frameName == "QuestLogFrame" then
+    if frameName == "QuestLogFrame" then
         frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, -116)
     elseif frameName == "SpellBookFrame" then
         frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, -116)
@@ -221,12 +214,15 @@ end)
 
 -- 延迟初始化某些界面（因为它们可能在插件加载时还不存在）
 local function DelayedInitialization()
+    local madeMovable = 0
     for _, frameName in ipairs(MovableFramesList) do
         local frame = getglobal(frameName)
         if frame and not frame.isMovable then
             MakeFrameMovable(frameName)
+            madeMovable = madeMovable + 1
         end
     end
+    return madeMovable
 end
 
 -- 创建一个定时器来处理延迟初始化
@@ -235,7 +231,10 @@ local delayFrame = CreateFrame("Frame")
 delayFrame:SetScript("OnUpdate", function()
     delayTimer = delayTimer + arg1
     if delayTimer >= 2 then -- 2秒后执行
-        DelayedInitialization()
         delayTimer = 0
+        -- 一轮没有新界面可移动时停掉计时器，不再每 2 秒空转
+        if DelayedInitialization() == 0 then
+            delayFrame:SetScript("OnUpdate", nil)
+        end
     end
 end)
