@@ -1,5 +1,19 @@
 assert(Automaton, "Automaton not found!")
 
+------------------------------
+--      Are you local?      --
+------------------------------
+
+local L = AceLibrary("AceLocale-2.2"):new("Automaton_Wuss")
+
+----------------------------
+--      Localization      --
+----------------------------
+
+L:RegisterTranslations("enUS", function() return {
+    ["Canceling duel..."] = "正在取消决斗...",
+} end)
+
 
 
 ----------------------------------

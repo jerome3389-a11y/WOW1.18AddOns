@@ -246,6 +246,7 @@ local function PrintLog(msg, itemid)
 	if itemname then
 		name = format("物品名称：[%s]", itemname)
 	end
+	self:print(msg .. " " .. name)
 end
 
 function Automaton_AutoNeed:PrintAll()

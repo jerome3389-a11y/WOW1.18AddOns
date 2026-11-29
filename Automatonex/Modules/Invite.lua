@@ -231,7 +231,7 @@ function Automaton_Invite:CHAT_MSG_WHISPER(text, from)
 				end
 			end
 
-			if foreachi(acceptFrom, function(i, v) if v == player then return true end end) then
+			if foreachi(acceptFrom, function(i, v) if string.lower(v) == string.lower(player) then return true end end) then
 				InviteByName(player)
 			end
 		else
@@ -271,7 +271,7 @@ function Automaton_Invite:CHAT_MSG_GUILD(text, from)
 				end
 			end
 
-			if foreachi(acceptFrom, function(i, v) if v == player then return true end end) then
+			if foreachi(acceptFrom, function(i, v) if string.lower(v) == string.lower(player) then return true end end) then
 				InviteByName(player)
 			end
 		else

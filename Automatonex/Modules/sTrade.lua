@@ -575,7 +575,7 @@ function Automaton_sTrade:UI_ERROR_MESSAGE()
 end
 
 function Automaton_sTrade:UI_INFO_MESSAGE()
-	if ERR_TRADE_CANCELLED or arg1 == ERR_TRADE_COMPLETE then
+	if arg1 == ERR_TRADE_CANCELLED or arg1 == ERR_TRADE_COMPLETE then
 		curr().result = (arg1 == ERR_TRADE_CANCELLED) and sTrade.a2 or sTrade.a3
 		sTrade_TradeAndReset();
 	end

@@ -15,7 +15,7 @@ L:RegisterTranslations("enUS", function() return {
 	["Queue"] = "战场自动排队",
 	["Options for accepting Battleground queues."] = "自动加入战场队列",
         ["Delay"] = "进场延迟",
-	["With this option enabled, automatic battleground entry is delayed for 100 seconds."] = "启用此选项后，自动战场进入延迟100秒",
+	["With this option enabled, automatic battleground entry is delayed for 60 seconds."] = "启用此选项后，自动战场进入延迟60秒",
 	["Join"] = "自动加入列队",
 	["Joins battleground queues when the battlefield window is displayed."] = "当战场窗口打开时自动加入战场队列",
 	["Joining %s in 1:00..."] = "加入 %s  1:00...",
@@ -32,7 +32,7 @@ Automaton_Queue.modulename = L["Queue"]
 Automaton_Queue.moduledesc = L["Options for accepting Battleground queues."]
 Automaton_Queue.options = {
 	delay = {
-		type = 'toggle', name = L["Delay"], desc = L["With this option enabled, automatic battleground entry is delayed for 100 seconds."],
+		type = 'toggle', name = L["Delay"], desc = L["With this option enabled, automatic battleground entry is delayed for 60 seconds."],
 		get = function() return Automaton_Queue.db.profile.delay end,
 		set = function(v) Automaton_Queue.db.profile.delay = v end,
 	},

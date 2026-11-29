@@ -70,8 +70,6 @@ function Automaton_AlertCombat:OnEnable()
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self:RegisterEvent("PLAYER_REGEN_ENABLED")
     self:RegisterEvent("PLAYER_DEAD")
-    -- 新增：监听buff变化以检测假死状态变化
-    self:RegisterEvent("UNIT_AURA")
     -- 新增：监听宠物血量变化
     self:RegisterEvent("UNIT_HEALTH")
     self:RegisterEvent("UNIT_MAXHEALTH")
@@ -144,11 +142,6 @@ function Automaton_AlertCombat:PLAYER_DEAD()
     self.stimer = 0
 end
 
--- 新增：处理buff变化事件，应对假死中途失效的情况
-function Automaton_AlertCombat:UNIT_AURA(event, unit)
-    if unit ~= "player" then return end
-    -- 假死状态消失且玩家处于战斗中时无需额外操作，由战斗事件自然处理
-end
 
 -- 新增：宠物血量预警功能
 function Automaton_AlertCombat:UNIT_HEALTH(event, unit)

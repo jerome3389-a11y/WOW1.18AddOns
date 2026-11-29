@@ -29,7 +29,6 @@ function Automaton_AutoOpenBag:OnEnable()
 	self:RegisterEvent("MAIL_CLOSED",'CLOSED');
     self:RegisterEvent("TRADE_CLOSED",'CLOSED');
     self:RegisterEvent("TRADE_SHOW",'SHOW');
-    --self:Hook('SpellButton_OnClick')
 end
 
 function Automaton_AutoOpenBag:OnDisable()
@@ -59,23 +58,4 @@ function Automaton_AutoOpenBag:SHOW()
             ToggleBag(0)
         end
     end
-end
-function Automaton_AutoOpenBag:SpellButton_OnClick(drag) 
-    local id = SpellBook_GetSpellID(this:GetID());
-	if ( id > MAX_SPELLS ) then return; end
-if ( IsShiftKeyDown() ) then
-		if ( ChatFrameEditBox:IsVisible() ) then
-			local spellname = GetSpellInfo and GetSpellInfo(id, SpellBookFrame.bookType) or nil
-            if spellname then
-            local spelllink = "|CFF71d5ff|Hspell:"..id..":0:"..UnitName("player")..":|h["..spellname.."]|h|r"
-            ChatFrameEditBox:Insert(spelllink);
-            end
-           -- PickupSpell(id, SpellBookFrame.bookType );
-            --Print("ssssss")
-            return
-		end
-        --Print("ssssss")
-     
-	end
-    return self.hooks.SpellButton_OnClick(drag)
 end

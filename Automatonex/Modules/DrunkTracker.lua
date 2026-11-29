@@ -45,7 +45,6 @@ local CHAT_PATTERNS = {
     ["你感到喝醉了。喔哦！"] = DRUNK_STATES.TIPSY,
     ["你感觉喝醉了。喔哦！"] = DRUNK_STATES.DRUNK,
     ["你感觉完全喝醉了。"] = DRUNK_STATES.SMASHED,
-    ["经验值"] = DRUNK_STATES.SMASHED
 }
 
 local STATE_COLORS = {

@@ -88,8 +88,8 @@ messages = {
 }
 
 function Unshapeshift:UI_ERROR_MESSAGE(msg)
-	if class == "PRIEST" and msg == messages[ERR_CANT_INTERACT_WHILE_SHAPESHIFTED] then return end
-	if messages[msg] and strfind(msg, "在变形状态") then
+	if class == "PRIEST" and msg == ERR_CANT_INTERACT_WHILE_SHAPESHIFTED then return end
+	if messages[msg] then
 		self:Unshapeshift()
 	end
 end
