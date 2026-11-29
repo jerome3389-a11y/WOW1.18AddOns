@@ -30,7 +30,8 @@ function Automaton_invall:OnEnable()
     self:RegisterEvent("CHAT_MSG_WHISPER", "InvUnit")
     self:RegisterEvent("CHAT_MSG_SAY", "InvUnit")
     self:RegisterEvent("CHAT_MSG_YELL", "InvUnit")
-    self:RegisterEvent("ZONE_CHANGED_NEW_ARE")
+    self:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+    self.zone = GetRealZoneText()
     self:RegisterEvent("CHAT_MSG_SYSTEM")
     
 end
@@ -42,9 +43,11 @@ end
 ------------------------------
 --      Event Handlers      --
 ------------------------------
-function Automaton_invall:ZONE_CHANGED_NEW_ARE()
+function Automaton_invall:ZONE_CHANGED_NEW_AREA()
+    self.zone = GetRealZoneText()
 end
 function Automaton_invall:CHAT_MSG_SYSTEM()
+    if self.zone ~= "冬幕谷" then return end
     local playername = string.match(arg1,"^(.+)加入了团队$")
     
     if playername then       
@@ -53,7 +56,7 @@ function Automaton_invall:CHAT_MSG_SYSTEM()
 end
 function Automaton_invall:InvUnit(text, player)
     
-    if not self.zone =="冬幕谷" then return end
+    if self.zone ~= "冬幕谷" then return end
     local groupType = UnitInRaid("player") and "raid" or "party"
 	local members = groupType == "raid" and GetNumRaidMembers() or GetNumPartyMembers()
     if members==40 then return end
