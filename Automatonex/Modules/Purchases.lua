@@ -247,12 +247,13 @@ local function processCategoryPurchase(self, category)
 		if merchantItemLink then
 			local merchantItemId = string.match(merchantItemLink, "item:(%d+):")
 			if merchantItemId and reagents[merchantItemId] then
-				local amountInBag = tonumber(self:SearchItem(merchantItemId))
+				local amountInBag = GetItemCount(tonumber(merchantItemId))
 				local needed = quantity - amountInBag
 				
-				-- 特殊处理堆叠物品（如王者印记）
+				-- 特殊处理堆叠物品（如王者印记）：按该物品堆叠上限换算
 				if merchantItemId == "21177" then
-					needed = math.ceil(needed/20)
+					local _, _, _, _, _, _, maxStack = GetItemInfo(21177)
+					needed = math.ceil(needed / (maxStack or 20))
 				end
 				
 				if needed > 0 then
@@ -271,20 +272,3 @@ function Automaton_Purchases:MERCHANT_SHOW()
 	processCategoryPurchase(self, "Purchases2")
 end
 
-function Automaton_Purchases:SearchItem(itemId)
-	local count = 0
-	for bag = 0, 4 do
-		if GetContainerNumSlots(bag) > 0 then
-			for slot = 0, GetContainerNumSlots(bag) do
-				if GetContainerItemLink(bag, slot) then
-					local linkItemId = string.match(GetContainerItemLink(bag, slot), "item:(%d+):")
-					if linkItemId == itemId then
-						local _, q = GetContainerItemInfo(bag, slot)
-						count = count + q
-					end
-				end
-			end
-		end
-	end
-	return count
-end

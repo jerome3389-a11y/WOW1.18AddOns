@@ -74,18 +74,10 @@ function Automaton_Tooltip:OnInitialize()
     end
 end
 
--- 物品数量缓存（按物品链接；背包变化时清空）
-local tooltipItemCountCache = {}
-
 function Automaton_Tooltip:OnEnable()
     self:HookScript(self.f, "OnShow")
     self:HookScript(self.f, "OnHide")
     self:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
-    self:RegisterEvent("BAG_UPDATE")
-end
-
-function Automaton_Tooltip:BAG_UPDATE()
-    for k in pairs(tooltipItemCountCache) do tooltipItemCountCache[k] = nil end
 end
 
 function Automaton_Tooltip:OnDisable()
@@ -303,23 +295,9 @@ function GameTooltip.SetHyperlink(self, itemstring)
         local _, _, _, hex = GetItemQualityColor(quality)
         GameTooltip.itemLink = hex .. '|H' .. itemstring .. '|h[' .. name .. ']|h' .. FONT_COLOR_CODE_CLOSE
         
-        -- 物品数量：按链接缓存，背包变化时清空（原来每次 tooltip 都全扫背包）
-        local itemCount = tooltipItemCountCache[linkstr]
-        if itemCount == nil then
-            itemCount = 0
-            -- 遍历所有背包容器（0-4为背包，5-11为银行，这里只算背包）
-            for container = 0, 4 do
-                for slot = 1, GetContainerNumSlots(container) do
-                    local itemLink = GetContainerItemLink(container, slot)
-                    if itemLink and itemLink == linkstr then
-                        local _, count = GetContainerItemInfo(container, slot)
-                        itemCount = itemCount + (count or 0)
-                    end
-                end
-            end
-            tooltipItemCountCache[linkstr] = itemCount
-        end
-        GameTooltip.itemCount = itemCount
+        -- 物品数量：GetItemCount 直接给背包数量（0-4 号包，不含银行）
+        local itemId = string.match(linkstr, "item:(%d+)")
+        GameTooltip.itemCount = itemId and GetItemCount(tonumber(itemId)) or 0
     end
     return HookSetHyperlink(self, itemstring)
 end
