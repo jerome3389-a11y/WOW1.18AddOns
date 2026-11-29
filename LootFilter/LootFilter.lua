@@ -236,8 +236,6 @@ function LotFilter_OnEvent(frame, event)
     elseif event == "LOOT_CLOSED" and LotFilter_Options["自动丢弃开关"] then
         LoTF()
 
---    elseif event == "PLAYER_LOGOUT" then
---        LotFilter_Options["自动丢弃开关"] = false
     end
 end
 
@@ -259,5 +257,4 @@ LootFilter.OnLoad = function()
     this:RegisterEvent("ADDON_LOADED")
     this:RegisterEvent("LOOT_OPENED")
     this:RegisterEvent("LOOT_CLOSED")
-    this:RegisterEvent("PLAYER_LOGOUT")
 end

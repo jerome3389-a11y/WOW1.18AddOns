@@ -95,9 +95,6 @@ local points = {
 	{2, 37, 0.531, 0.047, "船：开往奥伯丁", "船", "联盟", nil}, -- alliance
 }
 
--- keeping zoneIDs for reference and debugging only
-kZoneNames = {GetMapZones(1)}
-ekZoneNames = {GetMapZones(2)}
 local firstLoad = true
 
 local markers = {}
@@ -110,8 +107,8 @@ local dungeonRaidsToggle
 local transportToggle
 local worldBossToggle
 
-local function print(string) 
-    DEFAULT_CHAT_FRAME:AddMessage(string) 
+local function print(msg) 
+    DEFAULT_CHAT_FRAME:AddMessage(msg) 
 end
 
 -- Prevent the error `Interface\FrameXML\MoneyFrame.lua:185: attempt to perform arithmetic on local `money' (a nil value)`
@@ -217,13 +214,6 @@ local function UpdateMarkers()
         return
     end
     
-    -- Make sure Atlas is installed
-    if AtlasFrame and not Atlas_CheckAddonInstalled then
-        if debug then
-            print("Atlas is installed but missing required function Atlas_CheckAddonInstalled")
-        end
-    end
-
     local currentContinent = GetCurrentMapContinent()
     local currentZone = GetCurrentMapZone()
 
@@ -243,7 +233,6 @@ local function UpdateMarkers()
     -- Destroy any entries in markers for pins relating to other zone / continent maps
     for _, pin in pairs(markers) do
         pin:Hide()
-        pin = nil
     end
     markers = {} -- Clear the markers table
 
@@ -423,7 +412,6 @@ local function CreateConfigUI()
             end
             for _, pin in pairs(markers) do
                 pin:Hide()
-                pin = nil
             end
             markers = {} -- Clear the markers table
         end
@@ -533,33 +521,6 @@ frame:SetScript("OnEvent", function()
         end
     end
 end)
-
-local function CreateToggleCheckbox(parent, x, y, text, optionKey)
-    local checkbox = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-    checkbox:SetPoint("TOPLEFT", x, y)
-    checkbox:SetWidth(24)
-    checkbox:SetHeight(24)
-    
-    local label = checkbox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("LEFT", checkbox, "RIGHT", 5, 0)
-    label:SetText(text)
-    
-    checkbox:SetScript("OnClick", function()
-        local isChecked = checkbox:GetChecked()
-        if isChecked then
-            ModernMapMarkersDB[optionKey] = true
-        else
-            ModernMapMarkersDB[optionKey] = false
-        end
-        
-        if debug then
-            print("Checkbox " .. text .. " is now set to: " .. tostring(ModernMapMarkersDB[optionKey]))
-        end
-        UpdateMarkers()
-    end)
-    
-    return checkbox
-end
 
 -- Slash command handler
 SLASH_MMM1 = "/mmm"

@@ -24,7 +24,7 @@ function MI2B_AddMessage( text )
 	if (not text) then
 		return;	
 	end
-	if (MI2B_Data.debug) then
+	if (MI2B_Data and MI2B_Data.debug) then
 		if( not ChatFrame3.orgAddMessage ) then
 			ChatFrame3:AddMessage(GREEN_FONT_COLOR_CODE..""..text.."");
 		else
@@ -107,7 +107,7 @@ end
 
 function MI2B_GetDifficultyColor(level)
 	local levelDiff = level - UnitLevel("player");
-	local color, text;
+	local color;
 	if ( levelDiff >= 5 ) then
 		color = MI2B["lv"][4];
 		--text = "Impossible";
@@ -150,6 +150,7 @@ function MI2B_RefreshBrowseList()
 		DEFAULT_CHAT_FRAME:AddMessage(RED_FONT_COLOR_CODE..MI2B_TITLE..MI2B_NEEDS_DATA);
 		UIErrorsFrame:AddMessage(MI2B_LOADERROR, 1.0, 0.1, 0.1, 1.0, UIERRORS_HOLD_TIME);
 		PlaySound("igQuestCancel");	
+		return;
 	end
 
 	ShowUIPanel(MI2B_BrowseFrame, 1);
@@ -157,7 +158,6 @@ function MI2B_RefreshBrowseList()
 	local iNew = 1;
 	local mobDbSize = 0
 	for index, value in MobInfoDB do
-		local mobInfoB;
 		local mobName, mobLevel = MI2_GetIndexComponents( index );
 		local mobData = MI2_GetMobData( mobName, mobLevel )
 		mobDbSize = mobDbSize + 1
@@ -166,16 +166,12 @@ function MI2B_RefreshBrowseList()
 			MI2BrowseTable[iNew] = mobData;
 			MI2BrowseTable[iNew].nm = mobName;
 			MI2BrowseTable[iNew].lv = tonumber(mobLevel);
-			local metaLoc = MI2B_MetaMapCheckLoc( index );
-			if metaLoc then
-				MI2BrowseTable[iNew]["loc"] = MI2BrowseTable[iNew].location;
-			end
 			iNew = iNew + 1;
 		end
 	end
 
 	-- count and diplay size of MobInfo database and item database
-	local itemDbSize = 0, 0;
+	local itemDbSize = 0;
 	for index in MI2_ItemNameTable do  itemDbSize = itemDbSize + 1  end
 	MI2B_TotalMobsTextValue:SetText( (mobDbSize-1) );
 	MI2B_TotalMobTextValue:SetText( itemDbSize );
@@ -217,11 +213,6 @@ function MI2B_ScrollBar_Update()
 				kills = "--";	
 				MI2BrowseTable[lineplusoffset].kills = 0;
 			end	
-			--local minDamage = MI2BrowseTable[lineplusoffset].minDamage;
-			--if (not minDamage or minDamage == 0) then
-			--	minDamage = "?";
-			--	MI2BrowseTable[lineplusoffset].minDamage = 0;
-			--end	
 			local maxDamage = MI2BrowseTable[lineplusoffset].maxDamage;
 			if (not maxDamage or maxDamage == 0) then
 				maxDamage = "?";
@@ -234,12 +225,6 @@ function MI2B_ScrollBar_Update()
 				MI2BrowseTable[lineplusoffset].dps = 0;
 			end
 			local loots = MI2BrowseTable[lineplusoffset].loots;
-			--local emptyLoots = MI2BrowseTable[lineplusoffset].emptyLoots;
-			--if (not emptyLoots and not loots) then
-			--	emptyLoots = "";
-			--elseif (not emptyLoots) then
-			--	emptyLoots = "0";
-			--end
 			local clothCount = MI2BrowseTable[lineplusoffset].clothCount;
 			if (MI2BrowseTable[lineplusoffset].clothCount and loots and loots ~= 0) then
 				clothCount = ceil((clothCount/loots)*100).."%";
@@ -250,7 +235,6 @@ function MI2B_ScrollBar_Update()
 			end
 
 			local totalValue = MI2B_GetMobTotalValue( MI2BrowseTable[lineplusoffset] );
-			--MI2BrowseTable[lineplusoffset].totalValue = totalValue;
 			if (totalValue ~= 0) then
 				totalValue = mifontWhite..copper2text(totalValue);
 			else
@@ -271,10 +255,6 @@ function MI2B_ScrollBar_Update()
 			local info = MI2BrowseTable[lineplusoffset];
 			local r2, r3, r4, r5 = "", "", "", "";
 			if (loots and loots ~= 0) then
-				--skip greys
-				--if  info.r1  then
-				--	r1 = mifontGray..info.r1.."("..ceil((info.r1/tonumber(loots))*100).."%) ";
-				--end
 				if  info.r2  then
 					r2 = mifontWhite..ceil((info.r2/tonumber(loots))*100).."%";
 				end
@@ -306,14 +286,11 @@ function MI2B_ScrollBar_Update()
 			getglobal("MI2B_List"..line.."TextXP"):SetText(xp);
 			getglobal("MI2B_List"..line.."TextKL"):SetText(kills);
 			getglobal("MI2B_List"..line.."TextHP"):SetText(healthMax);
-			--getglobal("MI2B_List"..line.."TextMinD"):SetText(minDamage);
 			getglobal("MI2B_List"..line.."TextMaxD"):SetText(maxDamage);
 			getglobal("MI2B_List"..line.."TextDPS"):SetText(dps);
 
 			getglobal("MI2B_List"..line.."TextLT"):SetText(loots);
-			--getglobal("MI2B_List"..line.."TextELT"):SetText(emptyLoots);
 			getglobal("MI2B_List"..line.."TextCTH"):SetText(clothCount);
-			--getglobal("MI2B_List"..line.."TextCPR"):SetText(copper);
 			getglobal("MI2B_List"..line.."TextMV"):SetText(totalValue);
 			getglobal("MI2B_List"..line.."TextMT"):SetText(mobType);
 			getglobal("MI2B_List"..line.."TextRARE"):SetText(itemrarity);
@@ -362,23 +339,8 @@ function MI2B_GetMobTotalValue( table )
 end
 
 function MI2B_ListButton_OnClick(arg1)
-	--if ( IsControlKeyDown() ) then
-		--local name = getglobal(this:GetName().."Text"):GetText();
-		--MI2B_BuildTipFromData(name);
-		--MI2B.ctrl = 1;
-		--MI2B.name = name;
-		--SendWho("n-"..name);		
-		--return;
-	--end
-	MI2B.browseropen = 1;
 	MI2B_OpenLocationMap();
 end
-
---If MetapMap has loc info, grab it from them
-function MI2B_MetaMapCheckLoc( index )
-	return nil
-end
-
 
 function MI2B_ListFilter_Search( index, mobData )
 	if (string.find(index, "Database.+") or string.find(index, "Locations.+")) then
@@ -409,14 +371,6 @@ function MI2B_ListFilter_Search( index, mobData )
 		return;
 	end
 
-	--[[if (not MI2B_BrowseName or not MI2B_BrowseName:IsVisible() or MI2B_BrowseName:GetText() == "") then
-		--default search is < 4 days old
-		if(  MI2B_ListFilter_SearchDate( MI2B_Data[MI2B_REALM][index]["dt"], 4, "d" ) ) then
-			return 1;
-		end	
-		return;
-	end]]
-	--DEFAULT_CHAT_FRAME:AddMessage("--passed");
 	return 1;
 end
 
@@ -436,11 +390,13 @@ function MI2B_ListFilter_SearchName( index, mobData )
 	if (not MI2B_BrowseName or not MI2B_BrowseName:IsVisible() or MI2B_BrowseName:GetText() == "") then
 		return 1;
 	end
-	local carrot = "";
+	local searchText = strupper(MI2B_BrowseName:GetText());
+	-- plain find: search text is user input, not a pattern ("(" etc. would error)
 	if (string.find(MI2B_BrowseName:GetText(), "^%u")) then
-		carrot = "^";
-	end
-	if (string.find(strupper(index), carrot..strupper(MI2B_BrowseName:GetText()))) then
+		if (string.sub(strupper(index), 1, string.len(searchText)) == searchText) then
+			return 1;
+		end
+	elseif (string.find(strupper(index), searchText, 1, true)) then
 		return 1;
 	end
 end
@@ -518,7 +474,7 @@ function MI2B_ListFilter_SearchMobValue( index, mobData )
 	if (not cp or cp == "" or cp == 0) then
 		cp = 0;
 	else
-		tonumber(cp);
+		cp = tonumber(cp);
 	end
 	local searchLoot = gl+sv+cp;
 	if (searchLoot == 0) then
@@ -539,19 +495,21 @@ function MI2B_ListFilter_SearchItemName( index, mobData )
 		return 1;
 	end
 
-	local carrot = "";
-	if (string.find(MI2B_BrowseItemName:GetText(), "^%u")) then
-		carrot = "^";
-	end
+	local searchText = strupper(MI2B_BrowseItemName:GetText());
+	-- plain find: search text is user input, not a pattern
 	if (not mobData.itemList) then
-		return;	
+		return;
 	end
 
 	for itemID, amount in mobData.itemList do
 		local itemText = MI2_GetLootItemString(itemID)
 
-		if (itemText and string.find(strupper(itemText), carrot..strupper(MI2B_BrowseItemName:GetText()))) then
-			return 1;	
+		if (itemText and string.find(MI2B_BrowseItemName:GetText(), "^%u")) then
+			if (string.sub(strupper(itemText), 1, string.len(searchText)) == searchText) then
+				return 1;
+			end
+		elseif (itemText and string.find(strupper(itemText), searchText, 1, true)) then
+			return 1;
 		end
 	end
 end
@@ -569,7 +527,7 @@ function MI2B_ListFilter_SearchLocation( index, mobData )
 		mobZone = UNKNOWN
 	end
 
-	if string.find(strupper(mobZone),strupper(searchText)) then
+	if string.find(strupper(mobZone), strupper(searchText), 1, true) then
 		return 1
 	end
 end
@@ -767,13 +725,10 @@ function MI2B_MobValueComparison(elem1, elem2)
 	local v;
 	if (elem1 and elem1.totalValue and elem2 and elem2.totalValue) then
 		v = "totalValue";
-	--elseif( elem1 and elem1.itemValue and elem2 and elem2.itemValue ) then
-	--	v = "itemValue";
 	end
 	
 	local v1 = MI2B_GetMobTotalValue( elem1 );
 	local v2 = MI2B_GetMobTotalValue( elem2 );
-	--MI2BrowseTable[lineplusoffset].totalValue = totalValue;
 
 	if( v1 == v2 ) then
 		return elem1.nm < elem2.nm;
@@ -823,10 +778,6 @@ function MI2B_ItemRarityComparison(elem1, elem2)
 	end
 	
 	local v1, v2;
-	--don't count greys
-	--local r1_1 = elem1.r1;
-	--if (not r1_1) then	r1_1 = 0;	end
-	--r5 = mifontMageta..info.r5.."("..ceil((info.r5/tonumber(loots))*100).."%) ";
 	local r2_1 = tonumber(elem1.r2);
 	if (not r2_1 or r2_1 < 0) then	r2_1 = 0;	end
 	local r3_1 = tonumber(elem1.r3);
@@ -846,8 +797,6 @@ function MI2B_ItemRarityComparison(elem1, elem2)
 		v1 = 0;
 	end
 
-	--local r1_2 = elem2.r1;
-	--if (not r1_2) then	r1_2 = 0;	end
 	local r2_2 = tonumber(elem2.r2);
 	if (not r2_2 or r2_2 < 0) then	r2_2 = 0;	end
 	local r3_2 = tonumber(elem2.r3);
@@ -900,7 +849,7 @@ end
 function MI2B_LocComparison(elem1, elem2)
 	local v = "loc";
 	
-	local location, v1, v2;	
+	local v1, v2;	
 
 	if (MI2_DB_VERSION and MI2_DB_VERSION >= 6) then
 		if( elem1 and elem1.location) then
@@ -919,42 +868,6 @@ function MI2B_LocComparison(elem1, elem2)
 			if mi2Loc.c and mi2Loc.z and (MI2_Zones[mi2Loc.c][mi2Loc.z]) then
 				--DEFAULT_CHAT_FRAME:AddMessage(cont1..": "..zone1.." : "..MI2B_Maps[cont1][zone1]);
 				v2 = MI2_Zones[mi2Loc.c][mi2Loc.z];	
-			else
-				v2 = "zz";
-			end
-		else
-			v2 = "zz";
-		end
---[[
-	local x = floor( (location.x1 + location.x2) / 2 )
-	local y = floor( (location.y1 + location.y2) / 2 )
-	GameTooltip:AddLine( mifontGold..MI_TXT_LOCATION..mifontWhite..MI2_Zones[location.c][location.z].." ("..x.."/"..y..")" )
-]]
-	else
-		if( elem1 and elem1["loc"] and elem1["loc"].l ) then
-
-			--DEFAULT_CHAT_FRAME:AddMessage(MI2BrowseTable[lineplusoffset]["loc"].l);
-			local _, _, cont1, zone1 = string.find((tostring(elem1["loc"].l)), MI2B_LOCPATTERN);
-
-			cont1 = tonumber(cont1);
-			zone1 = tonumber(zone1);
-			if (cont1 and zone1 and zone1 < 30) then
-				--DEFAULT_CHAT_FRAME:AddMessage(cont1..": "..zone1.." : "..MI2B_Maps[cont1][zone1]);
-				v1 = MI2B_Maps[cont1][zone1];	
-			else
-				v1 = "zz";
-			end
-		else
-			v1 = "zz";
-		end
-		if( elem2 and elem2["loc"] and elem2["loc"].l ) then
-			local _, _, cont2, zone2 = string.find((tostring(elem2["loc"].l)), MI2B_LOCPATTERN);
-
-			cont2 = tonumber(cont2);
-			zone2 = tonumber(zone2);
-			if (cont2 and zone2 and zone2 < 30) then
-				--DEFAULT_CHAT_FRAME:AddMessage(cont2..": "..zone2.." : "..MI2B_Maps[cont2][zone2]);
-				v2 = MI2B_Maps[cont2][zone2];	
 			else
 				v2 = "zz";
 			end
@@ -1157,7 +1070,10 @@ function MI2B_OpenLocationMap()
 	zone = mi2Loc.z;
 	x = floor( (mi2Loc.x1 + mi2Loc.x2) / 2 ) * 0.01;
 	y = floor( (mi2Loc.y1 + mi2Loc.y2) / 2 ) * 0.01;
-	
+
+	-- remember position for the WORLD_MAP_UPDATE handler (it re-positions the icon)
+	MI2B_MobLocationIcon.info = { cont = cont, zone = zone, loc = { x = x, y = y }, nm = mobData.nm, lv = mobData.lv };
+
 	ShowUIPanel(WorldMapFrame);
 	if cont and zone then
 		SetMapZoom(cont, zone);
@@ -1197,38 +1113,7 @@ function MI2B_MobLocationIcon_OnEvent()
 end
 
 
---[[
---special code to show the Browser after the map is closed if the map was opened by the browser
---the special code here is due to metamap making the WorldMapFrame the 'center' frame which 
---runs different closing code than if it were a 'full' screen frame
---hook
-local originalHideUIPanel;
-originalHideUIPanel = HideUIPanel;
-function HideUIPanel(frame)
-	if ( not frame ) then
-		return;
-	end
-	local centerFrame = GetCenterFrame();
-
-	-- If we're hiding the full-screen frame, just hide it
-	if ( frame:GetName() == "WorldMapFrame" ) then
-		if (MI2B.browseropen) then
-			MI2B_RefreshBrowseList();
-			if (centerFrame and centerFrame:GetName() == "WorldMapFrame") then
-				MI2B.mapclosed = 1;
-			end
-			--ShowUIPanel(MI2B_BrowseFrame, 1);	
-		end
-	end
-	originalHideUIPanel(frame);
-end
-]]
 function MobInfo2_Browser_Hide()
-	if (MI2B.browseropen and MI2B.mapclosed) then
-		MI2B.browseropen = nil;	
-		MI2B.mapclosed = nil;
-		return;
-	end	
 	MI2B_BrowseFrame:orgHide();
 end
 

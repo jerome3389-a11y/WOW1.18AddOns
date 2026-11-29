@@ -314,7 +314,8 @@ MTSLUI_NPC_LIST_FRAME = {
         if self.filter_values["npc_name"] and self.filter_values["npc_name"] ~= "" then
             local name = string.lower(MTSLUI_TOOLS:GetLocalisedData(npc))
             local contains = string.lower(self.filter_values["npc_name"])
-            local start_index, _ = string.find(name, contains)
+            -- plain find: contains is user input, not a pattern
+            local start_index, _ = string.find(name, contains, 1, true)
             -- if we dont have a start index, the name does not contain the pattern
             if start_index == nil then
                 available = false

@@ -159,7 +159,7 @@ function MBB_SlashHandler(cmd)
 			MBB_Print("  " .. name);
 		end
 	elseif( string.sub(cmd, 1, 6) == "debug " ) then
-		local iStart, iEnd, sFrame = string.find(cmd, "debug (.+)");
+		local _, _, sFrame = string.find(cmd, "debug (.+)");
 		
 		local hasClick, hasMouseUp, hasMouseDown, hasEnter, hasLeave = MBB_TestFrame(sFrame);
 		
@@ -252,7 +252,7 @@ function MBB_TestFrame(name)
 end
 
 function MBB_OnEvent()
-	if(event == "ADDON_LOADED" and (arg1 == "Squeenix" or arg1 == "MBB")) then
+	if(event == "ADDON_LOADED" and arg1 == "Squeenix") then
 		MBB_SetButtonPosition();
 	end
 	if ( event == "VARIABLES_LOADED" ) then
@@ -283,12 +283,12 @@ function MBB_GatherIcons()
 					ignore = true;
 				end
 			end
---McPewPew
+--McPewPew: "TWMiniMapBattlefieldFrame" contains "MiniMapBattlefieldFrame", so the
+-- ignore loop above already matched it; un-ignore it here with a single check
+-- (was a loop over MBB_Ignore that never used its loop variable)
 		if 	isTWoW == 1 then
-			for i,needle in ipairs(MBB_Ignore) do
-				if( string.find(child:GetName(), "TWMiniMapBattlefieldFrame") ) then
-					ignore = false;
-				end
+			if( string.find(child:GetName(), "TWMiniMapBattlefieldFrame") ) then
+				ignore = false;
 			end
 		end
 --McPewPew
@@ -488,7 +488,7 @@ function MBB_RestoreButton(name)
 	button.oclearallpoints(button);
 	button.osetpoint(button, button.opoint[1], button.opoint[2], button.opoint[3], button.opoint[4], button.opoint[5]);
 	button:SetHeight(button.osize[1]);
-	button:SetWidth(button.osize[1]);
+	button:SetWidth(button.osize[2]);
 	button.ClearAllPoints = button.oclearallpoints;
 	button.SetPoint = button.osetpoint;
 	if (button.isvisible) then
@@ -514,12 +514,6 @@ function MBB_SetPositions()
 	local directions = {
 		[1] = {"RIGHT", "LEFT"},
 		[2] = {"BOTTOM", "TOP"},
-		[3] = {"LEFT", "RIGHT"},
-		[4] = {"TOP", "BOTTOM"}
-	};
-	local offsets = {
-		[1] = {"RIGHT","LEFT"},
-		[2] = {"BOTTOM","TOP"},
 		[3] = {"LEFT", "RIGHT"},
 		[4] = {"TOP", "BOTTOM"}
 	};
@@ -557,7 +551,7 @@ function MBB_SetPositions()
 			if ((col == 1) and (parentid ~= 0)) then
 					cols[row] = i
 					parent = getglobal(MBB_Buttons[cols[row - 1]])
-					dirchild, dirparent = offsets[MBB_Options.AltExpandDirection][1], offsets[MBB_Options.AltExpandDirection][2]
+					dirchild, dirparent = directions[MBB_Options.AltExpandDirection][1], directions[MBB_Options.AltExpandDirection][2]
 					
 			end
 			frame.osetpoint(frame, dirchild, parent, dirparent, 0, 0);
@@ -601,9 +595,7 @@ function MBB_DragStart()
 		GameTooltip:Hide();
 		MBB_ShowTimeout = 0;
 		MBB_DragFlag = 1;
-		if( MBB_Options.AttachToMinimap == 1 ) then
-			
-		else
+		if( MBB_Options.AttachToMinimap ~= 1 ) then
 			local _,_,_,xpos,ypos = this:GetPoint();
 			MBB_DragPos["orig"] = {xpos, ypos};
 			MBB_Debug("orig "..(MBB_DragPos.orig[1]).." "..(MBB_DragPos.orig[2]))

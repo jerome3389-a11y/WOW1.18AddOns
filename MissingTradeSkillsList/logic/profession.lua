@@ -72,7 +72,8 @@ MTSL_LOGIC_PROFESSION = {
                 -- Check if name is ok
                 if check_skill_name == true then
                     local name = string.lower(MTSLUI_TOOLS:GetLocalisedData(v))
-                    local start_index, _ = string.find(name, skill_name)
+                    -- plain find: skill_name is user input, not a pattern
+                    local start_index, _ = string.find(name, skill_name, 1, true)
                     -- if we dont have a start index, the name does not contain the pattern
                     if start_index == nil then
                         skill_passed_filter = false
@@ -199,8 +200,12 @@ MTSL_LOGIC_PROFESSION = {
             -- Skip the headers, only check real skills
             if skill_type ~= "header" then
                 local itemLink = GetCraftItemLink(i)
-                local itemID = string.gfind(itemLink, "enchant:(%d+)")()
-                table.insert(learned_skill_ids, itemID)
+                if itemLink then
+                    local itemID = string.gfind(itemLink, "enchant:(%d+)")()
+                    if itemID then
+                        table.insert(learned_skill_ids, itemID)
+                    end
+                end
             end
         end
         -- Sort the list
@@ -226,65 +231,6 @@ MTSL_LOGIC_PROFESSION = {
         end
         -- return the found list
         return learned_skill_names
-    end,
-
-    -----------------------------------------------------------------------------------------------
-    -- Gets a list of skill ids for the current tradeskill that are learned
-    --
-    -- return               Array       Array containing all the ids
-    ------------------------------------------------------------------------------------------------
-    GetSkillIdsCurrentTradeSkill = function(self)
-        local learned_skill_ids = {}
-        -- Loop all known skills
-        for i=1,GetNumTradeSkills() do
-            local _, skill_type = GetTradeSkillInfo(i)
-            -- Skip the headers, only check real skills
-            if skill_type ~= "header" then
-                local itemLink = GetTradeSkillItemLink(i)
-                local itemID = string.gfind(itemLink, "item:(%d+)")()
-                table.insert(learned_skill_ids, itemID)
-            end
-        end
-        -- Sort the list
-        learned_skill_ids = MTSL_TOOLS:SortArrayNumeric(learned_skill_ids)
-        -- return the found list
-        return learned_skill_ids
-    end,
-
-    ------------------------------------------------------------------------------------------------
-    -- Gets the status for a player for a skill of a Profession
-    --
-    -- @player              Object      The player for who to check
-    -- @profession_name     String      The name of the profession
-    -- @skill_id            Number      The id of the skill to search
-    --
-    -- return               Number      Status of the skill
-    ------------------------------------------------------------------------------------------------
-    IsSkillKnownForPlayer = function(self, player, profession_name, skill_id)
-        local trade_skill = player.TRADESKILLS[profession_name]
-        -- returns 0 if tadeskill not trained, 1 if trained but skill not learned and current skill to low, 2 if skill is learnable, 3 if skill learned
-        local known_status
-        if trade_skill == nil or trade_skill == 0 then
-            known_status = 0
-        else
-            local skill_known = MTSL_TOOLS:ListContainsNumber(trade_skill.MISSING_SKILLS, skill_id)
-            if skill_known == true then
-                known_status = 3
-            else
-                -- try to find the skill
-                local skill = MTSL_TOOLS:GetItemFromUnsortedListById(MTSL_DATA["skills"][profession_name], skill_id)
-                -- its a level
-                if skill == nil then
-                    skill = MTSL_TOOLS:GetItemFromUnsortedListById(MTSL_DATA["levels"][profession_name], skill_id)
-                end
-                if trade_skill.SKILL_LEVEL < skill.min_skill then
-                    known_status = 1
-                else
-                    known_status = 2
-                end
-            end
-        end
-        return known_status
     end,
 
     -----------------------------------------------------------------------------------------------

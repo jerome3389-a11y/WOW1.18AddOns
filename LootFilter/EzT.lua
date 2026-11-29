@@ -1,5 +1,4 @@
-﻿local _G = getfenv(0)
-local EzTFrame = CreateFrame("Frame")
+﻿local EzTFrame = CreateFrame("Frame")
 EzTFrame:RegisterEvent("PLAYER_LOGIN")
 EzTFrame:RegisterEvent("START_LOOT_ROLL")	
 EzTFrame:RegisterEvent("CONFIRM_LOOT_ROLL")
@@ -134,9 +133,7 @@ function EzTGetOption(num) -- 读取列表设置
 	or num == 41 and EzTCONFIG.Passpopup == 1
 	or num == 42 and EzTCONFIG.Passpopup == 2
 	
-	or num == 45 and EzTCONFIG.OpenClam == 0
-
-	or nil then
+	or num == 45 and EzTCONFIG.OpenClam == 0 then
 		this:SetChecked(true) -- 那么设置选项为已选
 	else
 		this:SetChecked(nil) -- 否则为空
@@ -423,8 +420,36 @@ local auto_clams  = {
 	5524,  -- Thick-shelled Clam
 	7973,  -- Big-mouth Clam
 	15874,  -- Soft-shelled Clam
-	9276,
+	9276,  -- Pirate's Footlocker (LibItem-enUS-1.0.lua:5330 核实，海盗的手提箱)
 }
+
+-- 拾取分类改按物品 ID（LibItem-enUS-1.0.lua 核实），名字子串只作 Turtle 自定义物品的回退：
+-- 中文子串只对中文客户端有效，且“硬币”会误伤其它硬币（如 50015 Bloody Coin）；ID 与语言无关
+local EzT_ZGTokenIDs = {}
+for _, tokenID in ipairs({ 19698, 19699, 19700, 19701, 19702, 19703, 19704, 19705, 19706, -- 祖格硬币 9 种
+	19707, 19708, 19709, 19710, 19711, 19712, 19713, 19714, 19715 }) do -- 哈卡莱宝石 9 种
+	EzT_ZGTokenIDs[tokenID] = true
+end
+local EzT_AQTokenIDs = {}
+for _, tokenID in ipairs({ 20858, 20859, 20860, 20861, 20862, 20863, 20864, 20865, -- 安其拉甲虫 8 种
+	20874, 20875, 20876, 20877, 20878, 20879, 20881, 20882 }) do -- 安其拉塑像 8 种（20880 是金币令牌，不是塑像）
+	EzT_AQTokenIDs[tokenID] = true
+end
+local EzT_ResonatingCrystalIDs = { [21176] = true, [21218] = true, [21321] = true, [21323] = true, [21324] = true } -- 共鸣水晶 5 种
+local EzT_ScrapIDs = { [22376] = "BU", [22373] = "PI", [22374] = "SU", [22375] = "BA" } -- 布/皮/锁/板甲碎片
+local EzT_AtieshSplinterID = 22726 -- 埃提耶什的碎片
+
+-- 取本次拾取物品的 ID：GetLootRollItemLink 在 1.12 已有（AtlasLoot/Core/Tooltip.lua:180 等在用），拿不到链接时返回 nil 走名字回退
+local function EzTGetRollItemID(rollID)
+	if GetLootRollItemLink then
+		local link = GetLootRollItemLink(rollID)
+		if link then
+			local _, _, itemID = string.find(link, "item:(%d+)")
+			if itemID then return tonumber(itemID) end
+		end
+	end
+	return nil
+end
 	
 function ForbiddenFrame()
 	local auctionframe = false;
@@ -444,8 +469,9 @@ else
 end
 
 function ExtractLinkID(link)
-	local id = tonumber(select(3, string.find(link, "Hitem:(.+):%d+:%d+:%d+%\124")))
-	return id
+	-- 不用 select()：Lua 5.0 原生没有 select，它是 !Libs 的垫片（!MyLib/api/luaAPI.lua:35），本插件不依赖 !Libs
+	local _, _, id = string.find(link, "Hitem:(.+):%d+:%d+:%d+%\124")
+	return tonumber(id)
 end
 
 function IsClam(link)
@@ -482,52 +508,55 @@ local function EzTOnEvent()
 	--各装备的拾取
 	if event == "START_LOOT_ROLL" then
 		for i=1, NUM_GROUP_LOOT_FRAMES do
+			local Frame
 			if IsAddOnLoaded'SmallerRollFrames' then
 				Frame = getglobal("SmallGroupLootFrame"..i)
 			else
 				Frame = getglobal("GroupLootFrame"..i)
 			end
-			if Frame:IsVisible() then
+			if Frame and Frame:IsVisible() then
 				local id = Frame.rollID
 				local _, name, _, quality = GetLootRollItemInfo(id)
-				if string.find(name ,"哈卡莱宝石") or string.find(name ,"硬币") then
-					ZGRoll(arg1, quality)
-				elseif string.find(name, "雕像") or string.find(name, "甲虫")  or string.find(name, "塑像") then
-					QLRoll(arg1, quality)
-				elseif string.find(name, "共鸣水晶") then
-					SDRoll(arg1, quality)
+				name = name or ""
+				-- 先按物品 ID 分类（与语言无关），ID 拿不到或不在表里时再用名字子串（覆盖 Turtle 自定义物品）
+				-- 注意：不用 arg1（那是最新一次拾取的 rollID，多窗口同时开时会给旧窗口错投）；用本窗口的 Frame.rollID
+				local itemID = EzTGetRollItemID(id)
+				if (itemID and EzT_ZGTokenIDs[itemID]) or string.find(name ,"哈卡莱宝石") or string.find(name ,"硬币") then
+					ZGRoll(id, quality)
+				elseif (itemID and EzT_AQTokenIDs[itemID]) or string.find(name, "雕像") or string.find(name, "甲虫")  or string.find(name, "塑像") then
+					QLRoll(id, quality)
+				elseif (itemID and EzT_ResonatingCrystalIDs[itemID]) or string.find(name, "共鸣水晶") then
+					SDRoll(id, quality)
 					
-				elseif string.find(name, "布衣碎片") then
-					BURoll(arg1, quality)
+				elseif (itemID and EzT_ScrapIDs[itemID] == "BU") or string.find(name, "布衣碎片") then
+					BURoll(id, quality)
 					
-				elseif string.find(name, "皮甲碎片") then
-					PIRoll(arg1, quality)	
+				elseif (itemID and EzT_ScrapIDs[itemID] == "PI") or string.find(name, "皮甲碎片") then
+					PIRoll(id, quality)	
 					
-				elseif string.find(name, "锁甲碎片") then
-					SURoll(arg1, quality)
+				elseif (itemID and EzT_ScrapIDs[itemID] == "SU") or string.find(name, "锁甲碎片") then
+					SURoll(id, quality)
 
-				elseif string.find(name, "板甲碎片") then
-					BARoll(arg1, quality)	
+				elseif (itemID and EzT_ScrapIDs[itemID] == "BA") or string.find(name, "板甲碎片") then
+					BARoll(id, quality)	
 					
-				elseif string.find(name, "埃提耶什的碎片") then
-					CZRoll(arg1, quality)
+				elseif (itemID and itemID == EzT_AtieshSplinterID) or string.find(name, "埃提耶什的碎片") then
+					CZRoll(id, quality)
 					
 				elseif quality == 2 and EzTCONFIG.GreenRoll ~= nil then
-					GreenRoll(arg1, quality)
+					GreenRoll(id, quality)
 				elseif quality == 3 and EzTCONFIG.BlueRoll ~= nil then
-					BlueRoll(arg1, quality)
+					BlueRoll(id, quality)
 				elseif quality == 4 and EzTCONFIG.EpicRoll ~= nil then
-					EpicRoll(arg1, quality)
+					EpicRoll(id, quality)
 
 				end
 			end
 		end
 	end
 
-	--忽略绑定确认
-	if EzTCONFIG.Passpopup == 0 then
-
-	elseif EzTCONFIG.Passpopup == 1 then
+	--忽略绑定确认（Passpopup == 0 为手动，不做任何事）
+	if EzTCONFIG.Passpopup == 1 then
 		if event == "CONFIRM_LOOT_ROLL" or event == "LOOT_BIND_CONFIRM" then
 			QueueFunction(AutoConfirmLoot, arg1)
 		end
@@ -576,15 +605,5 @@ function AutoConfirmLoot(arg1)
 	end
 end
 
-
---自动忽略拾取绑定
--- local function AutoConfirmLoot(arg1)
-	-- if GetNumPartyMembers() == 0 and GetNumRaidMembers() == 0 then
-		-- local dialog = StaticPopup_FindVisible("LOOT_BIND", arg1)
-		-- if dialog then
-			-- _G[dialog:GetName().."Button1"]:Click()
-		-- end
-	-- end
--- end
 
 EzTFrame:SetScript("OnEvent", EzTOnEvent)

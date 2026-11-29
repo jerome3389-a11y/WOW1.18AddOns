@@ -289,8 +289,10 @@ MTSLUI_SKILL_DETAIL_FRAME = {
     GetItemLink = function(self, item_name)
         local _, link = GetItemInfo(item_name)
         local attempts = 0
+        -- retry the API directly (was a recursive self-call: each call reset
+        -- attempts to 0, so an uncached item recursed until stack overflow)
         while link == nil and attempts < 5 do
-            link = self:GetItemLink(item_name)
+            _, link = GetItemInfo(item_name)
             attempts = attempts + 1
         end
         return link
