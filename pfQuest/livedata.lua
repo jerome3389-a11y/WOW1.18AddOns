@@ -55,9 +55,11 @@ end
 
 -- RecordGiver
 -- Records an NPC as a quest giver at the player's current position.
--- A fresh quest list (from a real conversation) replaces the old one;
--- a nil list (npcFlags sighting, no conversation) keeps whatever was
--- recorded before. A name that cannot be read is skipped, never guessed.
+-- A fresh non-empty quest list (from a real conversation) replaces
+-- the old one; a nil list (npcFlags sighting, no conversation) or an
+-- empty list (gossip window with no quests) keeps whatever was
+-- recorded before, so one empty window cannot wipe a recorded list.
+-- A name that cannot be read is skipped, never guessed.
 local function RecordGiver(name, quests, active)
   if not name or name == "" then return end
   local x, y, zone = LivePlayerPosition()
@@ -71,8 +73,8 @@ local function RecordGiver(name, quests, active)
   rec.y = y
   rec.zone = zone
   rec.time = time()
-  if quests then rec.quests = quests end
-  if active then rec.active = active end
+  if quests and table.getn(quests) > 0 then rec.quests = quests end
+  if active and table.getn(active) > 0 then rec.active = active end
 end
 
 -- RecordMob
@@ -283,8 +285,12 @@ function pfQuest_LiveData:GetMobPosition(name)
     for key, data in pairs(MobInfoDB) do
       if type(key) == "string" and string.sub(key, 1, plen) == prefix
         and type(data) == "table" and type(data.ml) == "string" then
+        -- no trailing "/" in the pattern: the live store writes
+        -- "x1/y1/x2/y2/c/z/n" (7 fields) but import-adapted records
+        -- write "x1/y1/x2/y2/cont/zone" (6 fields, no trailing
+        -- slash) and must match too
         local _, _, sx1, sy1, sx2, sy2, sc, sz =
-          strfind(data.ml, "^([^/]*)/([^/]*)/([^/]*)/([^/]*)/([^/]*)/([^/]*)/")
+          strfind(data.ml, "^([^/]*)/([^/]*)/([^/]*)/([^/]*)/([^/]*)/([^/]*)")
         local ix1, iy1, ix2, iy2, ic, iz =
           tonumber(sx1), tonumber(sy1), tonumber(sx2), tonumber(sy2),
           tonumber(sc), tonumber(sz)

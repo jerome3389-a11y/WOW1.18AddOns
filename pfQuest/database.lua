@@ -1290,7 +1290,7 @@ function pfDatabase:SearchQuestID(id, meta, maps)
           -- encounter, with no database update.
           local livepos = pfQuest_LiveData and pfQuest_LiveData.GetMobPosition
             and pfQuest_LiveData:GetMobPosition(monsterName) or nil
-          local finished = ( objNum + 0 >= objNeeded + 0 or done )
+          local finished = ( objNum and objNeeded and objNum + 0 >= objNeeded + 0 or done )
           if livepos and not finished then
             AddLiveMobNode(monsterName, livepos, meta, maps)
           end
@@ -1303,7 +1303,7 @@ function pfDatabase:SearchQuestID(id, meta, maps)
           end
 
           for id in pairs(pfDatabase:GetIDByName(monsterName, "objects")) do
-            parse_obj["O"][id] = ( objNum + 0 >= objNeeded + 0 or done ) and "DONE" or "PROG"
+            parse_obj["O"][id] = finished and "DONE" or "PROG"
           end
         end
 
@@ -1311,7 +1311,7 @@ function pfDatabase:SearchQuestID(id, meta, maps)
         if type == "item" then
           local i, j, itemName, objNum, objNeeded = strfind(text, pfUI.api.SanitizePattern(QUEST_OBJECTS_FOUND))
           for id in pairs(pfDatabase:GetIDByName(itemName, "items")) do
-            parse_obj["I"][id] = ( objNum + 0 >= objNeeded + 0 or done ) and "DONE" or "PROG"
+            parse_obj["I"][id] = ( objNum and objNeeded and objNum + 0 >= objNeeded + 0 or done ) and "DONE" or "PROG"
           end
         end
       end
@@ -1620,12 +1620,17 @@ function pfDatabase:SearchQuests(meta, maps)
   if pfQuest_LiveData and pfQuest_LiveData.GetGivers then
     local addon = meta["addon"] or "PFDB"
     for _, giver in pairs(pfQuest_LiveData:GetGivers()) do
-      -- remove static nodes for the same NPC in the same zone
+      -- remove static "!" nodes for the same NPC in the same zone.
+      -- Only NPC_START nodes are removed: the same NPC may also
+      -- carry turn-in (NPC_END) and kill-objective (UNIT_OBJECTIVE)
+      -- nodes, and those must survive. The dedup is keyed on the NPC
+      -- name because no API exposes entry IDs, so same-name NPCs
+      -- share the dedup.
       if pfMap.nodes[addon] and pfMap.nodes[addon][giver.zone] then
         for coords, node in pairs(pfMap.nodes[addon][giver.zone]) do
           local kill = {}
           for title, data in pairs(node) do
-            if data and data.spawn == giver.name then
+            if data and data.spawn == giver.name and data.QTYPE == "NPC_START" then
               table.insert(kill, title)
             end
           end
@@ -1672,6 +1677,33 @@ function pfDatabase:SearchQuests(meta, maps)
         end
         maps[giver.zone] = (maps[giver.zone] or 0) + 1
         pfMap:AddNode(lmeta)
+      end
+
+      -- one "?" node per quest ready to turn in (giver.active):
+      -- same convention as the static end path (complete_c texture,
+      -- layer 4, NPC_END). Active quests are by definition ready to
+      -- turn in, so the gold "?" is used, never the grey one.
+      if giver.active then
+        for _, q in pairs(giver.active) do
+          local lmeta = {}
+          for k, v in pairs(meta) do lmeta[k] = v end
+          lmeta["quest"] = q.title
+          lmeta["questid"] = nil
+          lmeta["spawn"] = giver.name
+          lmeta["spawnid"] = nil
+          lmeta["title"] = q.title
+          lmeta["qlvl"] = q.level
+          lmeta["qmin"] = nil
+          lmeta["zone"] = giver.zone
+          lmeta["x"] = giver.x
+          lmeta["y"] = giver.y
+          lmeta["QTYPE"] = "NPC_END"
+          lmeta["layer"] = 4
+          lmeta["texture"] = pfQuestConfig.path.."\\img\\complete_c"
+          lmeta["vertex"] = { 0, 0, 0 }
+          maps[giver.zone] = (maps[giver.zone] or 0) + 1
+          pfMap:AddNode(lmeta)
+        end
       end
     end
   end
