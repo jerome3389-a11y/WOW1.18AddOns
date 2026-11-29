@@ -76,20 +76,21 @@ function activate(self, oldLib, oldDeactivate)
 end
 
 function lib:PLAYER_AURAS_CHANGED()
+	local mounted = false
 	for i = 0, 31, 1 do
 		local Mount_Texture = GetPlayerBuffTexture(i)
 		if Mount_Texture then
+			local texture = string.lower(Mount_Texture)
 			for _, Mount_BuffType in pairs(self.Mount_List) do
-				if string.find(string.lower(Mount_Texture), string.lower(Mount_BuffType)) then
-					self.vars.mounted = true
-					break
-				else
-					self.vars.mounted = false
+				if string.find(texture, string.lower(Mount_BuffType)) then
+					mounted = true
 					break
 				end
 			end
+			if mounted then break end
 		end
 	end
+	self.vars.mounted = mounted
 end
 
 --返回玩家是否在坐骑上
