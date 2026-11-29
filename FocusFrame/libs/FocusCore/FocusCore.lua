@@ -379,19 +379,21 @@ do
 	local scantipTextRight1 = _G["FocusCoreScantipTextRight1"]
 
 	-- Store buff into spellcastingcore db
-	local function SyncBuff(unit, i, texture, stack, debuffType, isDebuff)
+	local function SyncBuff(unit, i, texture, stack, debuffType, isDebuff, spellID)
 		-- Get buff name from the spell ID when SuperWoW is present; the
 		-- tooltip is the fallback (and still supplies the debuff type when
 		-- the caller did not pass one).
 		local name = nil
 		if SpellInfo then
-			local spellID = nil
-			if isDebuff then
-				local _, _, _, sid = UnitDebuff(unit, i)
-				spellID = sid
-			else
-				local _, _, sid = UnitBuff(unit, i)
-				spellID = sid
+			-- spellID 由调用方（SetFocusAuras 循环里）直接传进来，不再每条光环重调一次 UnitBuff/UnitDebuff；传 nil 时才回退到重查
+			if not spellID then
+				if isDebuff then
+					local _, _, _, sid = UnitDebuff(unit, i)
+					spellID = sid
+				else
+					local _, _, sid = UnitBuff(unit, i)
+					spellID = sid
+				end
 			end
 			if spellID then name = SpellInfo(spellID) end
 		end
@@ -437,15 +439,15 @@ do
 		ClearBuffs(focusTargetName, isEnemy)
 
 		for i = 1, 5 do
-			local texture = UnitBuff(unit, i)
+			local texture, _, spellID = UnitBuff(unit, i)
 			if not texture then break end -- no more buffs
-			SyncBuff(unit, i, texture)
+			SyncBuff(unit, i, texture, nil, nil, nil, spellID)
 		end
 
 		for i = 1, 16 do
-			local texture, stack, debuffType = UnitDebuff(unit, i)
+			local texture, stack, debuffType, spellID = UnitDebuff(unit, i)
 			if not texture then break end
-			SyncBuff(unit, i, texture, stack, debuffType, true)
+			SyncBuff(unit, i, texture, stack, debuffType, true, spellID)
 		end
 
 		CallHooks("UNIT_AURA")

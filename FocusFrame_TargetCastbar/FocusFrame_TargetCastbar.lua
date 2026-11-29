@@ -105,7 +105,7 @@ else
             end
             arg5 = (arg5 or 0) / 1000
             TargetCastBar_SpellEvents[arg1] = nil
-            TargetCastBar_SpellEvents[arg1] = { target = arg2, spell = arg4, event = arg3, timer = arg5, start = GetTime() }
+            TargetCastBar_SpellEvents[arg1] = { target = arg2, spell = arg4, event = arg3, timer = arg5, start = GetTime(), caster = UnitName(arg1) }
         end
     end)
 
@@ -134,10 +134,14 @@ else
             castbar:GetWidth())
         castbar.spark:SetPoint("CENTER", castbar, "LEFT", sparkPosition, 0)
 
-        local spellname, spellicon
-        if SpellInfo then spellname, _, spellicon = SpellInfo(unitCastInfo.spell) end
-        spellname = spellname or "UNKNOWN SPELL"
-        spellicon = spellicon or "Interface\\Icons\\INV_Misc_QuestionMark"
+        -- 法术名/图标在一次施法里不变：第一次算好后存在条目上，不再每帧调 SpellInfo
+        if not unitCastInfo.spellname then
+            local spellname, spellicon
+            if SpellInfo then spellname, _, spellicon = SpellInfo(unitCastInfo.spell) end
+            unitCastInfo.spellname = spellname or "UNKNOWN SPELL"
+            unitCastInfo.spellicon = spellicon or "Interface\\Icons\\INV_Misc_QuestionMark"
+        end
+        local spellname, spellicon = unitCastInfo.spellname, unitCastInfo.spellicon
 
         castbar.text:SetText(spellname)
         castbar.icon:SetTexture(spellicon)
@@ -185,7 +189,9 @@ else
         local unitCastInfo = nil
         if focusName and UnitName then
             for guid, info in pairs(TargetCastBar_SpellEvents) do
-                if UnitName(guid) == focusName then
+                -- 施法者名在事件到达时已取好（info.caster）；UnitName(guid) 只作回退
+                local casterName = info.caster or UnitName(guid)
+                if casterName == focusName then
                     unitCastInfo = info
                     break
                 end

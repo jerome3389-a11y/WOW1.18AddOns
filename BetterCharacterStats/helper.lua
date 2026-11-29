@@ -1,6 +1,7 @@
 BCS = BCS or {}
 
 local BCS_Tooltip = getglobal("BetterCharacterStatsTooltip") or CreateFrame("GameTooltip", "BetterCharacterStatsTooltip", nil, "GameTooltipTemplate")
+local BCS_TooltipLines = {} -- 提示框行框体缓存：各数值读取每行不再 getglobal
 local BCS_Prefix = "BetterCharacterStatsTooltip"
 BCS_Tooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
 
@@ -92,7 +93,8 @@ function BCS:GetPlayerAura(searchText, auraType)
 				local MAX_LINES = BCS_Tooltip:NumLines()
 					
 				for line=1, MAX_LINES do
-					local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+					local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+					BCS_TooltipLines[line] = left
 					if left:GetText() then
 						local value = {strfind(left:GetText(), searchText)}
 						if value[1] then
@@ -110,7 +112,8 @@ function BCS:GetPlayerAura(searchText, auraType)
 				local MAX_LINES = BCS_Tooltip:NumLines()
 					
 				for line=1, MAX_LINES do
-					local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+					local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+					BCS_TooltipLines[line] = left
 					if left:GetText() then
 						local value = {strfind(left:GetText(), searchText)}
 						if value[1] then
@@ -166,7 +169,8 @@ function BCS:GetLiveHitRating(hitOnly)
 			local SET_NAME = nil
 			
 			for line=1, MAX_LINES do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L["Equip: Improves your chance to hit by (%d)%%."])
 					if value then
@@ -236,7 +240,8 @@ function BCS:GetLiveHitRating(hitOnly)
 		local MAX_LINES = BCS_Tooltip:NumLines()
 		
 		for line=1, MAX_LINES do
-			local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+			local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+			BCS_TooltipLines[line] = left
 			if left:GetText() then
 				-- rogues
 				local _,_, value = strfind(left:GetText(), L["Increases your chance to hit with melee weapons by (%d)%%."])
@@ -273,7 +278,8 @@ function BCS:GetLiveHitRating(hitOnly)
 			local MAX_LINES = BCS_Tooltip:NumLines()
 			
 			for line=1, MAX_LINES do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				if left:GetText() then
 					-- rogues
 					local _,_, value = strfind(left:GetText(), L["Increases your chance to hit with melee weapons by (%d)%%."])
@@ -378,7 +384,8 @@ function BCS:GetLiveRangedHitRating()
 	if hasItem then
 		local MAX_LINES = BCS_Tooltip:NumLines()
 		for line=1, MAX_LINES do
-			local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+			local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+			BCS_TooltipLines[line] = left
 			if left:GetText() then
 				local _,_, value = strfind(left:GetText(), L["+(%d)%% Hit"])
 				if value then
@@ -442,7 +449,8 @@ function BCS:GetLiveSpellHitRating()
 			local MAX_LINES = BCS_Tooltip:NumLines()
 			
 			for line=1, MAX_LINES do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L_SPELLHIT["Equip: Improves your chance to hit with spells by (%d)%%."])
@@ -595,7 +603,8 @@ function BCS:GetLiveCritChance()
 				local MAX_LINES = BCS_Tooltip:NumLines()
 				
 				for line=1, MAX_LINES do
-					local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+					local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+					BCS_TooltipLines[line] = left
 					if left:GetText() then
 						local _,_, value = strfind(left:GetText(), L["Increases your critical strike chance with all attacks by (%d)%%."])
 						local _, _, _, _, rank = GetTalentInfo(tab, talent)
@@ -692,7 +701,8 @@ function BCS:GetLiveRangedCritChance()
 			local MAX_LINES = BCS_Tooltip:NumLines()
 			
 			for line=1, MAX_LINES do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L["Increases your critical strike chance with ranged weapons by (%d)%%."])
 					local name, iconTexture, tier, column, rank, maxRank, isExceptional, meetsPrereq = GetTalentInfo(tab, talent)
@@ -772,7 +782,8 @@ function BCS:GetLiveSpellCritChance()
 			local SET_NAME = nil
 			
 			for line=1, BCS_Tooltip:NumLines() do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L_SPELLCRIT["Equip: Improves your chance to get a critical strike with spells by (%d)%%."])
@@ -934,7 +945,8 @@ function BCS:GetLiveSpellPower(school)
 		if hasItem then
 			local SET_NAME
 			for line=1, BCS_Tooltip:NumLines() do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L_SPELLPOWER["Equip: Increases damage and healing done by magical spells and effects by up to (%d+)."])
 					if value then
@@ -1298,7 +1310,8 @@ function BCS:GetLiveHealingPower()
 			local SET_NAME
 			
 			for line=1, BCS_Tooltip:NumLines() do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L_HEALPOWER["Equip: Increases healing done by spells and effects by up to (%d+)."])
@@ -1543,7 +1556,8 @@ function BCS:GetLiveManaRegen()
 		if hasItem then
 			local SET_NAME
 			for line=1, BCS_Tooltip:NumLines() do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L_MANAREGEN["^Mana Regen %+(%d+)"])
@@ -1759,7 +1773,8 @@ function BCS:GetLiveHaste()
 		if hasItem then
 			local SET_NAME = nil
 			for line=1, BCS_Tooltip:NumLines() do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				
 				if left:GetText() then
 
@@ -1928,7 +1943,8 @@ function BCS:GetLiveOnlyGearArmor()
 		if hasItem then
 			local SET_NAME = nil
 			for line=1, BCS_Tooltip:NumLines() do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L_ARMOR["gainarmor"])
 					if value then
@@ -2014,7 +2030,8 @@ function BCS:GetLiveBlockValue()
 		if hasItem then
 			local SET_NAME = nil
 			for line=1, BCS_Tooltip:NumLines() do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L_BLOCKVALUE["BLOCKVALUE_1"])
 					if value then
@@ -2128,7 +2145,8 @@ function BCS:GetLiveArmorPenetrationValue()
 		if hasItem then
 			local SET_NAME = nil
 			for line=1, BCS_Tooltip:NumLines() do
-				local left = getglobal(BCS_Prefix .. "TextLeft" .. line)
+				local left = BCS_TooltipLines[line] or getglobal(BCS_Prefix .. "TextLeft" .. line)
+				BCS_TooltipLines[line] = left
 				if left:GetText() then
 					local _,_, value = strfind(left:GetText(), L_ARMORPENETRATION["ARMORPENETRATION_1"])
 					if value then

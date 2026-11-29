@@ -370,10 +370,13 @@ end
 function Buffalo:BuffButton_OnUpdate(elapsed, button)
 	button.timeSinceLastUpdate = button.timeSinceLastUpdate + elapsed
 	if (button.timeSinceLastUpdate > UPDATETIME) then
-		local buffDuration = getglobal(button:GetName().."Duration")
+		-- Duration 文本框只取一次后缓存到按钮上；untilCancelled 分支原来不重置计时器，导致每帧重复设同一段 "N/A" 文本
+		local buffDuration = button.durationText or getglobal(button:GetName().."Duration")
+		button.durationText = buffDuration
 		if ( button.untilCancelled == 1 ) then
 			buffDuration:SetText("|CFF00FF00".."N/A".."|r");
 			buffDuration:Show();
+			button.timeSinceLastUpdate = 0
 			return
 		end
 	
@@ -403,6 +406,7 @@ function Buffalo:BuffButton_OnUpdate(elapsed, button)
 			buffDuration:Hide()
 		end
 		if ( BuffFrameUpdateTime > 0 ) then
+			button.timeSinceLastUpdate = 0
 			return
 		end
 		if ( GameTooltip:IsOwned(button) ) then

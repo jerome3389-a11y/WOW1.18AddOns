@@ -435,6 +435,9 @@ end
 function S_AddMessage(this,text,r,g,b,id)
 	
 	if text and event and string.find(event,"CHAT_MSG") then
+		-- 玩家名一次会话不变：先取好，下面的逐词循环和自己高亮不再每词调 UnitName("player")
+		local playerName = UnitName("player")
+		local playerNameLower = playerName and string.lower(playerName)
 		-- Check to Ignore / Hide spam of GEM and CTRA / CastParty
 		-- this:ORG_AddMessage(text,r,g,b,id);
 		local SkipMessage = false;
@@ -458,8 +461,11 @@ function S_AddMessage(this,text,r,g,b,id)
 	--  end
 	----------------------------- 以下新增 -----------------------------------
         if(SCCN_HC == 1 and text ~= nil) then
-			for k,v in pairs(Hardcore) do
-				text = string.gsub(text, k, v);
+			-- 下面 12 条模式串只匹配含 Hardcore / Server Time / XP gain 的消息；先用 plain-find 过滤，普通聊天不再每条跑 12 次模式扫描
+			if string.find(text, "Hardcore", 1, true) or string.find(text, "Server Time", 1, true) or string.find(text, "XP gain", 1, true) then
+				for k,v in pairs(Hardcore) do
+					text = string.gsub(text, k, v);
+				end
 			end
 		end
 	----------------------------- 以上新增 -----------------------------------
@@ -497,7 +503,7 @@ function S_AddMessage(this,text,r,g,b,id)
 			local rWord = "";
 			for rWord in string.gfind(text, "%a+") do
 				if string.len(rWord) > 3 and string.find(rWord,"^%x*$") == nil and string.find(rWord,"^%a*$") ~= nil then
-					if SCCN_selfhighlight == 1 and ( rWord == UnitName("player") or rWord == string.lower(UnitName("player")) )then
+					if SCCN_selfhighlight == 1 and ( rWord == playerName or rWord == playerNameLower )then
 					-- blub
 					else
 						-- check if name blacklisted if yes skip this name
@@ -550,10 +556,10 @@ function S_AddMessage(this,text,r,g,b,id)
 		-- color self in text
 		if( SCCN_selfhighlight == 1 and text ~= nil ) then
 			if( arg8 ~= 3 and arg8 ~= 4 ) then
-				if( arg2 ~= nil and arg2 ~= UnitName("player") and UnitName("player") ~= nil and string.len(text) >= string.len(UnitName("player")) ) then
-					if string.find(string.lower(text), string.lower(UnitName("player"))) then
-						text = string.gsub(text, "[^:^%[]".."("..UnitName("player")..")" , " "..COLOR["YELLOW"]..">"..COLOR["RED"].." %1 "..COLOR["YELLOW"].."<|r");
-						text = string.gsub(text, "[^:^%[]".."("..string.lower(UnitName("player"))..")" , " "..COLOR["YELLOW"]..">"..COLOR["RED"].." %1 "..COLOR["YELLOW"].."<|r");
+				if( arg2 ~= nil and arg2 ~= playerName and playerName ~= nil and string.len(text) >= string.len(playerName) ) then
+					if string.find(string.lower(text), playerNameLower) then
+						text = string.gsub(text, "[^:^%[]".."("..playerName..")" , " "..COLOR["YELLOW"]..">"..COLOR["RED"].." %1 "..COLOR["YELLOW"].."<|r");
+						text = string.gsub(text, "[^:^%[]".."("..playerNameLower..")" , " "..COLOR["YELLOW"]..">"..COLOR["RED"].." %1 "..COLOR["YELLOW"].."<|r");
 						-- On Screen Msg
 						if( SCCN_selfhighlightmsg == 1 ) then
 							if SCCNOnScreenMessage ~= text then
@@ -599,8 +605,9 @@ function S_AddMessage(this,text,r,g,b,id)
 			end;
 			local temp = string.lower(this.solColorChatNicks_Name);
 			if SCCN_IGNORE_HNAMES[temp] ~= 1 then
-                if string.len(solColorChatNicks_GetColorFor(this.solColorChatNicks_Name)) > 3 then
-			       text = string.gsub(text, "(.-)"..this.solColorChatNicks_Name .. "([%]%s].*)", "%1|r"..solColorChatNicks_GetColorFor(this.solColorChatNicks_Name)..outputName.."|r%2", 1);
+                local nickColor = solColorChatNicks_GetColorFor(this.solColorChatNicks_Name)
+                if string.len(nickColor) > 3 then
+			       text = string.gsub(text, "(.-)"..this.solColorChatNicks_Name .. "([%]%s].*)", "%1|r"..nickColor..outputName.."|r%2", 1);
 				end;
 			end
 		end
@@ -797,20 +804,23 @@ end
 -- end)
 
 function SCCN_ChatFrame_OnUpdate()
-   local frame3 = this:GetParent():GetName().."BottomButton";
-   local frame4 = this:GetParent():GetName();
-	   if ( (getglobal(frame4)):AtBottom() ) then
-	   if (getglobal(frame3)):IsVisible() then
-			getglobal(frame3):Hide();
+   -- 每帧跑：按钮引用第一次取好后存在滚动框上，不再每帧拼字符串 + getglobal
+   if not this.sccnBottomButton then
+      local parentName = this:GetParent():GetName()
+      this.sccnParentFrame = getglobal(parentName)
+      this.sccnBottomButton = getglobal(parentName.."BottomButton")
+      this.sccnDownButton = getglobal(parentName.."DownButton")
+      this.sccnUpButton = getglobal(parentName.."UpButton")
    end
-       else
-		getglobal(frame3):Show()
+   if (this.sccnParentFrame:AtBottom()) then
+      if (this.sccnBottomButton:IsVisible()) then
+         this.sccnBottomButton:Hide()
+      end
+   else
+      this.sccnBottomButton:Show()
    end
-	
-   local DownButton	= getglobal(this:GetParent():GetName().."DownButton");
-   local UpButton	= getglobal(this:GetParent():GetName().."UpButton");
-   DownButton:Hide()
-   UpButton:Hide()
+   this.sccnDownButton:Hide()
+   this.sccnUpButton:Hide()
 end
 
 --渐隐按钮
@@ -881,7 +891,7 @@ function SCCN_ForgottenChatNickName(Name)
 	if Name then
 		local FCcolor = solColorChatNicks_GetColorFor(Name);
 		if( FCcolor ~= nil ) then
-			return solColorChatNicks_GetColorFor(Name)..Name.."|r";
+			return FCcolor..Name.."|r";
 		else
 			return Name;
 		end
