@@ -198,7 +198,7 @@ function OneBag:OnCustomShow()
     end
     
     self:RegisterEvent("BAG_UPDATE",			  function() self:UpdateBag(arg1) end)
-	self:RegisterEvent("BAG_UPDATE_COOLDOWN",	  function() self:UpdateBag(arg1) end)
+	self:RegisterEvent("BAG_UPDATE_COOLDOWN",	  function() self:UpdateBagCooldown(arg1) end)
 	
 	self:RegisterEvent("UPDATE_INVENTORY_ALERTS", function() for i = 0, 4 do self:UpdateBag(i) end end)
 end

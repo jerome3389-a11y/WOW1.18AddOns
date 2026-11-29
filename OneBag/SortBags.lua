@@ -112,6 +112,7 @@ do
 	local delay = 0
 	local currentIndex = 1
 	local sourceIndex = 1
+	local sourceCount = 0
 	local modelLength = 0
 
 	local waitSrc, waitDst
@@ -138,22 +139,21 @@ do
 		return length
 	end
 
-	f:SetScript('OnUpdate', function()
-		MoveWithDelay = function(sources, dst)
-			if sourceIndex <= getTableLength(sources) then
-				local src = sources[sourceIndex]
-				-- 开始移动物品
-				Move(src, dst)
-			else
-				-- print("MoveWithDelay sort")
-				SortWithDelay()  -- 继续下一个排序
-			end
+	MoveWithDelay = function(sources, dst)
+		if sourceIndex <= sourceCount then
+			local src = sources[sourceIndex]
+			-- 开始移动物品
+			Move(src, dst)
+		else
+			-- print("MoveWithDelay sort")
+			SortWithDelay()  -- 继续下一个排序
 		end
+	end
 
         SortWithDelay = function()
             if currentIndex <= modelLength then
                 local dst = model[currentIndex]
-				currentIndex = currentIndex + 1
+			currentIndex = currentIndex + 1
                 if dst.targetItem and (dst.item ~= dst.targetItem or dst.count < dst.targetCount) then
                     local sources, rank = {}, {}
                     for _, src in model do
@@ -168,23 +168,25 @@ do
                     end
 
                     sort(sources, function(a, b) return rank[a] < rank[b] end)
+                    sourceCount = getn(sources)
                     
-					if sources then
-						sourceIndex = 1
-						MoveWithDelay(sources, dst)  -- 开始第一个移动
-					else
-						print("empty sort")
-						SortWithDelay()  -- 继续下一个排序
-					end
-                else
-					-- print("else sort")
+				if sources then
+					sourceIndex = 1
+					MoveWithDelay(sources, dst)  -- 开始第一个移动
+				else
+					print("empty sort")
 					SortWithDelay()  -- 继续下一个排序
 				end
-			else
-				complete = true
+                else
+				-- print("else sort")
+				SortWithDelay()  -- 继续下一个排序
+			end
+		else
+			complete = true
             end
         end
-		
+
+	f:SetScript('OnUpdate', function()
 		if complete then
 			--print("结束整理")
 			f:Hide()
@@ -207,6 +209,8 @@ do
 end
 
 do
+	local typeKeyCache, subTypeKeyCache, invTypeKeyCache = {}, {}, {}
+
 	local function key(table, value)
 		for k, v in table do
 			if v == value then
@@ -216,16 +220,31 @@ do
 	end
 
 	function ItemTypeKey(itemClass)
-		return key(ITEM_TYPES, itemClass) or 0
+		local cacheKey = itemClass or ""
+		local cached = typeKeyCache[cacheKey]
+		if cached ~= nil then return cached end
+		local result = key(ITEM_TYPES, itemClass) or 0
+		typeKeyCache[cacheKey] = result
+		return result
 	end
 
 	-- 返回物品子类
 	function ItemSubTypeKey(itemClass, itemSubClass)
-		return key({GetAuctionItemSubClasses(ItemTypeKey(itemClass))}, itemSubClass) or 0
+		local cacheKey = (itemClass or "") .. "\001" .. (itemSubClass or "")
+		local cached = subTypeKeyCache[cacheKey]
+		if cached ~= nil then return cached end
+		local result = key({GetAuctionItemSubClasses(ItemTypeKey(itemClass))}, itemSubClass) or 0
+		subTypeKeyCache[cacheKey] = result
+		return result
 	end
 
 	function ItemInvTypeKey(itemClass, itemSubClass, itemSlot)
-		return key({GetAuctionInvTypes(ItemTypeKey(itemClass), ItemSubTypeKey(itemClass, itemSubClass))}, itemSlot) or 0
+		local cacheKey = (itemClass or "") .. "\001" .. (itemSubClass or "") .. "\001" .. (itemSlot or "")
+		local cached = invTypeKeyCache[cacheKey]
+		if cached ~= nil then return cached end
+		local result = key({GetAuctionInvTypes(ItemTypeKey(itemClass), ItemSubTypeKey(itemClass, itemSubClass))}, itemSlot) or 0
+		invTypeKeyCache[cacheKey] = result
+		return result
 	end
 end
 
@@ -268,8 +287,11 @@ function Move(src, dst)
     end
 end
 
+-- ITEM_SPELL_CHARGES_P1 是固定格式串，充能匹配模式只算一次（原来每件物品都算两次 gsub）
+local chargesPattern = '^' .. gsub(gsub(ITEM_SPELL_CHARGES_P1, '%%d', '(%%d+)'), '%%%d+%$d', '(%%d+)') .. '$'
+local tooltipTextLines = {}
+
 function TooltipInfo(container, position)
-	local chargesPattern = '^' .. gsub(gsub(ITEM_SPELL_CHARGES_P1, '%%d', '(%%d+)'), '%%%d+%$d', '(%%d+)') .. '$'
 
 	SortBagsTooltip:SetOwner(UIParent, 'ANCHOR_NONE')
 	SortBagsTooltip:ClearLines()
@@ -282,7 +304,9 @@ function TooltipInfo(container, position)
 
 	local charges, usable, soulbound, quest, conjured, mount
 	for i = 1, SortBagsTooltip:NumLines() do
-		local text = getglobal('SortBagsTooltipTextLeft' .. i):GetText() or ""
+		local textLine = tooltipTextLines[i] or getglobal('SortBagsTooltipTextLeft' .. i)
+		tooltipTextLines[i] = textLine
+		local text = textLine:GetText() or ""
 
 		local _, _, chargeString = strfind(text, chargesPattern)
 		if chargeString then
@@ -352,11 +376,7 @@ do
 	local counts
 
 	local function insert(t, v)
-		if SortBagsRightToLeft then
-			tinsert(t, v)
-		else
-			tinsert(t, 1, v)
-		end
+		tinsert(t, v)
 	end
 
 	local function assign(slot, item)
@@ -389,6 +409,14 @@ do
 					counts[item] = (counts[item] or 0) + count
 				end
 				insert(model, slot)
+			end
+		end
+
+		-- 倒序时逐个前插是 O(n^2)；先顺序追加再一次反转，最终顺序与原来完全一致
+		if not SortBagsRightToLeft then
+			local n = getn(model)
+			for i = 1, floor(n / 2) do
+				model[i], model[n - i + 1] = model[n - i + 1], model[i]
 			end
 		end
 

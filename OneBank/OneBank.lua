@@ -95,7 +95,7 @@ function OneBank:OnEnable()
 	self.frame:SetClampedToScreen(true)
 		
 	self:RegisterEvent("BAG_UPDATE",			  function() self:UpdateBag(arg1) end)
-	self:RegisterEvent("BAG_UPDATE_COOLDOWN",	  function() self:UpdateBag(arg1) end)
+	self:RegisterEvent("BAG_UPDATE_COOLDOWN",	  function() self:UpdateBagCooldown(arg1) end)
 	
 	self:RegisterEvent("BANKFRAME_OPENED", function() self.frame:Show() end)
 	self:RegisterEvent("BANKFRAME_CLOSED", function() self.frame:Hide() end)

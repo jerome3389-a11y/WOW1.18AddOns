@@ -603,6 +603,7 @@ function module:SetBorderColor(slot)
 	
 	local bag = slot:GetParent()
 	local special = false
+	local tex
     
 	if bag.isAmmo then 
 		color = self.db.profile.colors.ammo
@@ -629,19 +630,22 @@ function module:SetBorderColor(slot)
     
     if special and self.db.profile.colors.glow then        
         slot:SetNormalTexture("Interface\\Buttons\\UI-ActionButton-Border")
-        slot:GetNormalTexture():SetBlendMode("ADD")
-        slot:GetNormalTexture():SetAlpha(.8)
-        slot:GetNormalTexture():SetPoint("CENTER", slot:GetName(), "CENTER", 0, 1)
+        tex = slot:GetNormalTexture()
+        tex:SetBlendMode("ADD")
+        tex:SetAlpha(.8)
+        tex:SetPoint("CENTER", slot:GetName(), "CENTER", 0, 1)
     elseif special then
         slot:SetNormalTexture("Interface\\AddOns\\OneBag\\media\\BagSlot2")
-        slot:GetNormalTexture():SetBlendMode("BLEND")
-        slot:GetNormalTexture():SetPoint("CENTER", slot:GetName(), "CENTER", 0, 0)
+        tex = slot:GetNormalTexture()
+        tex:SetBlendMode("BLEND")
+        tex:SetPoint("CENTER", slot:GetName(), "CENTER", 0, 0)
     else
         slot:SetNormalTexture("Interface\\AddOns\\OneBag\\media\\BagSlot")
-        slot:GetNormalTexture():SetBlendMode("BLEND")
-        slot:GetNormalTexture():SetPoint("CENTER", slot:GetName(), "CENTER", 0, 0)
+        tex = slot:GetNormalTexture()
+        tex:SetBlendMode("BLEND")
+        tex:SetPoint("CENTER", slot:GetName(), "CENTER", 0, 0)
     end
-	slot:GetNormalTexture():SetVertexColor(color.r, color.g, color.b)
+	tex:SetVertexColor(color.r, color.g, color.b)
 end
 
 function module:GetBagTypes(bag)
@@ -679,7 +683,7 @@ function module:UnhighlightBagSlots(bag)
 	end
 end
 
-function module:UpdateBag(bag)
+function module:UpdateBag(bag, skipCounts)
 	debugprofilestart()
 	if not self.frame.bags[bag] or not self.frame.bags[bag]:IsVisible() then return end
 	
@@ -696,8 +700,18 @@ function module:UpdateBag(bag)
 		ContainerFrame_Update(self.frame.bags[bag])
 	end
 	
-	self:DoSlotCounts()
+	if not skipCounts then self:DoSlotCounts() end
 	self:Debug(L["%s ran in %s"], "UpdateBag", debugprofilestop())
+end
+
+-- 冷却事件只影响冷却扫掠的显示：格子内容、边框颜色、占用统计都只随 BAG_UPDATE 变，
+-- 这里只刷 ContainerFrame_Update，不重建、不重算边框与全包统计
+function module:UpdateBagCooldown(bag)
+	if not self.frame.bags[bag] or not self.frame.bags[bag]:IsVisible() then return end
+
+	if self.frame.bags[bag].size and self.frame.bags[bag].size > 0 then
+		ContainerFrame_Update(self.frame.bags[bag])
+	end
 end
 
 function module:DoSlotCounts()
@@ -809,7 +823,7 @@ function module:OnShow()
     self:BuildFrame()
     self:OrganizeFrame()
     for k, i in self.fBags do
-        self:UpdateBag(i)     
+        self:UpdateBag(i, true)     
     end
     
     if self.frame.bags[-1] and (not self.frame.bags[-1].colorLocked) then

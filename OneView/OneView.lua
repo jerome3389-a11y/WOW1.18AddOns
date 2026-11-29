@@ -359,23 +359,25 @@ function OneView:FillBags()
 		if curBag and curBag.size and curBag.size > 0 then
 			for slot = 1, curBag.size do
 				local itemId, qty = self.storage:SlotInfo(self.faction, self.charId, bag, slot)
+				local icon = getglobal(curBag[slot]:GetName() .. "IconTexture")
+				local countText = getglobal(curBag[slot]:GetName() .. "Count")
 				if itemId then
 					local itemName, itemLink, itemQuality, itemLevel, itemType, itemSubType, itemCount, itemEquipLoc, itemTexture = GetItemInfo(itemId)
-					getglobal(curBag[slot]:GetName() .. "IconTexture"):SetTexture(itemTexture)
-					getglobal(curBag[slot]:GetName() .. "IconTexture"):Show()
+					icon:SetTexture(itemTexture)
+					icon:Show()
 					if qty > 1 then
-						getglobal(curBag[slot]:GetName() .. "Count"):SetText(qty)
-						getglobal(curBag[slot]:GetName() .. "Count"):Show()
+						countText:SetText(qty)
+						countText:Show()
 					else
-						getglobal(curBag[slot]:GetName() .. "Count"):SetText("")
-						getglobal(curBag[slot]:GetName() .. "Count"):Hide()
+						countText:SetText("")
+						countText:Hide()
 					end
 					curBag[slot].itemId = itemId
 					curBag[slot].itemQuality = itemQuality
 					curBag[slot].qty = qty
 				else
-					getglobal(curBag[slot]:GetName() .. "IconTexture"):Hide()
-					getglobal(curBag[slot]:GetName() .. "Count"):Hide()
+					icon:Hide()
+					countText:Hide()
 					curBag[slot].itemId = nil
 					curBag[slot].itemQuality = nil
 					curBag[slot].qty = nil
@@ -384,15 +386,16 @@ function OneView:FillBags()
 			end
 		end
 		local bagSlot = getglobal("OneViewFrameBag" .. bag)
+		local bagIcon = bagSlot and getglobal(bagSlot:GetName() .. "IconTexture")
 		if bagSlot then 
 			local itemId = self.storage:BagInfo(self.faction, self.charId, bag)
 			if itemId then 
 				local itemName, itemLink, itemQuality, itemLevel, itemType, itemSubType, itemCount, itemEquipLoc, itemTexture = GetItemInfo(itemId)
-				getglobal(bagSlot:GetName() .. "IconTexture"):SetTexture(itemTexture)
-				getglobal(bagSlot:GetName() .. "IconTexture"):Show()
+				bagIcon:SetTexture(itemTexture)
+				bagIcon:Show()
 				bagSlot.itemId = itemId
 			else
-				getglobal(bagSlot:GetName() .. "IconTexture"):Hide()
+				bagIcon:Hide()
 				bagSlot.itemId = nil
 			end
 		end
@@ -409,6 +412,7 @@ function OneView:SetBorderColor(slot)
 	
 	local bag = slot:GetParent()
 	local special = false
+	local tex
     
 	if bag.isAmmo then 
 		color = self.db.profile.colors.ammo
@@ -429,19 +433,22 @@ function OneView:SetBorderColor(slot)
     
     if special and self.db.profile.colors.glow then        
         slot:SetNormalTexture("Interface\\Buttons\\UI-ActionButton-Border")
-        slot:GetNormalTexture():SetBlendMode("ADD")
-        slot:GetNormalTexture():SetAlpha(.8)
-        slot:GetNormalTexture():SetPoint("CENTER", slot:GetName(), "CENTER", 0, 1)
+        tex = slot:GetNormalTexture()
+        tex:SetBlendMode("ADD")
+        tex:SetAlpha(.8)
+        tex:SetPoint("CENTER", slot:GetName(), "CENTER", 0, 1)
     elseif special then
         slot:SetNormalTexture("Interface\\AddOns\\OneBag\\media\\BagSlot2")
-        slot:GetNormalTexture():SetBlendMode("BLEND")
-        slot:GetNormalTexture():SetPoint("CENTER", slot:GetName(), "CENTER", 0, 0)
+        tex = slot:GetNormalTexture()
+        tex:SetBlendMode("BLEND")
+        tex:SetPoint("CENTER", slot:GetName(), "CENTER", 0, 0)
     else
         slot:SetNormalTexture("Interface\\AddOns\\OneBag\\media\\BagSlot")
-        slot:GetNormalTexture():SetBlendMode("BLEND")
-        slot:GetNormalTexture():SetPoint("CENTER", slot:GetName(), "CENTER", 0, 0)
+        tex = slot:GetNormalTexture()
+        tex:SetBlendMode("BLEND")
+        tex:SetPoint("CENTER", slot:GetName(), "CENTER", 0, 0)
     end
-	slot:GetNormalTexture():SetVertexColor(color.r, color.g, color.b)
+	tex:SetVertexColor(color.r, color.g, color.b)
 end
 
 function OneView:DoBankSlotCounts()

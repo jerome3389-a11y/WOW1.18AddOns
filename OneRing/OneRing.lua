@@ -25,7 +25,7 @@ end
 
 function OneRing:OnEnable()
    	self:RegisterEvent("BAG_UPDATE",			  function() self:UpdateBag(arg1) end)
-	self:RegisterEvent("BAG_UPDATE_COOLDOWN",	  function() self:UpdateBag(arg1) end)
+	self:RegisterEvent("BAG_UPDATE_COOLDOWN",	  function() self:UpdateBagCooldown(arg1) end)
     
     self:Hook("ToggleKeyRing", function() if self.frame:IsVisible() then self.frame:Hide() else self.frame:Show() end end)
 end
