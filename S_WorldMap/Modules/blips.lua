@@ -26,7 +26,13 @@ local modColour = function(icon, unit)
     end
 end
 
+-- 队伍/团队标记 0.25 秒刷新一次颜色与图标（原来 4 个小队 + 40 个团队框体每帧
+-- 都跑 UnitClass/GetRaidRosterInfo/SetTexture/SetVertexColor）；只改刷新频率，
+-- 不改显示内容。计时存在各自框体上，互不干扰。
 local modUpdate = function()
+    local now = GetTime()
+    if this.blipNextUpdate and now < this.blipNextUpdate then return end
+    this.blipNextUpdate = now + 0.25
     local name = this:GetName()..'Icon'
     local texture = _G[name]
     if texture then modColour(texture, this.unit) end

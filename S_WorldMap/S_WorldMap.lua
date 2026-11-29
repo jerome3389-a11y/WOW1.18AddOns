@@ -165,7 +165,12 @@ function S_WorldMap_CommonInit()
         WorldMapButton.coords.text = WorldMapButton.coords:CreateFontString(nil, "ARTWORK")
         WorldMapButton.coords.text:SetPoint("BOTTOM", WorldMapFrame, "BOTTOM", 0, 9)
         WorldMapButton.coords.text:SetFontObject(GameFontNormal)
+        -- 坐标 0.1 秒刷新一次（原来每帧都算坐标 + SetText）；文本没变就不 SetText
+        local coordNextUpdate = 0
         WorldMapButton.coords:SetScript("OnUpdate", function()
+            local now = GetTime()
+            if now < coordNextUpdate then return end
+            coordNextUpdate = now + 0.1
             local x, y = GetCursorPosition()
             local px, py = GetPlayerMapPosition("player")
             local scale = WorldMapFrame:GetEffectiveScale()
@@ -179,10 +184,15 @@ function S_WorldMap_CommonInit()
             x = (adjustedX + 0.0022) * 100
             y = (adjustedY + -0.0262) * 100
 
+            local text
             if MouseIsOver(WorldMapButton) then
-                WorldMapButton.coords.text:SetText("鼠标 "..format("%d,%d",x,y).."      "..HexColors(color.r or 1, color.g or 1, color.b or 0).."玩家|r "..Round(px * 100)..","..Round(py * 100))
+                text = "鼠标 "..format("%d,%d",x,y).."      "..HexColors(color.r or 1, color.g or 1, color.b or 0).."玩家|r "..Round(px * 100)..","..Round(py * 100)
             else
-                WorldMapButton.coords.text:SetText("")
+                text = ""
+            end
+            if text ~= WorldMapButton.coords.lastCoordText then
+                WorldMapButton.coords.lastCoordText = text
+                WorldMapButton.coords.text:SetText(text)
             end
         end)
     end

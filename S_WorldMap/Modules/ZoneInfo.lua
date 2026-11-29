@@ -45,9 +45,15 @@ end
 
 local lastZone
 local lastZoneKey
+local lastZoneUpdate = 0
 local t = {}
 function ZoneInfo.OnUpdate()
 	local self = ZoneInfo
+	-- 区域信息只在换区/换地图时才变，0.2 秒查一次足够（原来每帧都跑
+	-- IsShown/GetText/gsub；f7aa2f6 的缓存键跳过仍保留，只再少跑多数帧）
+	local now = GetTime()
+	if now - lastZoneUpdate < 0.2 then return end
+	lastZoneUpdate = now
 	if not WorldMapDetailFrame:IsShown() or not WorldMapFrameAreaLabel:IsShown() then
 		self.frame.text:SetText("")
 		lastZone = nil
