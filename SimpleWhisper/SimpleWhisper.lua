@@ -159,7 +159,6 @@ boxFrame.title:SetText("收到的密语")
 local contactFrame = CreateFrame("Frame", "SimpleWhisperContactFrame", boxFrame)
 contactFrame:SetWidth(180)
 contactFrame:SetHeight(200)
---("TOPLEFT", boxFrame, "TOPLEFT", 0, -40)
 contactFrame:SetBackdrop{
     bgFile = "Interface/Tooltips/UI-Tooltip-Background",
     edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
@@ -184,7 +183,6 @@ contactFrame:SetPoint("TOPLEFT", contactScroll, "TOPLEFT", 10, 0)
 
 -- 联系人按钮池
 local contactButtons = {}
-local selectedSender = nil
 
 -- 计算表长度（兼容Lua 5.0）
 local function tableLength(t)
@@ -202,10 +200,9 @@ local function NormalizeName(name)
 end
 
 -- 显示联系人聊天记录
-local function ShowChatFor(sender, showInBox)
+local function ShowChatFor(sender)
     if not sender then return end
     local normSender = NormalizeName(sender)
-    selectedSender = normSender
     if SimpleWhisper_Unread and SimpleWhisper_Unread[normSender] then
         SimpleWhisper_Unread[normSender] = 0
         UpdateUnreadBubble()
@@ -291,6 +288,30 @@ end
 -- 隐藏聊天提示
 local function HideChatTooltip()
     GameTooltip:Hide()
+end
+
+local function ShowInviteMenu(origName)
+  if not SimpleWhisperInviteMenu then
+      SimpleWhisperInviteMenu = CreateFrame("Frame", "SimpleWhisperInviteMenu", UIParent, "UIDropDownMenuTemplate")
+  end
+  local menu = {
+      { text = "邀请组队", func = function()
+          InviteByName(origName)
+          DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00已邀请 " .. origName .. " 组队。|r")
+      end },
+      { text = "取消", func = function() end }
+  }
+  -- 初始化菜单
+  local function menuInit()
+      for i, item in ipairs(menu) do
+          local info = {}
+          info.text = item.text
+          info.func = item.func
+          UIDropDownMenu_AddButton(info)
+      end
+  end
+  UIDropDownMenu_Initialize(SimpleWhisperInviteMenu, menuInit, "MENU")
+  ToggleDropDownMenu(1, nil, SimpleWhisperInviteMenu, "cursor", 0, 0)
 end
 
 -- 更新联系人列表
@@ -402,36 +423,12 @@ end)
         btn:SetPoint("TOPLEFT", contactFrame, "TOPLEFT", 20, -5 - (idx-1)*20)
         btn:Show()
         btn.sender = normSender
-        btn.lastClickTime = 0
 
         -- 显示删除按钮
         if btn.clearBtn then
             btn.clearBtn:Show()
         end
 
-  local function ShowInviteMenu(origName)
-    if not SimpleWhisperInviteMenu then
-        SimpleWhisperInviteMenu = CreateFrame("Frame", "SimpleWhisperInviteMenu", UIParent, "UIDropDownMenuTemplate")
-    end
-    local menu = {
-        { text = "邀请组队", func = function()
-            InviteByName(origName)
-            DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00已邀请 " .. origName .. " 组队。|r")
-        end },
-        { text = "取消", func = function() end }
-    }
-    -- 初始化菜单
-    local function menuInit()
-        for i, item in ipairs(menu) do
-            local info = {}
-            info.text = item.text
-            info.func = item.func
-            UIDropDownMenu_AddButton(info)
-        end
-    end
-    UIDropDownMenu_Initialize(SimpleWhisperInviteMenu, menuInit, "MENU")
-    ToggleDropDownMenu(1, nil, SimpleWhisperInviteMenu, "cursor", 0, 0)
-end
 
         btn:SetScript("OnMouseUp", function()
     local origName = btn.text and btn.text:GetText() or ""
@@ -452,11 +449,10 @@ end
             DEFAULT_CHAT_FRAME.editBox:HighlightText()
         end
     end
-    btn.lastClickTime = GetTime()
 end)
         
         btn:SetScript("OnEnter", function()
-            ShowChatFor(normSender, false)
+            ShowChatFor(normSender)
         end)
         btn:SetScript("OnLeave", HideChatTooltip)
 
