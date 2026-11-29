@@ -140,7 +140,7 @@ function lib:PLAYER_AURAS_CHANGED()
 	if GetNumRaidMembers() > 0 then
 		local u
 		for i=1,GetNumRaidMembers() do
-			if UnitIsUnit("raid"..i, "player") then u = "raid"..i end
+			if UnitIsUnit("raid"..i, "player") then u = "raid"..i break end
 		end
 		self:AuraScan(u)
 	end

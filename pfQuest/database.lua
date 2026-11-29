@@ -228,8 +228,9 @@ pfDatabase.itemlist:SetScript("OnUpdate", function()
 
   -- fill new item db with equipped items
   for i=1,19 do
-    if GetInventoryItemLink("player", i) then
-      local _, _, link = string.find(GetInventoryItemLink("player", i), "(item:%d+:%d+:%d+:%d+)");
+    local invlink = GetInventoryItemLink("player", i)
+    if invlink then
+      local _, _, link = string.find(invlink, "(item:%d+:%d+:%d+:%d+)");
       local item = GetItemInfo(link)
       if item then this.db[item] = true end
     end
@@ -595,15 +596,16 @@ end
 function pfDatabase:GetIDByName(name, db, partial, server)
   if not pfDB[db] then return nil end
   local ret = {}
+  local lname = name and strlower(name)
 
   for id, loc in pairs(pfDB[db]["loc"]) do
     if db == "quests" then loc = loc["T"] end
 
     local custom = server and pfQuest_server[db] and pfQuest_server[db][id] or not server
     if loc and name then
-      if partial == true and strfind(strlower(loc), strlower(name), 1, true) and custom then
+      if partial == true and strfind(strlower(loc), lname, 1, true) and custom then
         ret[id] = loc
-      elseif partial == "LOWER" and strlower(loc) == strlower(name) and custom then
+      elseif partial == "LOWER" and strlower(loc) == lname and custom then
         ret[id] = loc
       elseif loc == name and custom then
         ret[id] = loc
@@ -1560,7 +1562,7 @@ end
 -- Try to guess the quest ID based on the questlog ID
 -- Returns possible quest IDs
 function pfDatabase:GetQuestIDs(qid)
-  local safe_title = compat.GetQuestLogTitle(qid)
+  local safe_title, safe_level, _, safe_header = compat.GetQuestLogTitle(qid)
   local safe_quest_id = pfQuest and pfQuest.TurtleSafeQuestID and pfQuest:TurtleSafeQuestID(nil, safe_title)
   if safe_quest_id then
     return { [1] = safe_quest_id }
@@ -1590,10 +1592,24 @@ function pfDatabase:GetQuestIDs(qid)
     end
   end
 
+  -- fast path: quests resolved without objective/description text
+  -- matching depend only on title and level (race/class are static
+  -- for the session, locale tables are final once localized), so a
+  -- previous exact result can be reused without re-selecting the log
+  -- entry and re-reading its quest text.
+  if safe_header or not safe_title then return end
+  local fastkey = safe_title .. ":" .. (safe_level or "")
+  if pfDatabase.localized then
+    pfQuest_questid_fast = pfQuest_questid_fast or {}
+    if pfQuest_questid_fast[fastkey] then
+      return pfQuest_questid_fast[fastkey]
+    end
+  end
+
   local oldID = GetQuestLogSelection()
   SelectQuestLogEntry(qid)
   local text, objective = GetQuestLogQuestText()
-  local title, level, _, header = compat.GetQuestLogTitle(qid)
+  local title, level, header = safe_title, safe_level, safe_header
   SelectQuestLogEntry(oldID)
 
   if header or not title then return end
@@ -1659,6 +1675,8 @@ function pfDatabase:GetQuestIDs(qid)
       else
         -- flag quest as unknown and return
         pfQuest_questcache[identifier] = { title }
+        pfQuest_questid_fast = pfQuest_questid_fast or {}
+        pfQuest_questid_fast[fastkey] = pfQuest_questcache[identifier]
         return pfQuest_questcache[identifier]
       end
     else
@@ -1707,6 +1725,14 @@ function pfDatabase:GetQuestIDs(qid)
 
   -- cache for next time
   pfQuest_questcache[identifier] = results[best]
+
+  -- cache title+level results that did not depend on the
+  -- objective/description text (see fast path above)
+  if pfDatabase.localized and tcount <= 1 and results[best] then
+    pfQuest_questid_fast = pfQuest_questid_fast or {}
+    pfQuest_questid_fast[fastkey] = results[best]
+  end
+
   return results[best]
 end
 

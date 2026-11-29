@@ -124,10 +124,11 @@ function FiveSecLib:CastSpellByName(spell, onSelf)
 	local _, _, spellName = string.find(spell, "^([^%(]+)")
 	spellName = string.lower(spellName)
 	local i = 1
-	while GetSpellName(i, BOOKTYPE_SPELL) do
+	while true do
 		local s = GetSpellName(i, BOOKTYPE_SPELL)
+		if not s then break end
 		if string.lower(s) == spellName then
-			self.Spell = GetSpellName(i, BOOKTYPE_SPELL)
+			self.Spell = s
 			FiveSecLibTip:ClearLines()
 			FiveSecLibTip:SetSpell(i, BOOKTYPE_SPELL)
 			local mana = FiveSecLibTipTextLeft2:GetText()

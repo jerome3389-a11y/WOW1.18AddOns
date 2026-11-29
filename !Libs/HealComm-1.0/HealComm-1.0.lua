@@ -1162,12 +1162,20 @@ function HealComm:GetBuffSpellPower()
 	local Spellpower = 0
 	local healmod = 1
 	for i=1, 32 do
-		local buffTexture, buffApplications = UnitBuff("player", i)
+		local buffTexture, buffApplications, buffSpellID = UnitBuff("player", i)
 		if not buffTexture then
 			return Spellpower, healmod
 		end
-		healcommTip:SetUnitBuff("player", i)
-		local buffName = healcommTipTextLeft1:GetText()
+		-- Fast path (SuperWoW): aura name straight from the spell ID, no tooltip work.
+		-- Falls back to the tooltip when there is no spell ID (or no SuperWoW).
+		local buffName
+		if buffSpellID and SpellInfo then
+			buffName = SpellInfo(buffSpellID)
+		end
+		if not buffName then
+			healcommTip:SetUnitBuff("player", i)
+			buffName = healcommTipTextLeft1:GetText()
+		end
 		if self.Buffs[buffName] and self.Buffs[buffName].icon == buffTexture then
 			Spellpower = (self.Buffs[buffName].amount * buffApplications) + Spellpower
 			healmod = (self.Buffs[buffName].mod * buffApplications) + healmod
@@ -1182,19 +1190,38 @@ function HealComm:GetUnitSpellPower(unit, spell)
 	local buffTexture, buffApplications
 	local debuffTexture, debuffApplications
 	local buffName
+	-- Target visibility cannot change mid-scan; check it once, not per buff slot.
+	local useTarget = UnitIsVisible(unit) and UnitIsConnected(unit) and UnitCanAssist("player", unit)
 	for i=1, 32 do
-		if UnitIsVisible(unit) and UnitIsConnected(unit) and UnitCanAssist("player", unit) then
-			buffTexture, buffApplications = UnitBuff(unit, i)
-			healcommTip:SetUnitBuff(unit, i)
+		local buffSpellID
+		if useTarget then
+			buffTexture, buffApplications, buffSpellID = UnitBuff(unit, i)
 		else
-			buffTexture, buffApplications = UnitBuff("player", i)
-			healcommTip:SetUnitBuff("player", i)
+			buffTexture, buffApplications, buffSpellID = UnitBuff("player", i)
 		end
 		if not buffTexture then
 			break
 		end
-		buffName = healcommTipTextLeft1:GetText()
+		-- Fast path (SuperWoW): aura name straight from the spell ID, no tooltip work.
+		buffName = nil
+		if buffSpellID and SpellInfo then
+			buffName = SpellInfo(buffSpellID)
+		end
+		if not buffName then
+			if useTarget then
+				healcommTip:SetUnitBuff(unit, i)
+			else
+				healcommTip:SetUnitBuff("player", i)
+			end
+			buffName = healcommTipTextLeft1:GetText()
+		end
 		if buffName == L["Blessing of Light"] then
+			-- Only this buff needs the tooltip: its +healing numbers live on line 2.
+			if useTarget then
+				healcommTip:SetUnitBuff(unit, i)
+			else
+				healcommTip:SetUnitBuff("player", i)
+			end
 			local HLBonus, FoLBonus = strmatch(healcommTipTextLeft2:GetText(),"(%d+).-(%d+)")
 			if (spell == L["Flash of Light"]) then
 				targetpower = FoLBonus *1.5/3.5 + targetpower
@@ -1208,17 +1235,28 @@ function HealComm:GetUnitSpellPower(unit, spell)
 		end
 	end
 	for i=1, 16 do
-		if UnitIsVisible(unit) and UnitIsConnected(unit) and UnitCanAssist("player", unit) then
-			debuffTexture, debuffApplications = UnitDebuff(unit, i)
-			healcommTip:SetUnitDebuff(unit, i)
+		local debuffSpellID
+		if useTarget then
+			debuffTexture, debuffApplications, _, debuffSpellID = UnitDebuff(unit, i)
 		else
-			debuffTexture, debuffApplications = UnitDebuff("player", i)
-			healcommTip:SetUnitDebuff("player", i)
+			debuffTexture, debuffApplications, _, debuffSpellID = UnitDebuff("player", i)
 		end
 		if not debuffTexture then
 			break
 		end
-		local debuffName = healcommTipTextLeft1:GetText()
+		-- Fast path (SuperWoW): aura name straight from the spell ID, no tooltip work.
+		local debuffName
+		if debuffSpellID and SpellInfo then
+			debuffName = SpellInfo(debuffSpellID)
+		end
+		if not debuffName then
+			if useTarget then
+				healcommTip:SetUnitDebuff(unit, i)
+			else
+				healcommTip:SetUnitDebuff("player", i)
+			end
+			debuffName = healcommTipTextLeft1:GetText()
+		end
 		if self.Debuffs[debuffName] then
 			targetpower = (self.Debuffs[debuffName].amount * debuffApplications) + targetpower
 			targetmod = (1-(self.Debuffs[debuffName].mod * debuffApplications)) * targetmod
