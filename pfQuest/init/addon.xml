@@ -8,6 +8,7 @@
   <Include file="..\database.lua"/>
   <Include file="..\icons.lua"/>
   <Include file="..\map.lua"/>
+  <Include file="..\livedata.lua"/>
   <Include file="..\quest.lua"/>
   <Include file="..\route.lua"/>
   <Include file="..\tracker.lua"/>

@@ -3,7 +3,7 @@
 ## Notes: 任务助手：地图与小地图显示任务目标、NPC 与物品位置，带任务追踪器与路线规划，命令 /pfquest 打开设置，/db 查询数据库。依赖：无（可选 pfUI）。
 ## Author: Shagu, Wind, Sunelegy, 呲不鸟
 ## Version: 7.0.1
-## SavedVariables: pfQuest_questcache
+## SavedVariables: pfQuest_questcache, pfQuest_LiveData
 ## SavedVariablesPerCharacter: pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server
 ## OptionalDeps: pfUI
 ## Title-zhCN: |cff33ffcc[任务]|cffffffffpfQuest|cffff1450[4.17]
