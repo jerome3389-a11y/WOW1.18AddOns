@@ -137,6 +137,10 @@ hooksecurefunc("CastSpellByName", function(spell)
 	S_icon = third(GetSpellInfo(spellName))
 end)
 
+-- 交易技能图标：技能列表只在数量变化时重建，不再每次施法都全扫 GetNumTradeSkills。
+local S_CastBar_TradeSkillIcons = {}
+local S_CastBar_TradeSkillCount = -1
+
 --hook CastingBarFrame_OnEvent事件
 hooksecurefunc("CastingBarFrame_OnEvent", function()
 	local GetFocus_Frame, Clique_spellname, Clique_spellrank = GetMouseFocus() and GetMouseFocus():GetName() or "", nil
@@ -145,12 +149,16 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		InCasting_SpellName = arg1
 		
 		if TradeSkillFrame then
-			for i=1, GetNumTradeSkills(), 1 do
-				local skillName = GetTradeSkillInfo(i)
-				if skillName == arg1 then
-					S_icon = GetTradeSkillIcon(i)
+			local numTradeSkills = GetNumTradeSkills()
+			if numTradeSkills ~= S_CastBar_TradeSkillCount then
+				S_CastBar_TradeSkillCount = numTradeSkills
+				S_CastBar_TradeSkillIcons = {}
+				for i = 1, numTradeSkills do
+					local skillName = GetTradeSkillInfo(i)
+					if skillName then S_CastBar_TradeSkillIcons[skillName] = GetTradeSkillIcon(i) end
 				end
 			end
+			if S_CastBar_TradeSkillIcons[arg1] then S_icon = S_CastBar_TradeSkillIcons[arg1] end
 		end
 
 		if (SpellBookFrame and string.find(GetFocus_Frame, "SpellButton")) or arg1 == ATTACK then
@@ -300,10 +308,12 @@ hooksecurefunc("CastingBarFrame_OnUpdate", function()
 		CastingBarFrameStatusBar:SetStatusBarColor(1, 0, 0)
 	end
 		
-	--施法条计时
+	--施法条计时（文字没变不重设：原来每帧都 SetText，"%.1fs" 大多数帧都相同）
 	if ( CastingBarFrame.casting ) then
-		CastingBarText:SetText((InCasting_SpellName or "").." "..CastingBarTime_toString(CastingBarFrame.maxValue))
+		local newText = (InCasting_SpellName or "").." "..CastingBarTime_toString(CastingBarFrame.maxValue)
+		if CastingBarText:GetText() ~= newText then CastingBarText:SetText(newText) end
 	elseif ( CastingBarFrame.channeling ) then
-		CastingBarText:SetText((InCasting_SpellName or "").." "..CastingBarTime_toString(CastingBarFrame.endTime))
+		local newText = (InCasting_SpellName or "").." "..CastingBarTime_toString(CastingBarFrame.endTime)
+		if CastingBarText:GetText() ~= newText then CastingBarText:SetText(newText) end
 	end
 end)
