@@ -665,7 +665,7 @@ function BigWigsBars:BigWigs_StartBar(module, text, time, icon, otherc, c1, c2, 
 		groupId = module:GetBarGroupId(text)
 	end
 
-	self:RegisterCandyBar(id, time, text, icon, c1, c2, c3, c4, c5, c6, c8, c9, c10)
+	self:RegisterCandyBar(id, time, text, icon, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10)
 	self:RegisterCandyBarWithGroup(id, groupId)
 	self:SetCandyBarTexture(id, surface:Fetch(self.db.profile.texture))
 
