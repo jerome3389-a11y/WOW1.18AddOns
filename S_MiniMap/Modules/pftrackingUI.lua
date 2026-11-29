@@ -203,10 +203,10 @@ end
 
   function tracking:PlayerIsDruidInCatForm(playerClass)
     if playerClass == "DRUID" then
-      for i = 0, 31 do
-        local texture = GetPlayerBuffTexture(i)
-        if not texture then break end
-        if strfind(texture, "Ability_Druid_CatForm") then
+      local form = GetShapeshiftForm()
+      if form and form > 0 then
+        local texture = GetShapeshiftFormInfo(form)
+        if texture and strfind(texture, "CatForm") then
           return true
         end
       end
