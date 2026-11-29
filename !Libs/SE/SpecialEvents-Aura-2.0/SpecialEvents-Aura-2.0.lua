@@ -218,29 +218,67 @@ function lib:AuraScan(targ)
 	local newd, newb = acquire(), acquire()
 	
 	if t == "player" then
-		for i=0,(maxbuffs-1) do
-			local bidx = GetPlayerBuff(i, "HELPFUL")
-			if bidx and bidx ~= -1 then
-				gratuity:SetPlayerBuff(bidx)
-				local txt = gratuity:GetLine(1)
-				if txt then newb[txt] = i end
+		if SpellInfo then
+			-- SuperWoW fast path: spell IDs straight from UnitBuff/UnitDebuff,
+			-- SpellInfo turns them into names, zero tooltip work. Per-slot
+			-- tooltip fallback when an aura has no spell ID or SpellInfo
+			-- returns no name, so the recorded tables match the tooltip
+			-- scan exactly. Stored indices stay 0-based, as GetPlayerBuff
+			-- produced them (UnitBuff slot i == GetPlayerBuff slot i - 1).
+			for i=1,maxbuffs do
+				local texture, _, spellID = UnitBuff("player", i)
+				if texture then
+					local txt
+					if spellID then txt = SpellInfo(spellID) end
+					if not txt then
+						gratuity:SetUnitBuff("player", i)
+						txt = gratuity:GetLine(1)
+					end
+					if txt then newb[txt] = i - 1 end
+				end
 			end
-		end
-		
-		for i=0,(maxdebuffs-1) do
-			local didx = GetPlayerBuff(i, "HARMFUL")
-			if didx and didx ~= -1 then
-				gratuity:SetPlayerBuff(didx)
-				local txt, txtr = gratuity:GetLine(1)
-				
-				local apps = GetPlayerBuffApplications(didx)
-				local texture = GetPlayerBuffTexture(didx)
-				local dbtype = GetPlayerBuffDispelType(didx)
-				
-				if txt then
-					local txtindex = txt
-					if texture then txtindex = txtindex..texture end
-					newd[txtindex] = acquire(i, txt, apps, dbtype, texture)
+			
+			for i=1,maxdebuffs do
+				local texture, apps, dbtype, spellID = UnitDebuff("player", i)
+				if texture then
+					local txt
+					if spellID then txt = SpellInfo(spellID) end
+					if not txt then
+						gratuity:SetUnitDebuff("player", i)
+						txt = gratuity:GetLine(1)
+					end
+					if txt then
+						local txtindex = txt .. texture
+						newd[txtindex] = acquire(i - 1, txt, apps, dbtype, texture)
+					end
+				end
+			end
+		else
+			-- Fallback (no SuperWoW): original GetPlayerBuff tooltip scan.
+			for i=0,(maxbuffs-1) do
+				local bidx = GetPlayerBuff(i, "HELPFUL")
+				if bidx and bidx ~= -1 then
+					gratuity:SetPlayerBuff(bidx)
+					local txt = gratuity:GetLine(1)
+					if txt then newb[txt] = i end
+				end
+			end
+			
+			for i=0,(maxdebuffs-1) do
+				local didx = GetPlayerBuff(i, "HARMFUL")
+				if didx and didx ~= -1 then
+					gratuity:SetPlayerBuff(didx)
+					local txt, txtr = gratuity:GetLine(1)
+					
+					local apps = GetPlayerBuffApplications(didx)
+					local texture = GetPlayerBuffTexture(didx)
+					local dbtype = GetPlayerBuffDispelType(didx)
+					
+					if txt then
+						local txtindex = txt
+						if texture then txtindex = txtindex..texture end
+						newd[txtindex] = acquire(i, txt, apps, dbtype, texture)
+					end
 				end
 			end
 		end
