@@ -6,6 +6,8 @@ assert(Automaton, "Automaton not found!")
 
 local L = AceLibrary("AceLocale-2.2"):new("Automaton_ProcDoc")
 local compost = AceLibrary("Compost-2.0")
+-- 本地化法术名（Babble-Spell-2.2；无此库时回退英文名）
+local BS = AceLibrary:HasInstance("Babble-Spell-2.2") and AceLibrary("Babble-Spell-2.2")
 
 ----------------------------
 --      Localization      --
@@ -437,11 +439,37 @@ local function FindSpellBookIndexByName(spellName)
     return nil
 end
 
+-- 取匹配动作槽用的贴图：优先用游戏真实贴图（nampower GetSpellIdForName +
+-- SuperWoW SpellInfo 第 3 返回值；SCRIPTS.md 有 GetSpellIdForName 文档，
+-- 返回法术书中最高等级 ID，未找到返回 0），任一函数不存在或查不到时
+-- 回退到 ACTION_PROCS 表里的硬编码贴图。Babble 本地化名先试（法术书里
+-- 是本地化名），再试英文名（nampower 也可能按 DBC 英文名匹配）。
+local function GetProcTexture(actionProc)
+    local spellName = actionProc.spellName
+    if spellName and GetSpellIdForName and SpellInfo then
+        local names = {}
+        if BS and BS[spellName] then
+            names[1] = BS[spellName]
+        end
+        names[#names + 1] = spellName
+        for _, name in ipairs(names) do
+            local spellId = GetSpellIdForName(name)
+            if spellId and spellId > 0 then
+                local _, _, tex = SpellInfo(spellId)
+                if tex and tex ~= "" then
+                    return tex
+                end
+            end
+        end
+    end
+    return actionProc.texture or ""
+end
+
 -- 动作栏查找 (slot cached per spell; validated with one GetActionTexture call,
 -- full 120-slot scan only when the cached slot no longer holds the texture)
 local function FindActionSlotAndCheck(actionProc)
     local spellName = actionProc.spellName or "UnknownSpell"
-    local texPath   = actionProc.texture or ""
+    local texPath   = GetProcTexture(actionProc)
     if texPath == "" then return end
     local lowerWanted = string.lower(texPath)
 
@@ -568,7 +596,10 @@ function Automaton_ProcDoc:UNIT_SPELLCAST_SUCCEEDED()
     local actionProcs = ACTION_PROCS[playerClass] or {}
     
     for _, actionProc in ipairs(actionProcs) do
-        if arg1 == "player" and (arg2 == actionProc.spellName) then
+        -- arg2 是客户端本地化法术名：先比 Babble 本地化名，Babble 无此法术
+        -- 或无此库时回退英文名（与原来行为一致）。
+        local localizedName = BS and BS[actionProc.spellName]
+        if arg1 == "player" and arg2 == (localizedName or actionProc.spellName) then
             self:HideActionProcAlert(actionProc)
         end
     end

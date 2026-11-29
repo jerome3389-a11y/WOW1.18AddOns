@@ -54,13 +54,10 @@ end
 ------------------------------
 --      Event Handlers      --
 ------------------------------
+-- 直接取消小退倒计时（原版 API，只取消本次小退；旧写法逐个点所有弹窗的
+-- Button1，可能误确认别的弹窗）。
 local function CloseCamping()
-	for i = 1, STATICPOPUP_NUMDIALOGS do
-		local KeepOnlineFrame = getglobal("StaticPopup"..i)
-		if KeepOnlineFrame:IsVisible() then
-			getglobal("StaticPopup"..i.."Button1"):Click()
-		end
-	end
+	CancelLogout()
 end
 
 function KeepOnline:PLAYER_CAMPING()
