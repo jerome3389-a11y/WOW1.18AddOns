@@ -5,7 +5,16 @@ assert(Automaton, "Automaton not found!")
 ------------------------------
 
 local L = AceLibrary("AceLocale-2.2"):new("Automaton_Summon")
+local abacus = AceLibrary:HasInstance("Abacus-2.0") and AceLibrary("Abacus-2.0")
 local seconds
+
+local function FormatDuration(sec)
+	if abacus then
+		return abacus:FormatDurationExtended(sec):lower()
+	else
+		return sec .. "s"
+	end
+end
 
 ----------------------------
 --      Localization      --
@@ -161,7 +170,7 @@ end
 
 function Automaton_Summon:LeaveCombat()
 	seconds = Automaton_Summon.db.profile.combatDelayTime
-	self:Spam(L["Left combat. Accepting summon in %s..."]:format(abacus:FormatDurationExtended(seconds):lower()))
+	self:Spam(L["Left combat. Accepting summon in %s..."]:format(FormatDuration(seconds)))
 	self:ScheduleEvent("Automaton_SummonAccept", self.Confirm, seconds, self)
 	if self:IsEventRegistered("PLAYER_REGEN_ENABLED") then
 		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
@@ -181,7 +190,7 @@ end
 function Automaton_Summon:CONFIRM_SUMMON()
 	if Automaton_Summon.db.profile.delay and not self:IsEventScheduled("Automaton_SummonAccept") then
 		seconds = Automaton_Summon.db.profile.delayTime
-		self:Spam(L["Accepting summon in %s..."]:format(abacus:FormatDurationExtended(seconds):lower()))
+		self:Spam(L["Accepting summon in %s..."]:format(FormatDuration(seconds)))
 		self:ScheduleEvent("Automaton_SummonAccept", self.Confirm, seconds, self)
 	elseif not self:IsEventScheduled("Automaton_SummonAccept") then
 		self:Spam(L["Accepting summon..."])
