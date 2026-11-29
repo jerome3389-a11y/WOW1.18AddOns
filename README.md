@@ -127,7 +127,7 @@ local hasNampower = QueueSpellByName ~= nil
 
 `!Libs` 是所有库的集合（Ace2、Babble、Gratuity、Dewdrop、Tablet、SpecialEvents 等），名字带 `!` 所以最先加载。凡是用 `AceLibrary(...)` 的插件都必须直接或间接依赖它：
 
-- 直接依赖：`Attackbar`、`AuldLangSyne`、`Buffalo`、`BuyEmAll`、`diminfo`、`LootFilter`、`OneBag`、`S_ActionCount`、`S_AlreadyKnown`、`S_AutoDruidShape`、`S_CastBar`、`S_EasyWeaponBuff`、`S_ItemTip`、`S_MiniMap`、`S_WorldMap`、`TankBuddyEnh`、`XLoot`、`oGlow`、`LockPort`（2026-11-28 补上，之前没声明）
+- 直接依赖：`Attackbar`、`AuldLangSyne`、`Buffalo`、`BuyEmAll`、`diminfo`、`LootFilter`、`OneBag`、`S_ActionCount`、`S_AlreadyKnown`、`S_AutoDruidShape`、`S_CastBar`、`S_EasyWeaponBuff`、`S_ItemTip`、`S_MiniMap`、`S_WorldMap`、`TankBuddyEnh`、`XLoot`、`oGlow`、`LockPort`（2026-11-28 补上，之前没声明）、`NotGrid`
 - 间接依赖：`OneBank`、`OneRing`、`OneView` 依赖 `OneBag`，`OneBag` 依赖 `!Libs`，所以能用
 
 `IsBuffActive` 也合进 `!Libs` 了（见下）。
@@ -165,9 +165,9 @@ local hasNampower = QueueSpellByName ~= nil
 
 DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容写法”）：
 
-- 调 `UnitXP`（精确距离/视线）：`TargetDistance`、`MobInfo2`、`Automatonex`（经验条）、`GTCT`、`pfQuest`
+- 调 `UnitXP`（精确距离/视线）：`TargetDistance`、`MobInfo2`、`Automatonex`（经验条）、`GTCT`、`pfQuest`、`NotGrid`（距离淡出）
 - 调 Nampower：`nampowersettings`（设置面板）、`diminfo`（只显示加载状态）
-- 调 SuperWoW：`Automatonex`（自动拾取等）、`FocusFrame_TargetCastbar`（目标施法条）、`SuperAPI`（给其他插件用的钩子层，本身不直接调别的插件）
+- 调 SuperWoW：`Automatonex`（自动拾取等）、`FocusFrame_TargetCastbar`（目标施法条）、`SuperAPI`（给其他插件用的钩子层，本身不直接调别的插件）、`NotGrid`（增益/减益名）
 - `SuperAPI` 不被任何插件直接调用：它靠钩子改原版函数，其他插件间接受益。
 
 ## 插件修复记录
@@ -223,6 +223,7 @@ DLL 不是插件，`.toc` 里不用声明，但调用前要判空（见“兼容
 | MobInfo2_Browser | 浏览和搜索 MobInfo2 记录的怪物数据库：按名字、掉落、地点查怪；命令 /mi2b。依赖：MobInfo2；可选：MetaMap。 | — | — | 未动（依赖 MobInfo2） |
 | ModernMapMarkers | 世界地图上标出副本、团本、世界首领、飞艇、船和地铁的位置和信息，点击副本图标可链接掉落插件；命令 /mmm 打开设置。依赖（可选）：Atlas、AtlasQuest。 | — | — | 未动 |
 | MovableFrames | 让默认界面窗口可以拖动：人物、背包、技能书、天赋、任务日志、邮箱、银行、商人等，拖到顺手的位置，位置会自动保存；命令 /mf。依赖：无。 | — | — | 未动 |
+| NotGrid | 团队/小队血条框架：40 人团队、4 人小队与宠物框，血量/能量条、治疗预估、8 个增益/减益追踪图标、低蓝与仇恨报警、距离淡出、团队标记与队长标志；命令 /notgrid、/ng、/ngcast。依赖：!Libs；可选依赖：Clique、LazySpell。 | 萨满颜色开关写错键（默认 `usetbcshamancolor`，代码与菜单用 `useshamancolor`），统一成 `usetbcshamancolor`；toc：Interface 11200→11800，补 Dependencies: !Libs、OptionalDeps: Clique, LazySpell | 增益/减益名改 spellID→SpellInfo（提示框作回退）；距离改 UnitXP 精确距离（原 CheckInteractDistance/40 码法术/地图距离作回退） | 已完成 |
 | OmniCC | 动作条、背包里的技能和物品图标上直接显示冷却剩余秒数，不用等提示，扫一眼就知道哪个好了；命令 /omnicc 打开设置。依赖：无。 | LoadVariables 有守卫（不是明确 bug）；三处 `"!OmniCC"` 改 `"OmniCC"`（ADDON_LOADED 的 arg1 永远是文件夹名 OmniCC，原写法使全新安装时 LoadVariables 永不执行） | — | 已完成 |
 | OneBag | 把身上所有背包整合到一个窗口显示，支持按分类整理背包；OneBank、OneRing、OneView 共用它的 OneCore 框架和界面规则。依赖：!Libs；可选依赖：LootFilter、MrPlow | SortBags：select(3, GetNetStats()) 改解包；MoveWithDelay/SortWithDelay 改 do-block 局部；TooltipInfo 的 mount 补 local 并进返回值；ItemSubTypeKey 错把 itemClass 当查找值改 itemSubClass；ItemInvTypeKey 补 itemClass；Item() 的 GetItemInfo 加 quality=nil 守卫；OneCore SetBorderColor 改 for k=0,5（灰色物品边框恢复） | — | 已完成 |
 | OneBank | 把银行背包整合到一个窗口显示，按需加载，打开银行自动弹出，关银行自动收起；与 OneBag 共用同一套界面和整理规则，银行里的包也能整理。依赖：OneBag、!Libs | — | — | 未动（依赖 OneBag） |
