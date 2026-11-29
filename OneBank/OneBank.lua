@@ -137,6 +137,7 @@ function OneBank:OnUpdate()
     end
     
     if self.bagPurchased then
+        self.bagPurchased = false
         self:UpdateBagSlotStatus()
     end
 end
