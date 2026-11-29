@@ -285,6 +285,11 @@ end
 local preabar_csbn = CastSpellByName
 local function abar_csbn(pass, onSelf)
     preabar_csbn(pass, onSelf)
+    -- abar_spelldir only acts on Aimed Shot / Multi-Shot; skip the
+    -- 120-slot IsCurrentAction scan for every other spell.
+    local _, _, cleanName = string.find(pass or "", "(.+)%(")
+    local name = cleanName or pass
+    if name ~= "瞄准射击" and name ~= "多重射击" then return end
     for i = 1, 120 do
         if IsCurrentAction(i) then
             abar_spelldir(pass)
