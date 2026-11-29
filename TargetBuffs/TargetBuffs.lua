@@ -19,19 +19,52 @@ local function tb_parse_cmd(msg)
 	return string.lower(cmd or ""), string.lower(rest or "")
 end
 
+-- 按钮与子框体引用只查一次：原来每 0.25 秒刷新查 ~48 次按钮 + ~192 次子框体。
+local tb_groupButtons = {}
+local function tb_group_button_list(prefix)
+	local list = tb_groupButtons[prefix]
+	if not list then
+		list = {}
+		for i = 1, TB_MAX_AURAS do
+			list[i] = getglobal(prefix .. i)
+		end
+		tb_groupButtons[prefix] = list
+	end
+	return list
+end
+local tb_btnParts = {}
+local function tb_button_parts(btn)
+	local parts = tb_btnParts[btn]
+	if not parts then
+		local name = btn:GetName()
+		parts = {
+			icon = getglobal(name .. "Icon"),
+			count = getglobal(name .. "Count"),
+			border = getglobal(name .. "Border"),
+			timerTxt = getglobal(name .. "Timer"),
+		}
+		tb_btnParts[btn] = parts
+	end
+	return parts
+end
+
 local function tb_hide_group(prefix)
+	local buttons = tb_group_button_list(prefix)
 	for i = 1, TB_MAX_AURAS do
-		local btn = getglobal(prefix .. i)
+		local btn = buttons[i]
 		if btn then
 			btn:Hide()
 		end
 	end
 end
 
-local tb_nativeHidden = false
+local tb_nativeBuffsHidden = false
+local tb_nativeDebuffsHidden = false
 
 -- 隐藏暴雪原生目标框体自带的 5 个 Buff 槽位
 local function tb_hide_native_target_buffs()
+	if tb_nativeBuffsHidden then return end
+	tb_nativeBuffsHidden = true
 	for i = 1, 5 do
 		local nativeBuff = getglobal("TargetFrameBuff" .. i)
 		if nativeBuff then
@@ -40,12 +73,13 @@ local function tb_hide_native_target_buffs()
 			nativeBuff:SetAlpha(0)
 		end
 	end
-	tb_nativeHidden = true
 end
 
 -- 隐藏暴雪原生目标框体自带的 16 个 Debuff 槽位（本插件自己显示减益 + 倒计时，
 -- 原生槽位留着会重复显示；关掉本插件时由 tb_restore_native_target_auras 恢复）
 local function tb_hide_native_target_debuffs()
+	if tb_nativeDebuffsHidden then return end
+	tb_nativeDebuffsHidden = true
 	for i = 1, 16 do
 		local nativeDebuff = getglobal("TargetFrameDebuff" .. i)
 		if nativeDebuff then
@@ -54,13 +88,13 @@ local function tb_hide_native_target_debuffs()
 			nativeDebuff:SetAlpha(0)
 		end
 	end
-	tb_nativeHidden = true
 end
 
 -- 恢复暴雪原生目标框体 Buff/Debuff 槽位（/tb off 或无目标时调用）
 local function tb_restore_native_target_auras()
-	if not tb_nativeHidden then return end
-	tb_nativeHidden = false
+	if not tb_nativeBuffsHidden and not tb_nativeDebuffsHidden then return end
+	tb_nativeBuffsHidden = false
+	tb_nativeDebuffsHidden = false
 	for i = 1, 5 do
 		local nativeBuff = getglobal("TargetFrameBuff" .. i)
 		if nativeBuff then
@@ -79,6 +113,7 @@ local function tb_restore_native_target_auras()
 end
 
 -- 根据目标是否为怪物/敌方强制设置扩展框体位置
+local tb_lastAnchorPos = nil
 local function tb_update_anchor_pos()
 	if not TargetAuraExtFrame or not TargetFrame then return end
 	if not UnitExists("target") then return end
@@ -87,6 +122,8 @@ local function tb_update_anchor_pos()
 	local isFriend = UnitIsFriend("player", "target")
 	local pos = (not isPlayer and not isFriend) and TB_POS_HOSTILE_MOB or TB_POS_PLAYER_OR_FRIEND
 
+	if tb_lastAnchorPos == pos then return end
+	tb_lastAnchorPos = pos
 	TargetAuraExtFrame:ClearAllPoints()
 	TargetAuraExtFrame:SetPoint("TOPLEFT", TargetFrame, "TOPLEFT", pos.x, pos.y)
 end
@@ -442,8 +479,9 @@ function TB_RefreshTargetAuras()
 
 	-- 刷新最多 24 个目标 Buff（每行 6 个，共 4 行）+ 自带倒计时
 	local seenBuffs = {}
+	local buffButtons = tb_group_button_list("TargetAuraBuff")
 	for i = 1, TB_MAX_AURAS do
-		local btn = getglobal("TargetAuraBuff" .. i)
+		local btn = buffButtons[i]
 		if btn then
 			btn.auraType = "BUFF"
 			if i > TB_NumShownBuffs then
@@ -454,10 +492,8 @@ function TB_RefreshTargetAuras()
 					local key = spellID or tex
 					seenBuffs[key] = true
 					local rem = tb_track_aura(tb_buffTimers, key, i, false, spellID, now, isPlayerTarget)
-					local icon = getglobal(btn:GetName() .. "Icon")
-					local count = getglobal(btn:GetName() .. "Count")
-					local border = getglobal(btn:GetName() .. "Border")
-					local timerTxt = getglobal(btn:GetName() .. "Timer")
+					local parts = tb_button_parts(btn)
+					local icon, count, border, timerTxt = parts.icon, parts.count, parts.border, parts.timerTxt
 					if icon then icon:SetTexture(tex) end
 					if border then border:Hide() end
 					if timerTxt then
@@ -489,8 +525,9 @@ function TB_RefreshTargetAuras()
 
 	-- 刷新最多 24 个目标 Debuff（每行 6 个，共 4 行）+ 自带倒计时
 	local seenDebuffs = {}
+	local debuffButtons = tb_group_button_list("TargetAuraDebuff")
 	for i = 1, TB_MAX_AURAS do
-		local btn = getglobal("TargetAuraDebuff" .. i)
+		local btn = debuffButtons[i]
 		if btn then
 			btn.auraType = "DEBUFF"
 			if i > TB_NumShownDebuffs then
@@ -501,10 +538,8 @@ function TB_RefreshTargetAuras()
 					local key = spellID or tex
 					seenDebuffs[key] = true
 					local rem = tb_track_aura(tb_debuffTimers, key, i, true, spellID, now, isPlayerTarget)
-					local icon = getglobal(btn:GetName() .. "Icon")
-					local count = getglobal(btn:GetName() .. "Count")
-					local border = getglobal(btn:GetName() .. "Border")
-					local timerTxt = getglobal(btn:GetName() .. "Timer")
+					local parts = tb_button_parts(btn)
+					local icon, count, border, timerTxt = parts.icon, parts.count, parts.border, parts.timerTxt
 					if icon then icon:SetTexture(tex) end
 					if border then
 						if debuffType == "Magic" then
