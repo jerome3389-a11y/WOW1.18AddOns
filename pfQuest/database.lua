@@ -1602,7 +1602,24 @@ function pfDatabase:GetQuestIDs(qid)
   if pfDatabase.localized then
     pfQuest_questid_fast = pfQuest_questid_fast or {}
     if pfQuest_questid_fast[fastkey] then
-      return pfQuest_questid_fast[fastkey]
+      -- a cached title string means the quest was unknown when cached.
+      -- if the title now resolves, drop the stale fast entry and fall
+      -- through to re-run matching (the questcache entry is re-validated
+      -- below as well).
+      if type(pfQuest_questid_fast[fastkey][1]) == "string" then
+        local cached_title = pfQuest_questid_fast[fastkey][1]
+        local now_known = false
+        for id, data in pairs(pfDB["quests"]["loc"]) do
+          if quests[id] and data.T == cached_title then now_known = true break end
+        end
+        if now_known then
+          pfQuest_questid_fast[fastkey] = nil
+        else
+          return pfQuest_questid_fast[fastkey]
+        end
+      else
+        return pfQuest_questid_fast[fastkey]
+      end
     end
   end
 
