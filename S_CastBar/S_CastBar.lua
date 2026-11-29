@@ -24,7 +24,7 @@ local Clique_Click_Frame = {
 	"NotGridContainer",
 }
 
---引导法术增加跳数
+--引导法术增加跳数（表里 4 条是核实过的值，优先用；表外的引导法术从 DBC 算）
 SpellToTicks = {
     -- 术士
 	["吸取灵魂"]	= 5,
@@ -34,6 +34,25 @@ SpellToTicks = {
     -- 牧师
 	["精神鞭笞"]	= 3,
 }
+
+-- Nampower：从 DBC 算引导法术跳数（持续时间/跳间隔），算不出返回 nil
+local function S_CastBar_GetTicks(spellName)
+	if not GetSpellIdForName or not GetSpellDuration or not GetSpellRec then return nil end
+	local ok, spellId = pcall(GetSpellIdForName, spellName)
+	if not ok or not spellId or spellId == 0 then return nil end
+	local ok2, ms = pcall(GetSpellDuration, spellId)
+	if not ok2 or not ms or ms <= 0 then return nil end
+	local rec = GetSpellRec(spellId)
+	if not rec or not rec.effectAmplitude then return nil end
+	local amp = nil
+	for _, a in ipairs(rec.effectAmplitude) do
+		if a and a > 0 then amp = a break end
+	end
+	if not amp or amp <= 0 then return nil end
+	local n = math.floor(ms / amp + 0.5)
+	if n > 0 then return n end
+	return nil
+end
 		
 --图标
 CastingBarFrame.Icon = CreateFrame("Frame", nil, CastingBarFrame)
@@ -146,12 +165,9 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 			S_icon = third(GetSpellInfo(arg2))
 		end
 		
-		--引导法术增加跳数
-		if SpellToTicks[arg2] then
-			CastingBarFrameTicksSet(SpellToTicks[arg2])
-		else
-			CastingBarFrameTicksSet(0)
-		end
+		--引导法术增加跳数（表优先，表外从 DBC 算）
+		local ticks = SpellToTicks[arg2] or S_CastBar_GetTicks(arg2)
+		CastingBarFrameTicksSet(ticks or 0)
 	end
 		
 	if event == "VARIABLES_LOADED" then
