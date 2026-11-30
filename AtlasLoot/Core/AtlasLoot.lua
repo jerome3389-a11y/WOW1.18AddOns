@@ -1233,11 +1233,11 @@ function AtlasLoot_ShowItemsFrame(dataID, dataSource, boss, pFrame)
 				if ( iconData == "?" ) then
 					iconFrame:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark");
 				elseif ( iconData == "" ) then
-					local _, _, _, _, _, _, _, _, _, itemTexture1 = GetItemInfo(dataSource[dataID][i][1])
+					local _, _, _, _, _, _, _, _, itemTexture1 = GetItemInfo(dataSource[dataID][i][1])
 					iconFrame:SetTexture(itemTexture1);
 				elseif ( not isItem and spellIcon ) then
 					if ( type(iconData) == "number" ) then
-						local _, _, _, _, _, _, _, _, _, itemTexture2 = GetItemInfo(iconData)
+						local _, _, _, _, _, _, _, _, itemTexture2 = GetItemInfo(iconData)
 						iconFrame:SetTexture(itemTexture2);
 					elseif ( type(iconData) == "string" ) then
 						iconFrame:SetTexture("Interface\\Icons\\"..iconData);

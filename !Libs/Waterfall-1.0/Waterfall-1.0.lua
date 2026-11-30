@@ -2936,7 +2936,7 @@ local function DragLinkGetTexture(self)
 	if (linkInfo) then
 		if (linkInfo.itemType == "item") then
 			if (linkInfo.itemId and tonumber(linkInfo.itemId)) then
-				_,_,_,_,_,_,_,_,_,texture = GetItemInfo(tonumber(linkInfo.itemId))
+				_,_,_,_,_,_,_,_,texture = GetItemInfo(tonumber(linkInfo.itemId))
 				if (texture) then
 					return texture
 				end

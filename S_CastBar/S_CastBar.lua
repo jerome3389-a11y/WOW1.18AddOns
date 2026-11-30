@@ -1,8 +1,8 @@
 local InCasting_SpellName, S_icon = nil, false
 -- Lua 5.0 has no select(); 3rd-return helper for GetSpellInfo/GetNetStats
 local function third(a, b, c) return c end
--- 10th-return helper for GetItemInfo (itemTexture is the 10th return)
-local function tenth(a, b, c, d, e, f, g, h, i, j) return j end
+-- 9th-return helper for GetItemInfo (vanilla 1.12 returns 9 values: name, link, rarity, level, type, subType, stack, equipLoc, texture; the 10th is a TBC+ addition)
+local function ninth(a, b, c, d, e, f, g, h, i) return i end
 local dir = "Interface\\Icons\\"
 CastingBarFrame:RegisterEvent("VARIABLES_LOADED")
 
@@ -214,7 +214,7 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		-- 物品名与法术名相同，用本次施法名查 GetItemInfo 取物品图标。
 		-- 只在图标仍为空时补，绝不覆盖已有图标；按名查物品，不按法术名特判。
 		if not S_icon then
-			local itemIcon = tenth(GetItemInfo(InCasting_SpellName or GetBarText))
+			local itemIcon = ninth(GetItemInfo(InCasting_SpellName or GetBarText))
 			if itemIcon then
 				S_icon = itemIcon
 			end
