@@ -532,10 +532,36 @@ function TarDebuff(aura)
     end
 end
 
--- Fast IsBuffActive (merged from the standalone IsBuffActive addon, 2026-11-28):
--- SuperWoW path reads spell IDs directly, zero tooltip work.
--- Fallback (no SuperWoW) and weapon enchants still use auratooltip.
--- Replaces the old version that delegated to UnitHasAura (tooltip scan on every call).
+-- Fast IsBuffActive (merged from the standalone IsBuffActive addon, 2026-11-28;
+-- standalone interface restored 2026-11-30):
+-- SuperWoW path reads spell IDs directly, zero tooltip work. A slot whose
+-- spellID is missing, or whose name SpellInfo cannot resolve (totem / custom
+-- auras), falls back to a per-slot tooltip read, exactly like the original
+-- tooltip-only version and Zorlen_GiveBuffIndex. Uses its own IsBuffActiveTooltip
+-- (as the standalone did), not the shared auratooltip.
+-- unit defaults to "player"; buffname may be a name (substring match) or a
+-- spellID number; returns (true, index) on a hit, nil when absent, false when
+-- a weapon-enchant scan finds nothing.
+-- 确保兼容无 XML 定义时的隐藏 Tooltip（仅在武器附魔或无 SuperWoW 降级时使用）
+local scanTip = IsBuffActiveTooltip or CreateFrame("GameTooltip", "IsBuffActiveTooltip", nil, "GameTooltipTemplate")
+
+-- 原版逐槽提示框比对：SuperWoW 给不出 spellID，或 SpellInfo 认不出这个光环
+-- （图腾/自定义光环）时用，与单体原版的提示框扫描一致。
+local function IsBuffActiveTooltipMatch(unit, index, buffname, isDebuff)
+	scanTip:SetOwner(UIParent, "ANCHOR_NONE")
+	scanTip:ClearLines()
+	if isDebuff then
+		scanTip:SetUnitDebuff(unit, index)
+	else
+		scanTip:SetUnitBuff(unit, index)
+	end
+	local text = IsBuffActiveTooltipTextLeft1 and IsBuffActiveTooltipTextLeft1:GetText()
+	if text and string.find(text, buffname, 1, true) then
+		return true
+	end
+	return false
+end
+
 function IsBuffActive(buffname, unit)
 	if not buffname then return nil end
 	unit = unit or "player"
@@ -546,11 +572,11 @@ function IsBuffActive(buffname, unit)
 		local slotName = (lowerUnit == "mainhand") and "MainHandSlot" or "SecondaryHandSlot"
 		local slotId = GetInventorySlotInfo(slotName)
 		if not slotId then return false end
-		auratooltip:SetOwner(UIParent, "ANCHOR_NONE")
-		auratooltip:ClearLines()
-		auratooltip:SetInventoryItem("player", slotId)
-		for i = 1, auratooltip:NumLines() do
-			local line = _G["auratooltipTextLeft" .. i]
+		scanTip:SetOwner(UIParent, "ANCHOR_NONE")
+		scanTip:ClearLines()
+		scanTip:SetInventoryItem("player", slotId)
+		for i = 1, scanTip:NumLines() do
+			local line = getglobal("IsBuffActiveTooltipTextLeft" .. i)
 			local text = line and line:GetText()
 			if text and string.find(text, buffname, 1, true) then
 				return true
@@ -571,9 +597,19 @@ function IsBuffActive(buffname, unit)
 					return true, i
 				elseif not isNum then
 					local name = SpellInfo(spellID)
-					if name and string.find(name, buffname, 1, true) then
+					if name then
+						if string.find(name, buffname, 1, true) then
+							return true, i
+						end
+					elseif IsBuffActiveTooltipMatch(unit, i, buffname, false) then
+						-- SpellInfo 认不出这个光环：按原版逐槽读提示框
 						return true, i
 					end
+				end
+			elseif not isNum then
+				-- UnitBuff 没给 spellID：按原版逐槽读提示框
+				if IsBuffActiveTooltipMatch(unit, i, buffname, false) then
+					return true, i
 				end
 			end
 			i = i + 1
@@ -587,9 +623,19 @@ function IsBuffActive(buffname, unit)
 					return true, i
 				elseif not isNum then
 					local name = SpellInfo(spellID)
-					if name and string.find(name, buffname, 1, true) then
+					if name then
+						if string.find(name, buffname, 1, true) then
+							return true, i
+						end
+					elseif IsBuffActiveTooltipMatch(unit, i, buffname, true) then
+						-- SpellInfo 认不出这个光环：按原版逐槽读提示框
 						return true, i
 					end
+				end
+			elseif not isNum then
+				-- UnitDebuff 没给 spellID：按原版逐槽读提示框
+				if IsBuffActiveTooltipMatch(unit, i, buffname, true) then
+					return true, i
 				end
 			end
 			i = i + 1
@@ -598,12 +644,12 @@ function IsBuffActive(buffname, unit)
 	end
 
 	-- 3. Fallback (no SuperWoW): tooltip scan per buff.
-	auratooltip:SetOwner(UIParent, "ANCHOR_NONE")
+	scanTip:SetOwner(UIParent, "ANCHOR_NONE")
 	local i = 1
 	while UnitBuff(unit, i) do
-		auratooltip:ClearLines()
-		auratooltip:SetUnitBuff(unit, i)
-		local text = auratooltipTextLeft1 and auratooltipTextLeft1:GetText()
+		scanTip:ClearLines()
+		scanTip:SetUnitBuff(unit, i)
+		local text = IsBuffActiveTooltipTextLeft1 and IsBuffActiveTooltipTextLeft1:GetText()
 		if text and string.find(text, buffname, 1, true) then
 			return true, i
 		end
@@ -611,9 +657,9 @@ function IsBuffActive(buffname, unit)
 	end
 	i = 1
 	while UnitDebuff(unit, i) do
-		auratooltip:ClearLines()
-		auratooltip:SetUnitDebuff(unit, i)
-		local text = auratooltipTextLeft1 and auratooltipTextLeft1:GetText()
+		scanTip:ClearLines()
+		scanTip:SetUnitDebuff(unit, i)
+		local text = IsBuffActiveTooltipTextLeft1 and IsBuffActiveTooltipTextLeft1:GetText()
 		if text and string.find(text, buffname, 1, true) then
 			return true, i
 		end
