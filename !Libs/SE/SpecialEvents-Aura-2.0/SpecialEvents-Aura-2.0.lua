@@ -540,8 +540,11 @@ end
 -- tooltip-only version and Zorlen_GiveBuffIndex. Uses its own IsBuffActiveTooltip
 -- (as the standalone did), not the shared auratooltip.
 -- unit defaults to "player"; buffname may be a name (substring match) or a
--- spellID number; returns (true, index) on a hit, nil when absent, false when
--- a weapon-enchant scan finds nothing.
+-- spellID number; returns (stacks, index) on a hit: stacks is the
+-- applications count (>= 1; 1 for a single application). true only when the
+-- count is unavailable (weapon-enchant scan). nil when absent, false when
+-- a weapon-enchant scan finds nothing. A number is truthy, so `if
+-- IsBuffActive(...) then` keeps working.
 -- 确保兼容无 XML 定义时的隐藏 Tooltip（仅在武器附魔或无 SuperWoW 降级时使用）
 local scanTip = IsBuffActiveTooltip or CreateFrame("GameTooltip", "IsBuffActiveTooltip", nil, "GameTooltipTemplate")
 
@@ -590,52 +593,52 @@ function IsBuffActive(buffname, unit)
 		local isNum = (type(buffname) == "number")
 		local i = 1
 		while true do
-			local tex, _, spellID = UnitBuff(unit, i)
+			local tex, apps, spellID = UnitBuff(unit, i)
 			if not tex then break end
 			if spellID then
 				if isNum and spellID == buffname then
-					return true, i
+					return apps or true, i
 				elseif not isNum then
 					local name = SpellInfo(spellID)
 					if name then
 						if string.find(name, buffname, 1, true) then
-							return true, i
+							return apps or true, i
 						end
 					elseif IsBuffActiveTooltipMatch(unit, i, buffname, false) then
 						-- SpellInfo 认不出这个光环：按原版逐槽读提示框
-						return true, i
+						return apps or true, i
 					end
 				end
 			elseif not isNum then
 				-- UnitBuff 没给 spellID：按原版逐槽读提示框
 				if IsBuffActiveTooltipMatch(unit, i, buffname, false) then
-					return true, i
+					return apps or true, i
 				end
 			end
 			i = i + 1
 		end
 		i = 1
 		while true do
-			local tex, _, _, spellID = UnitDebuff(unit, i)
+			local tex, apps, _, spellID = UnitDebuff(unit, i)
 			if not tex then break end
 			if spellID then
 				if isNum and spellID == buffname then
-					return true, i
+					return apps or true, i
 				elseif not isNum then
 					local name = SpellInfo(spellID)
 					if name then
 						if string.find(name, buffname, 1, true) then
-							return true, i
+							return apps or true, i
 						end
 					elseif IsBuffActiveTooltipMatch(unit, i, buffname, true) then
 						-- SpellInfo 认不出这个光环：按原版逐槽读提示框
-						return true, i
+						return apps or true, i
 					end
 				end
 			elseif not isNum then
 				-- UnitDebuff 没给 spellID：按原版逐槽读提示框
 				if IsBuffActiveTooltipMatch(unit, i, buffname, true) then
-					return true, i
+					return apps or true, i
 				end
 			end
 			i = i + 1
@@ -646,22 +649,26 @@ function IsBuffActive(buffname, unit)
 	-- 3. Fallback (no SuperWoW): tooltip scan per buff.
 	scanTip:SetOwner(UIParent, "ANCHOR_NONE")
 	local i = 1
-	while UnitBuff(unit, i) do
+	while true do
+		local tex, apps = UnitBuff(unit, i)
+		if not tex then break end
 		scanTip:ClearLines()
 		scanTip:SetUnitBuff(unit, i)
 		local text = IsBuffActiveTooltipTextLeft1 and IsBuffActiveTooltipTextLeft1:GetText()
 		if text and string.find(text, buffname, 1, true) then
-			return true, i
+			return apps or true, i
 		end
 		i = i + 1
 	end
 	i = 1
-	while UnitDebuff(unit, i) do
+	while true do
+		local tex, apps = UnitDebuff(unit, i)
+		if not tex then break end
 		scanTip:ClearLines()
 		scanTip:SetUnitDebuff(unit, i)
 		local text = IsBuffActiveTooltipTextLeft1 and IsBuffActiveTooltipTextLeft1:GetText()
 		if text and string.find(text, buffname, 1, true) then
-			return true, i
+			return apps or true, i
 		end
 		i = i + 1
 	end

@@ -58,7 +58,7 @@ end
 --      Event Handlers      --
 ------------------------------
 -- 取消当前猎豹/豹群守护：现取现用，不用缓存的序号（buff 增减会使序号移位）。
--- IsBuffActive 返回 (true, i)，i 即当前序号；无 IsBuffActive 时按名扫 buff 槽。
+-- IsBuffActive 返回 (层数, i)，i 即当前序号；无 IsBuffActive 时按名扫 buff 槽。
 local function CancelTigerBuff()
     if (IsMounted) and UnitIsMounted("player") then return end
     if IsBuffActive then
