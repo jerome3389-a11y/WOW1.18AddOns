@@ -556,7 +556,7 @@ local function IsQuestGiver(unit)
   if not GetUnitField then return false end
   local ok, flags = pcall(GetUnitField, unit, "npcFlags")
   if not ok or not flags then return false end
-  return bit.band(flags, 0x2) ~= 0
+  return math.mod(flags, 4) >= 2
 end
 
 -- OnGossipShow
