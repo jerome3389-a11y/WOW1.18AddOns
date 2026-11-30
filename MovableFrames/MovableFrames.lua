@@ -187,6 +187,9 @@ local function InitializeMovableFrames()
     DEFAULT_CHAT_FRAME:AddMessage("MovableFrames 已加载 - 输入 /mf help 查看帮助")
 end
 
+-- 前置声明：ADDON_LOADED 事件处理里要调它，定义在后面
+local DelayedInitialization
+
 -- 事件处理
 local MovableFramesEventFrame = CreateFrame("Frame")
 MovableFramesEventFrame:RegisterEvent("ADDON_LOADED")
@@ -195,6 +198,10 @@ MovableFramesEventFrame:RegisterEvent("VARIABLES_LOADED")
 MovableFramesEventFrame:SetScript("OnEvent", function()
     if event == "ADDON_LOADED" and arg1 == "MovableFrames" then
         InitializeMovableFrames()
+    elseif event == "ADDON_LOADED" then
+        -- 按需加载的界面（天赋/观察/拍卖行等）在首次打开时才出现，
+        -- 2 秒定时器可能早停掉，这里靠 ADDON_LOADED 事件补做。
+        DelayedInitialization()
     elseif event == "VARIABLES_LOADED" then
         -- 在变量加载后重新应用位置
         for _, frameName in ipairs(MovableFramesList) do
@@ -213,7 +220,7 @@ MovableFramesEventFrame:SetScript("OnEvent", function()
 end)
 
 -- 延迟初始化某些界面（因为它们可能在插件加载时还不存在）
-local function DelayedInitialization()
+DelayedInitialization = function()
     local madeMovable = 0
     for _, frameName in ipairs(MovableFramesList) do
         local frame = getglobal(frameName)

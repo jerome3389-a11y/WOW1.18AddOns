@@ -11,6 +11,10 @@ local L = AceLibrary("AceLocale-2.2"):new("Automaton_Wuss")
 ----------------------------
 
 L:RegisterTranslations("enUS", function() return {
+    ["Canceling duel..."] = true,
+} end)
+
+L:RegisterTranslations("zhCN", function() return {
     ["Canceling duel..."] = "正在取消决斗...",
 } end)
 
