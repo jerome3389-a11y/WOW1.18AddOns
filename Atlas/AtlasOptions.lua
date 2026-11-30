@@ -68,16 +68,6 @@ function AtlasOptions_ClampedToggle()
 	Atlas_Refresh();
 end
 
-function AtlasOptions_CtrlToggle()
-	if (AtlasOptions.AtlasCtrl) then
-		AtlasOptions.AtlasCtrl = false;
-	else
-		AtlasOptions.AtlasCtrl = true;
-	end
-	AtlasOptions_Init();
-	Atlas_Refresh();
-end
-
 function AtlasOptions_OnLoad()
 	UIPanelWindows['AtlasOptionsFrame'] = { area = 'center', pushable = 0 };
 end

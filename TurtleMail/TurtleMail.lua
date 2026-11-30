@@ -359,7 +359,7 @@ function TurtleMail.set_cod_text()
   local text = string.sub(cod_amount, 1, string.len(cod_amount) - 1)
 
   if not m.pfui_skin_enabled then
-    local matched = string.match(text, "^(.-)%s+%S+$")
+    local _, _, matched = string.find(text, "^(.-)%s+%S+$")
     if matched then
       text = matched
     end

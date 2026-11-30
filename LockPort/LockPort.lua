@@ -29,6 +29,24 @@ local Classtoen = {
     ["paladin"] = "PALADIN",
     ["shaman"] = "SHAMAN",
     ["rogue"] = "ROGUE",
+    ["Warlock"] = "WARLOCK",
+    ["Warrior"] = "WARRIOR",
+    ["Hunter"] = "HUNTER",
+    ["Mage"] = "MAGE",
+    ["Priest"] = "PRIEST",
+    ["Druid"] = "DRUID",
+    ["Paladin"] = "PALADIN",
+    ["Shaman"] = "SHAMAN",
+    ["Rogue"] = "ROGUE",
+    ["WARLOCK"] = "WARLOCK",
+    ["WARRIOR"] = "WARRIOR",
+    ["HUNTER"] = "HUNTER",
+    ["MAGE"] = "MAGE",
+    ["PRIEST"] = "PRIEST",
+    ["DRUID"] = "DRUID",
+    ["PALADIN"] = "PALADIN",
+    ["SHAMAN"] = "SHAMAN",
+    ["ROGUE"] = "ROGUE",
 }
 Classtoen = setmetatable(Classtoen, {
     __index = function(tab, key) return _G.UNKNOWN end })
@@ -37,9 +55,7 @@ local function LockPort_Initialize()
 		LockPortOptions = {}
 	end
 	for i in LockPortOptions_DefaultSettings do
-		if LockPortOptions[i] == false then
-			LockPortOptions[i] = false
-		else
+		if LockPortOptions[i] == nil then
 			LockPortOptions[i] = LockPortOptions_DefaultSettings[i]
 		end
 	end
@@ -97,7 +113,8 @@ function LockPort_EventFrame_OnEvent()
 	elseif event == "CHAT_MSG_RAID" or event == "CHAT_MSG_RAID_LEADER" or event == "CHAT_MSG_WHISPER" or event == "CHAT_MSG_PARTY" then
 		-- if (string.find(arg1, "^123") and UnitClass("player")~=arg2) then
 
-		if string.find(arg1, format("^%s",LockPortOptions.key)) then
+		local key = LockPortOptions and LockPortOptions.key
+		if (key and key ~= "" and arg1 and string.sub(arg1, 1, string.len(key)) == key) then
 			-- DEFAULT_CHAT_FRAME:AddMessage("CHAT_MSG")
 
 			if GetNumRaidMembers() > 0 then
@@ -112,7 +129,6 @@ function LockPort_EventFrame_OnEvent()
 			-- DEFAULT_CHAT_FRAME:AddMessage("CHAT_MSG_ADDON - RSAdd : " .. arg2)
 			if not LockPort_hasValue(LockPortDB, arg2) and UnitName("player") ~= arg2 and class == "WARLOCK" then
 				table.insert(LockPortDB, arg2)
-				PlaySoundFile("Sound\\Creature\\Necromancer\\NecromancerReady1.wav")
 				LockPort_UpdateList()
 				if LockPortOptions.sound then
 					PlaySoundFile("Sound\\Creature\\Necromancer\\NecromancerReady1.wav")
@@ -166,7 +182,7 @@ function LockPort_NameListButton_OnClick(button)
 	end
 	if button == "LeftButton" and IsControlKeyDown() then
 		ToUseTab()
-		if LockPort_UnitIDDB then
+		if (LockPort_UnitIDDB and folg) then
 			for i, v in ipairs(LockPort_UnitIDDB) do
 				if v.rName == name then
 					UnitID = folg .. v.rIndex
@@ -180,7 +196,7 @@ function LockPort_NameListButton_OnClick(button)
 		end
 	elseif button == "LeftButton" and not IsControlKeyDown() then
 		ToUseTab()
-		if LockPort_UnitIDDB then
+		if (LockPort_UnitIDDB and folg) then
 			for i, v in ipairs(LockPort_UnitIDDB) do
 				if v.rName == name then
 					UnitID = folg .. v.rIndex
@@ -191,7 +207,6 @@ function LockPort_NameListButton_OnClick(button)
 				local targetcombat = UnitAffectingCombat(UnitID)
 				local shards_message
 				if not playercombat and not targetcombat then
-					count                = count - 1
 					base_message         = "正在召唤|cff00e0ff<" .. name .. ">|r"
 					base_whisper_message = "正在召唤你"
 					zone_message         = "到" .. GetZoneText()
@@ -200,6 +215,7 @@ function LockPort_NameListButton_OnClick(button)
 					message              = base_message
 					whisper_message      = base_whisper_message
 
+					TargetUnit(UnitID)
 					-- Evil Twin check
 					for i = 1, 16 do
 						local s = UnitDebuff("target", i)
@@ -209,8 +225,6 @@ function LockPort_NameListButton_OnClick(button)
 							end
 						end
 					end
-
-					TargetUnit(UnitID)
 
 					if (has_eviltwin) then
 						whisper_eviltwin_message =
@@ -237,6 +251,8 @@ function LockPort_NameListButton_OnClick(button)
 						-- TODO: Detect if spell is aborted/cancelled : use SpellStopCasting if sit ("You must be standing to do that")
 						CastSpellByName(BS["Ritual of Summoning"])
 
+						count = count - 1
+						shards_message = " [剩余碎片" .. count .. "个]"
 						-- Send Raid Message
 						if LockPortOptions.zone then
 							if GetSubZoneText() == "" then
@@ -280,7 +296,9 @@ function LockPort_NameListButton_OnClick(button)
 	elseif button == "RightButton" then
 		for i, v in ipairs(LockPortDB) do
 			if v == name then
-				SendAddonMessage(MSG_PREFIX_REMOVE, name, RorP)
+				if (RorP) then
+					SendAddonMessage(MSG_PREFIX_REMOVE, name, RorP)
+				end
 				table.remove(LockPortDB, i)
 				LockPort_UpdateList()
 			end
@@ -304,15 +322,16 @@ function LockPort_UpdateList()
 				for i, v in ipairs(LockPortDB) do
 					--if player is found fill BrowseDB
 					if v == rName then
-						LockPort_BrowseDB[i] = {}
-						LockPort_BrowseDB[i].rName = rName
-						LockPort_BrowseDB[i].rClass = rClass
-						LockPort_BrowseDB[i].rIndex = i
+						local entry = {}
+						entry.rName = rName
+						entry.rClass = rClass
+						entry.rIndex = i
 						if rClass == "Warlock" or rClass == "术士" or  rName == "Bennylava" then--20240623
-							LockPort_BrowseDB[i].rVIP = true
+							entry.rVIP = true
 						else
-							LockPort_BrowseDB[i].rVIP = false
+							entry.rVIP = false
 						end
+						table.insert(LockPort_BrowseDB, entry)
 					end
 				end
 			end
@@ -332,15 +351,16 @@ function LockPort_UpdateList()
 				for i, v in ipairs(LockPortDB) do
 					--if player is found fill BrowseDB
 					if v == pname then
-						LockPort_BrowseDB[i] = {}
-						LockPort_BrowseDB[i].rName = pname
-						LockPort_BrowseDB[i].rClass = pclass
-						LockPort_BrowseDB[i].rIndex = i
+						local entry = {}
+						entry.rName = pname
+						entry.rClass = pclass
+						entry.rIndex = i
 						if pclass == "WARLOCK" or pname == "Bennylava" then
-							LockPort_BrowseDB[i].rVIP = true
+							entry.rVIP = true
 						else
-							LockPort_BrowseDB[i].rVIP = false
+							entry.rVIP = false
 						end
+						table.insert(LockPort_BrowseDB, entry)
 					end
 				end
 			end
@@ -446,7 +466,7 @@ function LockPort_SlashCommand(message)
 			LockPort_SettingsFrame:Show()
 		end
 	elseif msg == "key" then
-		LockPortOptions.key = cmd or "123"
+		LockPortOptions.key = (cmd and cmd ~= "") and cmd or "123"
 		DEFAULT_CHAT_FRAME:AddMessage(logo .. format(" - 已设置关键字： |cff00ff00%s|r",LockPortOptions.key))
 	else
 		if LockPort_RequestFrame:IsVisible() then

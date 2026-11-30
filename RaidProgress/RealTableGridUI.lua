@@ -24,7 +24,6 @@ local RealTableGridUI = {}
 _G["RealTableUI"] = RealTableGridUI
 
 local mainFrame = nil
-local tableRows = {}
 -- 可见性只用 RealTableGridUI._visible 一个标志（FuBar OnClick 也读它，与 X 按钮/OnHide 保持同步）
 
 -- 副本定义（按照用户指定顺序排列）
@@ -551,7 +550,6 @@ local function CreateRealTableGrid()
     if mainFrame then
         mainFrame:Hide()
         mainFrame = nil
-        tableRows = {} -- 清空行数据
         RealTableGridUI._visible = false  -- 重置状态
     end-- 创建主窗口
     mainFrame = CreateFrame("Frame", "RealTableGridFrame", UIParent)

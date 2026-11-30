@@ -177,19 +177,19 @@ L:RegisterTranslations("zhCN", function()
         ["Draggable"] = "可拖动",
 
         ["CombatEvents"] = {
-            ["CHAT_MSG_SPELL_PERIODIC_PARTY_BUFFS"] = "(%a+)获得了%a.+的效果",
-            ["CHAT_MSG_SPELL_PERIODIC_PARTY_DAMAGE"] = "(%a+)受到了.+效果的影响",
-            ["CHAT_MSG_SPELL_PERIODIC_FRIENDLYPLAYER_BUFFS"] = "(%a+)获得了%a.+",
-            ["CHAT_MSG_SPELL_PERIODIC_FRIENDLYPLAYER_DAMAGE"] = "(%a+)受到了.+效果的影响",
+            ["CHAT_MSG_SPELL_PERIODIC_PARTY_BUFFS"] = "^(.-)获得了.+的效果",
+            ["CHAT_MSG_SPELL_PERIODIC_PARTY_DAMAGE"] = "^(.-)受到了.+效果的影响",
+            ["CHAT_MSG_SPELL_PERIODIC_FRIENDLYPLAYER_BUFFS"] = "^(.-)获得了.+",
+            ["CHAT_MSG_SPELL_PERIODIC_FRIENDLYPLAYER_DAMAGE"] = "^(.-)受到了.+效果的影响",
 
-            ["CHAT_MSG_SPELL_PARTY_BUFF"] = "(%a+)开始.+",
-            ["CHAT_MSG_SPELL_FRIENDLYPLAYER_BUFF"] = "(%a+)开始.+",
-            ["CHAT_MSG_SPELL_PARTY_DAMAGE"] = "(%a+)开始.+",
-            ["CHAT_MSG_SPELL_FRIENDLYPLAYER_DAMAGE"] = "(%a+)开始.+",
+            ["CHAT_MSG_SPELL_PARTY_BUFF"] = "^(.-)开始.+",
+            ["CHAT_MSG_SPELL_FRIENDLYPLAYER_BUFF"] = "^(.-)开始.+",
+            ["CHAT_MSG_SPELL_PARTY_DAMAGE"] = "^(.-)开始.+",
+            ["CHAT_MSG_SPELL_FRIENDLYPLAYER_DAMAGE"] = "^(.-)开始.+",
 
-            ["CHAT_MSG_SPELL_AURA_GONE_PARTY"] = ".+效果从(%a+)身上消失。",
-            ["CHAT_MSG_SPELL_AURA_GONE_OTHER"] = ".+效果从(%a+)身上消失。",
-            ["CHAT_MSG_SPELL_SELF_BUFF"] = "你的.+治疗了(%a+).+点生命值。"
+            ["CHAT_MSG_SPELL_AURA_GONE_PARTY"] = "^.+效果从(.-)身上消失。",
+            ["CHAT_MSG_SPELL_AURA_GONE_OTHER"] = "^.+效果从(.-)身上消失。",
+            ["CHAT_MSG_SPELL_SELF_BUFF"] = "你的.+治疗了(.-)%s*%d+点生命值。"
         },
 
         --------------

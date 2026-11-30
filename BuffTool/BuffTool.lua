@@ -37,7 +37,6 @@ L["Improved Soul Fire"] = "Improved Soul Fire"
 L["Purifying Flames"] = "Purifying Flames"
 L["Lightning Bolt"] = "Lightning Bolt"
 L["Chain Lightning"] = "Chain Lightning"
-L["resisted"] = "was resisted by"
 L["Stormstrike"] = "Stormstrike"
 L["Elemental Devastation"] = "Elemental Devastation"
 L["Flurry"] = "Flurry"
@@ -74,7 +73,7 @@ L["Essence of Sapphiron"] = "Essence of Sapphiron"
 if (GetLocale() == "zhCN") then
     L["Electrified"] = "充电"
     L["Clearcasting"] = "节能施法"
-    L["Berserking"] = "狂暴(种族特长)"
+    L["Berserking"] = "狂暴"
     L["Elemental Mastery"] = "元素掌握"
     L["Nature's Swiftness"] = "自然迅捷"
     L["Shadow Trance"] = "暗影冥思"
@@ -82,7 +81,6 @@ if (GetLocale() == "zhCN") then
     L["Purifying Flames"] = "纯净火焰"
     L["Lightning Bolt"] = "闪电箭"
     L["Chain Lightning"] = "闪电链"
-    L["resisted"] = "抵抗了"
     L["Stormstrike"] = "风暴打击"
     L["Elemental Devastation"] = "元素浩劫"
     L["Flurry"] = "乱舞"
@@ -559,7 +557,7 @@ local function DebugAllBuffTexture()
     for spellName, auraInfo in pairs(BUFFTOOLTABLE) do
         if not auraTexturesObjects[spellName] then
             local textureObject = BuffTool:CreateTexture(nil, 'ARTWORK')
-            textureObject:SetTexture(auraInfo.texture)
+            textureObject:SetTexture(auraInfo.texture[1])
             textureObject:SetPoint('CENTER', BuffTool, auraInfo.Pos, auraInfo.x, auraInfo.y)
             textureObject:SetAlpha(auraInfo.alpha)
             textureObject:SetWidth(auraInfo.width)
@@ -650,7 +648,7 @@ local function HandleAuraByName(spellName, isActive, updateOnlyTimer,stack)
 
         if isDebug then DEFAULT_CHAT_FRAME:AddMessage(spellName .. ' is active') end
     else
-        if not updateOnlyTimer then
+        if not updateOnlyTimer and textureObject then
             textureObject:Hide()
         end
         if timerText then
@@ -702,7 +700,7 @@ end
 
 local function IsAuraActived(message)
     for spellName, _ in pairs(BUFFTOOLTABLE) do
-        if string.find(message, L["ARUAGET_TOKEN"]..spellName) then
+        if string.find(message, L["ARUAGET_TOKEN"]..spellName, 1, true) then
             return spellName, true 
         end
     end
@@ -711,8 +709,8 @@ end
 
 local function RefreshTimeBySpell(CombatText)
     for spellName, auraName in pairs(REFRESH_BUFF_BY_SPELL) do
-        if string.find(CombatText, spellName) then
-            if not (string.find(CombatText, L["resisted"])) then
+        if string.find(CombatText, spellName, 1, true) then
+            if not (string.find(CombatText, L["resisted"], 1, true)) then
                 local ttt = auraTimersObjects[auraName]
                 if ttt then HandleAuraByName(auraName, true, true) end
             end
@@ -724,7 +722,7 @@ local function RefreshBuffByHit(CombatText,CheckTable)
     for HitToken, auraNames in pairs(CheckTable) do
         if HitToken then
             --print(HitToken.." " .. CombatText)
-            if string.find(CombatText, HitToken) then
+            if string.find(CombatText, HitToken, 1, true) then
                 if isDebug then print(HitToken.." " .. CombatText) end
                 for _, auraName in auraNames do
                     if isDebug then print(auraName.." getted" ) end
@@ -817,10 +815,10 @@ BuffTool:SetScript('OnEvent', function()
             RefreshBuffByHit(arg1, REFRESH_BUFF_BY_SPELL_CRIT)
 
             if(PlayerClass == "MAGE") then
-                if string.find(arg1,L["resisted"]) then
+                if string.find(arg1, L["resisted"], 1, true) then
                     HandleSelfDestroyAura(L["Arcane Surge"], 4)
                 end
-                if string.find(arg1,L["Surge_Casted_Token"]) then
+                if string.find(arg1, L["Surge_Casted_Token"], 1, true) then
                     --if isDebug then DEFAULT_CHAT_FRAME:AddMessage("Arcane Surge Casted") end
                     HandleAuraByName(L["Arcane Surge"], false, false)
                 end

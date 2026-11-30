@@ -77,23 +77,16 @@ function RC:Init()
 
     self.ConfirmButton:SetScript("OnClick", function()
         local range = self.Slider:GetValue()  -- 获取滑块当前值
-        local commands = {
-            '/console SET CombatLogRangeHostilePlayers "' .. range .. '"',
-            '/console SET CombatLogRangeHostilePlayersPets "' .. range .. '"',
-            '/console SET CombatLogRangeParty "' .. range .. '"',
-            '/console SET CombatLogRangePartyPet "' .. range .. '"',
-            '/console SET CombatLogRangeFriendlyPlayers "' .. range .. '"',
-            '/console SET CombatLogRangeFriendlyPlayersPets "' .. range .. '"',
-            '/console SET CombatLogRangeCreature "' .. range .. '"',
-            '/console SET CombatDeathLogRange "' .. range .. '"',
-            '/console SET CombatModeMaxDistance "' .. range .. '"'
-        }
-
-        -- 遍历命令并发送
-        for _, command in ipairs(commands) do
-            DEFAULT_CHAT_FRAME.editBox:SetText(command)
-            ChatEdit_SendText(DEFAULT_CHAT_FRAME.editBox, 0)-- 使用你的命令执行函数发送命令
-        end
+        -- 直接写 CVar（BigWigs Range.lua 同款写法）：不走聊天输入框，不会覆盖正在输入的文字
+        SetCVar("CombatLogRangeHostilePlayers", range)
+        SetCVar("CombatLogRangeHostilePlayersPets", range)
+        SetCVar("CombatLogRangeParty", range)
+        SetCVar("CombatLogRangePartyPet", range)
+        SetCVar("CombatLogRangeFriendlyPlayers", range)
+        SetCVar("CombatLogRangeFriendlyPlayersPets", range)
+        SetCVar("CombatLogRangeCreature", range)
+        SetCVar("CombatDeathLogRange", range)
+        SetCVar("CombatModeMaxDistance", range)
 
         print("战斗记录范围设置为 " .. range)  -- 输出设置的范围
     end)

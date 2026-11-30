@@ -185,10 +185,14 @@ end
 
 local function MCP_GetFilteredAddons()
   local list = {}
+  local blizzardSet = {}
+  for _, bName in ipairs(MCP_BLIZZARD_ADDONS) do
+    blizzardSet[bName] = true
+  end
   local origNumAddons = GetNumAddOns()
   for i = 1, origNumAddons do
     local name, title = GetAddOnInfo(i)
-    if name then
+    if name and not blizzardSet[name] then
       local hay = string.lower((title or "") .. " " .. name)
       if MCP_SearchFilter == "" or string.find(hay, MCP_SearchFilter, 1, true) then
         table.insert(list, { ref = i })

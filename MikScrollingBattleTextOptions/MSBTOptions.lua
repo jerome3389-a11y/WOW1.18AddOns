@@ -504,7 +504,7 @@ function MikSBTOpt.ScrollAreaDropdownOnClick(frameName)
  MikSBTOpt.DropdownOnClick(frameName);
 
  -- Get the selected scroll area.
- scrollArea = UIDropDownMenu_GetSelectedValue(getglobal(frameName));
+ local scrollArea = UIDropDownMenu_GetSelectedValue(getglobal(frameName));
  if (scrollArea ~= nil) then
   -- Populate the controls for the scroll area.
   MikSBTOpt.PopulateScrollAreaControls(scrollArea);
@@ -1636,7 +1636,7 @@ function MikSBTOpt.PopulateIncomingEventSettings()
  MikSBTOpt.HideMessageEditbox(OPTIONS_FRAME_NAME .. "Tab2FrameMessageEditbox");
 
  -- Get the total number of events.
- totalItems = table.getn(MikSBTOpt.INCOMING_EVENTS);
+ local totalItems = table.getn(MikSBTOpt.INCOMING_EVENTS);
 
  -- Get the incoming event settings scroll frame and its offset.
  local objFrame = getglobal(OPTIONS_FRAME_NAME .. "Tab2FrameEventsScrollFrame");
@@ -1711,7 +1711,7 @@ function MikSBTOpt.PopulateOutgoingEventSettings()
  MikSBTOpt.HideMessageEditbox(OPTIONS_FRAME_NAME .. "Tab3FrameMessageEditbox");
 
  -- Get the total number of events.
- totalItems = table.getn(MikSBTOpt.OUTGOING_EVENTS);
+ local totalItems = table.getn(MikSBTOpt.OUTGOING_EVENTS);
 
  -- Get the outgoing event settings scroll frame and its offset.
  local objFrame = getglobal(OPTIONS_FRAME_NAME .. "Tab3FrameEventsScrollFrame");
@@ -1786,7 +1786,7 @@ function MikSBTOpt.PopulateNotificationEventSettings()
  MikSBTOpt.HideMessageEditbox(OPTIONS_FRAME_NAME .. "Tab4FrameMessageEditbox");
 
  -- Get the total number of events.
- totalItems = table.getn(MikSBTOpt.NOTIFICATION_EVENTS);
+ local totalItems = table.getn(MikSBTOpt.NOTIFICATION_EVENTS);
 
  -- Get the notification event settings scroll frame and its offset.
  local objFrame = getglobal(OPTIONS_FRAME_NAME .. "Tab4FrameEventsScrollFrame");
@@ -1862,7 +1862,7 @@ function MikSBTOpt.PopulateTriggerEventSettings()
  MikSBTOpt.HideMessageEditbox(OPTIONS_FRAME_NAME .. "Tab5FrameMessageEditbox");
 
  -- Get the total number of events.
- totalItems = MikSBTOpt.CountTriggers();
+ local totalItems = MikSBTOpt.CountTriggers();
 
  -- Get the trigger settings scroll frame and its offset.
  local objFrame = getglobal(OPTIONS_FRAME_NAME .. "Tab5FrameTriggersScrollFrame");
@@ -1938,7 +1938,7 @@ function MikSBTOpt.PopulateSuppressionSettings()
  MikSBTOpt.HideMessageEditbox(OPTIONS_FRAME_NAME .. "Tab6FrameMessageEditbox");
 
  -- Get the total number of suppressions.
- totalItems = MikSBTOpt.CountSuppressions();
+ local totalItems = MikSBTOpt.CountSuppressions();
 
  -- Get the trigger settings scroll frame and its offset.
  local objFrame = getglobal(OPTIONS_FRAME_NAME .. "Tab6FrameSuppressionsScrollFrame");

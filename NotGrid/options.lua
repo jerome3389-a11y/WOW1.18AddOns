@@ -7,7 +7,6 @@ local DefaultOptions = {
 	["unitwidth"] = 45,			-- 框架宽度
 	["unitheight"] = 30,		-- 框架高度
 	["unitborder"] = 2,		-- 框架边框
-	-- ["unitpadding"] = -13,		-- 框架填充
     ["space_left_and_right"] = 2,     -- 左右间距
     ["space_top_and_bottom"] = 2,     -- 上下间距
 	["unitbgcolor"] = {0,0,0,0.4},		-- 背景颜色

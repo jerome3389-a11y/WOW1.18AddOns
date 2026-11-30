@@ -322,7 +322,7 @@ function FeedButton_OnEvent(event)
 		--this:UnregisterEvent("UNIT_NAME_UPDATE");
 
 		if (UnitClass("player") == HUNTERBAR_CLASSNAME) then
-			RealmName = GetCVar("RealmName"); 
+			RealmName = GetCVar("realmName"); 
 			PlayerName = UnitName("player");
 	
 			if (FeedPetButton_Config == nil) then

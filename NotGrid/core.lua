@@ -198,28 +198,6 @@ function NotGrid:UNIT_MAIN(unitid)
 		else
 			self:UnitHealthZero(f, "离线", shortname)
 		end
-        -- -- 新增团队标记更新逻辑
-        -- local markerIndex = GetRaidTargetIndex(unitid)
-        -- if markerIndex then
-        --     local markerTexture = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
-        --     local markerTexCoord = {
-        --         [1] = {0, 0.25, 0, 0.25},  	-- 星星
-        --         [2] = {0.25, 0.5, 0, 0.25},	-- 大饼
-        --         [3] = {0.5, 0.75, 0, 0.25},	-- 三角
-        --         [4] = {0.75, 1, 0, 0.25},  	-- 月亮
-        --         [5] = {0, 0.25, 0.25, 0.5},	-- 方块
-        --         [6] = {0.25, 0.5, 0.25, 0.5},	-- 红叉
-        --         [7] = {0.5, 0.75, 0.25, 0.5},	-- 紫菱
-        --         [8] = {0.75, 1, 0.25, 0.5}		-- 骷髅
-        --     }
-        --     local texCoord = markerTexCoord[markerIndex] or {0, 0, 0, 0}
-        --     f.healthbar.raidmarker:SetTexture(markerTexture)
-        --     f.healthbar.raidmarker:SetTexCoord(unpack(texCoord))
-        --     f.healthbar.raidmarker:SetAlpha(0.8)
-        --     f.healthbar.raidmarker:Show()
-        -- else
-        --     f.healthbar.raidmarker:Hide()
-        -- end
 	end
 end
 
@@ -406,9 +384,6 @@ function NotGrid:ClickHandle(button)
 		end
 	else --Thanks Luna :^)
 		local name = UnitName(this.unit)
-		-- if name == UnitName("player") then
-		-- 	return
-		-- end
 		local id = string.sub(this.unit,5)
 		local unit = this.unit
 		local menuFrame = FriendsDropDown
@@ -552,8 +527,6 @@ end
 
 function NotGrid:PLAYER_ENTERING_WORLD() -- when they login,reloadui,or zone in/out of instances
 	if self.o.versionchecking then
-		--SendAddonMessage("NotGrid", self.o.version, "GUILD")
-		--SendAddonMessage("NotGrid", self.o.version, "BATTLEGROUND")
 		if GetNumRaidMembers() > 0 then
 			SendAddonMessage("NotGrid", self.o.version, "RAID")
 		elseif GetNumPartyMembers() > 0 then
@@ -648,7 +621,7 @@ function NotGrid:CHAT_MSG_SYSTEM()
 		return
 	end
 	if not string.find(arg1, "现在是队长") then return end
-	leaderName = string.gsub(arg1,"现在是队长", "")
+	local leaderName = string.gsub(arg1,"现在是队长", "")
 	if leaderName == "你" then
 		leaderUnit = "player"
 	else
@@ -663,8 +636,6 @@ end
 function NotGrid:UpdateRaidMarkers()
     for unitid, f in pairs(self.UnitFrames) do
         if UnitExists(unitid) then
-            -- self:UNIT_MAIN(unitid)  -- 调用 UNIT_MAIN 函数更新标记
-            -- 新增团队标记更新逻辑
         local markerIndex = GetRaidTargetIndex(unitid)
         if markerIndex then
             local markerTexture = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"

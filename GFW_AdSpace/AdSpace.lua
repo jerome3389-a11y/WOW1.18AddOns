@@ -116,7 +116,7 @@ local function FAS_Tooltip_Hook(frame, name, link, source)
 					return false;
 				end
 			end
-			if (note ~= "") then
+			if (note and note ~= "") then
 				frame:AddLine(note, color.r, color.g, color.b);
 			end
 			return true;
@@ -609,8 +609,12 @@ function FAS_ChatCommandHandler(msg)
 
 		local rewardInfo = FAS_TokenRewards[itemID];
 		if (rewardInfo) then
-			local link = GFWUtils.ItemLink(itemID);
-			FAS_Post(link..": "..string.format(ITEM_REQ_REPUTATION, getglobal(rewardInfo.faction), getglobal("FACTION_STANDING_LABEL"..rewardInfo.rep)));
+			local link = GFWUtils.ItemLink(itemID) or itemLink;
+			if (rewardInfo.rep) then
+				FAS_Post(link..": "..string.format(ITEM_REQ_REPUTATION, getglobal(rewardInfo.faction), getglobal("FACTION_STANDING_LABEL"..rewardInfo.rep)));
+			else
+				FAS_Post(link..": "..(getglobal(rewardInfo.faction) or ""));
+			end
 			local reportLines = {};
 			for tokenID, rewards in FAS_TokenInfo do
 				if (GFWTable.KeyOf(rewards, itemID)) then
@@ -622,7 +626,7 @@ function FAS_ChatCommandHandler(msg)
 						local _, _, _, color = GetItemQualityColor(math.floor(itemQuality));
 						itemText = color..itemText..FONT_COLOR_CODE_CLOSE;
 					end
-					if (rewardInfo == ENSCRIBE) then
+					if (rewardInfo.type == ENSCRIBE) then
 						-- ZG enchants take 1 each of any reagent
 						itemText = "1 x "..itemText;
 					else

@@ -93,7 +93,7 @@ function Accountant_SetLabels()
 	AccountantFrameTotalFlow:SetText(ACCLOC_NET..":");
 
 	-- Row Labels (auto generate)
-	InPos = 1
+	local InPos = 1
 	for key,value in Accountant_Data do
 		Accountant_Data[key].InPos = InPos;
 		getglobal("AccountantFrameRow"..InPos.."Title"):SetText(Accountant_Data[key].Title);
@@ -155,9 +155,9 @@ function Accountant_OnLoad()
 	AccountantFrameTab1:SetText(ACCLOC_SESS);
 	PanelTemplates_TabResize(10, AccountantFrameTab1);
 	AccountantFrameTab2:SetText(ACCLOC_DAY);
-	PanelTemplates_TabResize(10, AccountantFrameTab1);
-	AccountantFrameTab3:SetText(ACCLOC_WEEK);
 	PanelTemplates_TabResize(10, AccountantFrameTab2);
+	AccountantFrameTab3:SetText(ACCLOC_WEEK);
+	PanelTemplates_TabResize(10, AccountantFrameTab3);
 	AccountantFrameTab4:SetText(ACCLOC_TOTAL);
 	PanelTemplates_TabResize(10, AccountantFrameTab4);
 	AccountantFrameTab5:SetText(ACCLOC_CHARS);
@@ -170,6 +170,7 @@ function Accountant_OnLoad()
 end
 
 function Accountant_LoadData()
+	local cdate, cweek, order
 	Accountant_Data = {};
 	Accountant_Data["LOOT"] = {Title = ACCLOC_LOOT};
 	Accountant_Data["MERCH"] = {Title = ACCLOC_MERCH};
@@ -373,21 +374,22 @@ function Accountant_NiceCash(amount)
 
 	if amount >= agold then
 		gold = math.floor(amount / agold);
-		outstr = "|cFFFFFF00" .. gold .. "金 ";
+		outstr = "|cFFFFFF00" .. gold .. GOLD .. " ";
 	end
 	amount = amount - (gold * agold);
 	if amount >= asilver then
 		silver = math.floor(amount / asilver);
-		outstr = outstr .. "|cFFCCCCCC" .. silver .. "银 ";
+		outstr = outstr .. "|cFFCCCCCC" .. silver .. SILVER .. " ";
 	end
 	amount = amount - (silver * asilver);
 	if amount > 0 then
-		outstr = outstr .. "|cFFFF6600" .. amount .. "铜";
+		outstr = outstr .. "|cFFFF6600" .. amount .. COPPER;
 	end
 	return outstr;
 end
 
 function Accountant_WeekStart()
+	local oneday, ct, dt, thisDay, cdate
 	oneday = 86400;
 	ct = time();
 	dt = date("*t",ct);
@@ -402,6 +404,7 @@ function Accountant_WeekStart()
 end
 
 function Accountant_OnShow()
+	local cdate, TotalIn, TotalOut, mode, row, diff
 	-- Check to see if the day has rolled over
 	cdate = date();
 	cdate = string.sub(cdate,0,8);
@@ -528,7 +531,7 @@ end
 function Accountant_UpdateLog()
 	Accountant_CurrentMoney = GetMoney();
 	Accountant_SaveData[Accountant_Player]["options"].totalcash = Accountant_CurrentMoney;
-	diff = Accountant_CurrentMoney - Accountant_LastMoney;
+	local diff = Accountant_CurrentMoney - Accountant_LastMoney;
 	Accountant_LastMoney = Accountant_CurrentMoney;
 	if diff == 0 or diff == nil then
 		return;

@@ -271,7 +271,7 @@ function FHH_ChatCommandHandler(msg)
 			GFWUtils.Print(GFWUtils.Hilite(spellName).." is not a known beast ability.");
 			return;
 		end
-		FHH_Find(spellID, rankNum);
+		FHH_Find(spellID, rankNum, cmd);
 		return;
 	end
 	
@@ -313,7 +313,7 @@ function FHH_ModifyTooltip(unit)
 				for _, niceSpellName in beastLoreList do
 					local _, _, spellName, rankNum = string.find(niceSpellName, "^(.+) %(.+ (%d+)%)$");
 					if (spellName == nil or spellName == "" or tonumber(rankNum) == nil) then
-						GFWUtils.PrintOnce(GFWUtils.Red("Hunter's Helper Error: ").."Can't parse spell "..GFWUtils.Hilite(niceSpellName).." from "..GFWUtils.Hilite(critter)..".");
+						GFWUtils.PrintOnce(GFWUtils.Red("Hunter's Helper Error: ").."Can't parse spell "..GFWUtils.Hilite(niceSpellName).." from "..GFWUtils.Hilite(creepName)..".");
 					else
 						spellName = string.gsub(spellName, "^%s+", ""); -- strip leading spaces
 						spellName = string.gsub(spellName, "%s+$", ""); -- and trailing spaces
@@ -433,7 +433,7 @@ function FHH_ScanCraftFrame()
 	FHH_ProcessAliases();
 end
 
-function FHH_Find(spellID, rankNum)
+function FHH_Find(spellID, rankNum, cmd)
 	local niceSpellName = FHH_SpellIDsToNames[spellID];
 	if (niceSpellName == nil and FHH_NewInfo and FHH_NewInfo.SpellIDsToNames and FHH_NewInfo.SpellIDsToNames[spellID]) then
 		niceSpellName = FHH_NewInfo.SpellIDsToNames[spellID];
@@ -692,9 +692,12 @@ function FHH_SpellIDforName(spellName)
 end
 
 function FHH_SpellIDforIcon(spellIcon, spellName)
-	local spellID = FHH_SpellIcons[spellIcon];
-	if (spellID == nil and FHH_NewInfo and FHH_NewInfo.SpellIcons) then
-		spellID = FHH_NewInfo.SpellIcons[spellIcon];
+	local spellID;
+	if (spellIcon) then
+		spellID = FHH_SpellIcons[spellIcon];
+		if (spellID == nil and FHH_NewInfo and FHH_NewInfo.SpellIcons) then
+			spellID = FHH_NewInfo.SpellIcons[spellIcon];
+		end
 	end
 	if (spellID == nil) then
 		spellID = FHH_SpellIDforName(spellName);
@@ -998,7 +1001,9 @@ function FHH_RecordNewSpellIcon(spellIcon, spellName)
 	if (FHH_NewInfo.SpellIcons == nil) then
 		FHH_NewInfo.SpellIcons = {};
 	end
-	FHH_NewInfo.SpellIcons[spellIcon] = spellID;
+	if (spellIcon) then
+		FHH_NewInfo.SpellIcons[spellIcon] = spellID;
+	end
 	return spellID;
 end
 

@@ -109,6 +109,8 @@ local function ple_Disband()
     end
 end
 
+-- hooksecurefunc 是 !MyLib 的垫片，不是 Blizzard 1.12 的 API；没加载 !Libs 时静默跳过（S_AlreadyKnown 同款守卫）
+if hooksecurefunc then
 hooksecurefunc("UnitPopup_HideButtons", function()
     local dropdownMenu = getglobal(UIDROPDOWNMENU_INIT_MENU);
 
@@ -242,6 +244,7 @@ hooksecurefunc("UnitPopup_HideButtons", function()
         end
     end
 end)
+end
 
 function ple_unitpopup()
     local dropdownFrame = getglobal(UIDROPDOWNMENU_INIT_MENU);

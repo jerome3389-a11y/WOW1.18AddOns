@@ -47,7 +47,8 @@ local function IsFishingPole()
 	if itemTexture and string.find(itemTexture, "INV_Fishingpole") then
 		local link = GetInventoryItemLink("player", slot)
 		local _, id, _ = S_Fish.SplitLink(link)
-		return (id and tonumber(string.match(id, "^(%d+)")) ~= 19944)
+		local _, _, firstId = string.find(id or "", "^(%d+)")
+		return (id and firstId and tonumber(firstId) ~= 19944)
 	end
 	
 	return false

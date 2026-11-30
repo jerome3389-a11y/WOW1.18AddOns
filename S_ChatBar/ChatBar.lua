@@ -1,9 +1,9 @@
 -- Chatbar主框体 --
 local chatFrame = SELECTED_DOCK_FRAME
-COLORSCHEME_BORDER   = { 0.3,0.3,0.3,1 }
 
 function Getchannel_name()
 	local localtime, servertime = tonumber(date("%H", time())), tonumber(format("%02d", GetGameTime()))
+	local channel_name
 	if abs(localtime - servertime) > 2 then
 		channel_name = "World"
 	else

@@ -52,11 +52,25 @@ local Use_Weapon_Item = {
 	[7307] = true,		-- 食腐虫
 }
 
+-- 本地解析物品 ID：与 !Libs 的 GetItemID 同逻辑，本插件不依赖 !Libs
+local function GetItemID(item)
+	if type(item) == "number" then
+		return item
+	elseif type(item) == "string" then
+		local _, _, id = string.find(item, "item:(%d+):%d+:%d+:%d+")
+		if id then
+			return tonumber(id)
+		end
+	end
+end
+
 local function S_CloseDressUPFrame()
 	if DressUpFrame and DressUpFrameCloseButton then DressUpFrameCloseButton:Click() end
 end
 
 --hook ContainerFrameItemButton_OnClick函数
+-- hooksecurefunc 只是 !MyLib 的垫片，不是 Blizzard 1.12 的 API；没加载 !MyLib 时静默跳过
+if not hooksecurefunc then return end
 hooksecurefunc("ContainerFrameItemButton_OnClick", function(button, ignoreShift)
 	if IsControlKeyDown() and not TradeFrame:IsShown() and not BankFrame:IsShown() then
 		local bagID = this:GetParent():GetID()

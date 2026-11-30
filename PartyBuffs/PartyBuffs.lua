@@ -234,7 +234,7 @@ SlashCmdList["PARTYBUFFS"] = function(msg)
         end
 
     elseif cmd == "hpc" or cmd == "颜色" then
-        local r, g, b = string.match(arg, "([%d%.]+)%s+([%d%.]+)%s+([%d%.]+)")
+        local _, _, r, g, b = string.find(arg, "([%d%.]+)%s+([%d%.]+)%s+([%d%.]+)")
         r, g, b = tonumber(r), tonumber(g), tonumber(b)
         if r and g and b and r >= 0 and r <= 1 and g >= 0 and g <= 1 and b >= 0 and b <= 1 then
             CT_HealthTextColor = { r = r, g = g, b = b }

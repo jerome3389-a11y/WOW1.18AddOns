@@ -327,7 +327,7 @@ function Rares:Target(name)
 end
 
 function Rares:GetTargetData(name)
-	rare = RaresRare:new()
+	local rare = RaresRare:new()
 	rare:SetName(name)
 	rare:SetZone(GetRealZoneText())
 	rare:SetSubZone(GetSubZoneText())

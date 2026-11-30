@@ -24,7 +24,6 @@ function NotGrid:CreateContainerFrame()
     local f = CreateFrame("Frame", "NotGridContainer", UIParent)
     f:SetWidth(1)
     f:SetHeight(1)
-    -- f:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", tile = true, tileSize = 16, edgeSize = 10})
     f:SetMovable(true)
     f:SetPoint("CENTER", 40, -40)
     return f
@@ -51,16 +50,6 @@ function NotGrid:CreateButton()
         GameTooltip:Show()
     end)
     HideButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    -- 添加可移动功能
-    -- HideButton:SetMovable(true) -- 设置按钮为可移动
-    -- HideButton:SetScript("OnMouseDown", function()
-    --     if arg1 == "RightButton" then
-    --         HideButton:StartMoving()
-    --     end
-    -- end)
-    -- HideButton:SetScript("OnMouseUp", function()
-    --     HideButton:StopMovingOrSizing()
-    -- end)
 
     -- 添加边框
     HideButton:SetBackdrop({
@@ -195,7 +184,6 @@ function NotGrid:CreateUnitFrame(unitid, raidindex)
     --used for highlight target feature
     f:RegisterEvent("PLAYER_TARGET_CHANGED")
     --banzai/healcomm are registered in core on enable
-    -- f:RegisterEvent("PARTY_LEADER_CHANGED")
 
     f:SetScript("OnEvent", function()
         if arg1 and arg1 == this.unit then -- if an event has coniditions specific to a unit, then only specified unit will update
@@ -207,8 +195,6 @@ function NotGrid:CreateUnitFrame(unitid, raidindex)
             end
         elseif event == "PLAYER_TARGET_CHANGED" then -- all units will update their border
             self:UNIT_BORDER(this.unit)
-            -- elseif event == "PARTY_LEADER_CHANGED" then
-            -- 	self:UpdateLeaderIcon()
         end
     end)
 
@@ -244,7 +230,6 @@ end
 function NotGrid:ConfigUnitFrames() -- this can get called on every setting change, instead of doing some wierd roundabout way. Hurray!
     local o = self.o
     for _, f in self.UnitFrames do
-        --f:SetAlpha(self.o.ooralpha) -- we set lastseen at frame creation instead. doing it like this makes config mode weird, and would obstruct disabling prox checking
         local width, height
         if o.showpowerbar and o.powerposition <= 2 then -- factor in a modifier for the powerbar width/height
             width = o.unitwidth
@@ -493,11 +478,6 @@ function NotGrid:PositionFrames()
             powermodx = o.powersize + 1
         end
     end
-    ---------------------------------------------------------------
-    -- local GroupsIndex = CreateFrame("GroupsIndex",nil,nil)
-
-
-    ---------------------------------------------------------------
 
     -- 40是小队编号字体宽度，加上单位框架一半的宽度 才能保证小队编号显示在屏幕内。
     local tmpwidth = 40 + math.ceil(o.unitwidth / 2);
@@ -578,7 +558,6 @@ function NotGrid:PositionFrames()
                     f:Show()
                     TotalUnits = TotalUnits + 1
                     SubGroupCounts[i] = SubGroupCounts[i] + 1
-                    --DEFAULT_CHAT_FRAME:AddMessage(f.unit .. " positioned")
                 end
             else
                 f:Hide()
@@ -593,30 +572,7 @@ function NotGrid:PositionFrames()
     --handle the container frame
     if not o.draggable then
         self.Container:ClearAllPoints()
-        -- if o.smartcenter == true and o.growthdirection == 1 then
-        --     self.Container:SetPoint(o.containerpoint,
-        --         o.containeroffx - (o.unitwidth + powermodx + o.unitborder * 2 + o.space_left_and_right) / 2 * (TotalGroups - 1),
-        --         o.containeroffy)
-        -- elseif o.smartcenter == true and o.growthdirection == 2 then
-        --     self.Container:SetPoint(o.containerpoint,
-        --         o.containeroffx + (o.unitwidth + powermodx + o.unitborder * 2 + o.space_left_and_right) / 2 * (TotalGroups - 1),
-        --         o.containeroffy)
-        -- elseif o.smartcenter == true and (o.growthdirection == 3 or o.growthdirection == 4) then
-        --     table.sort(SubGroupCounts)
-        --     self.Container:SetPoint(o.containerpoint,
-        --         o.containeroffx - (o.unitwidth + powermodx + o.unitborder * 2 + o.space_left_and_right) / 2 * (SubGroupCounts[10] - 1),
-        --         o.containeroffy)
-        -- elseif o.smartcenter == true and o.growthdirection == 7 then
-        --     self.Container:SetPoint(o.containerpoint,
-        --         o.containeroffx - (o.unitwidth + powermodx + o.unitborder * 2 + o.space_left_and_right) / 2 * (TotalUnits - 1),
-        --         o.containeroffy)
-        -- elseif o.smartcenter == true and o.growthdirection == 8 then
-        --     self.Container:SetPoint(o.containerpoint,
-        --         o.containeroffx + (o.unitwidth + powermodx + o.unitborder * 2 + o.space_left_and_right) / 2 * (TotalUnits - 1),
-        --         o.containeroffy)
-        -- else
-            self.Container:SetPoint(o.containerpoint, o.containeroffx, o.containeroffy)
-        -- end
+        self.Container:SetPoint(o.containerpoint, o.containeroffx, o.containeroffy)
     end
 
     self.Compost:Reclaim(SubGroupCounts)

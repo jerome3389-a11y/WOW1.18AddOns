@@ -61,13 +61,6 @@ local menuarray = {
 	{text = L["Border Artwork"],
 	toggle = "borderartwork",
 	},
-	-- {text = L["Unit Padding"], 
-	-- slider = {
-	-- 	key = "unitpadding",
-	-- 	minval = -20,
-	-- 	maxval = 20,
-	-- 	},
-	-- },
     -- 左右间距
     {text = L["Space between left and right"],
     slider = {
@@ -501,11 +494,9 @@ function NotGrid:InitializeMenu()
 		fb.fs:SetText(val.text)
 		fb.fs:SetPoint("LEFT",0,0)
 		--
-		--fb.text = val.text
 		fb.toggle = val.toggle
 		fb.slider = val.slider
 		fb.editbox = val.editbox
-		--fb.color = val.color
 		fb.tooltip = val.tooltip
 		fb.reloadui = val.reloadui
 		fb.position = val.position
@@ -537,7 +528,6 @@ function NotGrid:InitializeMenu()
 			fb.clr.tex:SetAllPoints()
 			fb.clr:SetPoint("LEFT",fb,"RIGHT",0,0)
 			fb.clr:SetScript("OnClick", function()
-				--DEFAULT_CHAT_FRAME:AddMessage(NotGridOptions[this.color.key][1])
 				self:ClickColor()
 			end)
 		end
@@ -549,7 +539,6 @@ function NotGrid:InitializeMenu()
 					fb.chk.tex:SetTexture("Interface/Buttons/UI-CheckBox-Check-Disabled")
 					if this.toggle == "borderartwork" then
 						NotGrid.o.unitbordercolor = {0,0,0,0.8}
-						-- NotGrid.o.unitpadding = 2
                         NotGrid.o.space_left_and_right = 2
                         NotGrid.o.space_top_and_bottom = 2
 						NotGrid.o.unitborder = 2
@@ -559,7 +548,6 @@ function NotGrid:InitializeMenu()
 					fb.chk.tex:SetTexture("Interface/Buttons/UI-CheckBox-Check")
 					if this.toggle == "borderartwork" then
 						NotGrid.o.unitbordercolor = {0.8,0.8,0.8,1}
-						-- NotGrid.o.unitpadding = -10
                         NotGrid.o.space_left_and_right = -10
                         NotGrid.o.space_top_and_bottom = -10
 						NotGrid.o.unitborder = 10
@@ -857,7 +845,6 @@ local workingcolorkey
 function NotGrid:ClickColor()
 	workingcolorswatch = this.tex
 	workingcolorkey = this.color.key
-	--DEFAULT_CHAT_FRAME:AddMessage(workingcolorkey.." "..workingcolorswatch:GetName())
 	local r, g, b, a = unpack(NotGridOptions[workingcolorkey])
 	ColorPickerFrame.previousValues = {r, g, b, a}
 	ColorPickerFrame.func = self.ColorPickerHandler

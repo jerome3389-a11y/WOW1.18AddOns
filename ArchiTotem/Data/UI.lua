@@ -64,7 +64,6 @@ function ArchiTotem_OnEnter()
 	if ArchiTotem_Options["Apperance"].showtooltips == true then
 		local tooltipspellID = ArchiTotem_GetSpellId(ArchiTotem_TotemData[this:GetName()].name)
 		if tooltipspellID > 0 then
-			local spellName = GetSpellName(tooltipspellID, BOOKTYPE_SPELL)
 			GameTooltip_SetDefaultAnchor(GameTooltip, this)
 			GameTooltip:SetSpell(tooltipspellID, SpellBookFrame.bookType)
 

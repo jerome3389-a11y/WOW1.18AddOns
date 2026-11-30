@@ -1,15 +1,8 @@
 -- ArchiTotem 核心模块
 -- 包含主要的游戏逻辑和事件处理
 
-if SUPERWOW_VERSION then
-	SLASH_UTB1 = "/tooltip"
-	SlashCmdList["UTB"] = function() end
-end
-
 local _G = getfenv()
 local L = ArchiTotemLocale
-local version = GetAddOnMetadata("ArchiTotem", "Version")
-local author = GetAddOnMetadata("ArchiTotem", "Author")
 
 local _, class = UnitClass("player")
 local CLOCK_UPDATE_RATE = 0.1
@@ -76,10 +69,7 @@ function ArchiTotem_OnLoad()
 	-- 注册事件
 	this:RegisterEvent("VARIABLES_LOADED")
 	this:RegisterEvent("SPELLCAST_STOP")
-	this:RegisterEvent("ACTIONBAR_UPDATE_COOLDOWN")
 	this:RegisterEvent("CHAT_MSG_SPELL_FAILED_LOCALPLAYER")
-	this:RegisterEvent("CHAT_MSG_SPELL_SELF_BUFF")
-	this:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 	this:RegisterEvent("SPELLS_CHANGED")
 
 	-- 注册命令
@@ -99,12 +89,6 @@ function ArchiTotem_OnLoad()
 	ArchiTotem_LoadFramePosition()
 	ArchiTotem_UpdateDragHandleVisibility()
 
-	-- 调试信息
-	if ArchiTotem_OnUpdate then
-		DEFAULT_CHAT_FRAME:AddMessage("|cff00ffff[DEBUG] ArchiTotem_OnUpdate 函数存在|r")
-	else
-		DEFAULT_CHAT_FRAME:AddMessage("|cffff0000[ERROR] ArchiTotem_OnUpdate 函数不存在|r")
-	end
 end
 
 -- 确保图腾数据完整性
@@ -179,25 +163,8 @@ function ArchiTotem_OnEvent(event)
 		
 	elseif event == "CHAT_MSG_SPELL_FAILED_LOCALPLAYER" then
 		ArchiTotemCasted = 0
-	elseif event == "CHAT_MSG_SPELL_SELF_BUFF" then
-		-- 检测图腾召回技能的使用
-		if arg1 then
-			-- 检测中文和英文的图腾召回消息
-			-- if string.find(arg1, "图腾召回") or string.find(arg1, "Totemic Recall") or 
-			--    string.find(arg1, "获得了.*点法力值") or string.find(arg1, "gain.*Mana from Totemic Recall") then
-			-- 	-- 触发召回按钮的冷却
-			-- 	if ArchiTotem_TotemData["ArchiTotemButton_Recall"] then
-			-- 		ArchiTotem_TotemData["ArchiTotemButton_Recall"].cooldownstarted = GetTime()
-			-- 		ArchiTotem_TotemData["ArchiTotemButton_Recall"].cooldown = 6
-			-- 		ArchiTotem_Print("检测到图腾召回，触发召回按钮冷却")
-			-- 	end
-			-- end
-		end
 	elseif event == "SPELLS_CHANGED" then
 		ArchiTotem_ClearSpellIdCache()
-	elseif event == "SPELL_UPDATE_COOLDOWN" then
-		-- 检测召回技能的冷却状态变化
-		-- 这里可以添加额外的图腾召回检测逻辑
 	elseif event == "SPELLCAST_STOP" then
 		if ArchiTotemCasted == 1 then
 			ArchiTotemActiveTotem[ArchiTotemCastedElement] = ArchiTotemCastedTotem

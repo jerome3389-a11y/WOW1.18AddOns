@@ -241,7 +241,7 @@ local function ShowChatFor(sender)
         local v = msgs[i]
         local dateStr, timeStr = "", ""
         if v.time then
-            dateStr, timeStr = string.match(v.time, "^(%d+%-%d+%-%d+) (%d+:%d+:%d+)$")
+            _, _, dateStr, timeStr = string.find(v.time, "^(%d+%-%d+%-%d+) (%d+:%d+:%d+)$")
         end
         -- 日期变更时插入分隔
         if dateStr and dateStr ~= lastDate then

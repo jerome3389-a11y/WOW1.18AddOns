@@ -503,7 +503,7 @@ local function OnEvent()
     end
 
     SlashCmdList["TARGETDISTANCE"] = function(s)
-      local command, option = string.match(s, "^(%S*)%s*(.-)$")
+      local _, _, command, option = string.find(s, "^(%S*)%s*(.-)$")
       if command ~= nil then
         command = string.lower(command)
       end

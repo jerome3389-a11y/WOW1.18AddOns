@@ -257,7 +257,7 @@
 				</Backdrop>
 				<Layers>
 					<Layer level="BACKGROUND">
-						<FontString name="$parentTitle" inherits="GameFontNormal" text="QUEST_DESCRIPTION">
+						<FontString name="$parentTitle" inherits="GameFontNormal" text="错误详情">
 							<Anchors>
 								<Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT">
 									<Offset>

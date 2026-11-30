@@ -1,8 +1,8 @@
 ## Interface: 11800
 ## Title: NotGrid |cff7fff7f -Ace2-|r
-## Notes: It's Not Grid
+## Notes: 团队/小队血条框架：40人团队、小队与宠物框，血量/能量条、治疗预估、8个增益/减益图标、低蓝与仇恨报警、距离淡出。命令 /notgrid。依赖：!Libs；可选依赖：Clique、LazySpell。
 ## Title-zhCN:[团队工具] |CFFFFD700NotGrid团队血条框架
-## Notes-zhCN:|CFFDD66DDNotGrid|R 美化团队血条框架
+## Notes-zhCN: 团队/小队血条框架：40人团队、小队与宠物框，血量/能量条、治疗预估、8个增益/减益图标、低蓝与仇恨报警、距离淡出。命令 /notgrid。依赖：!Libs；可选依赖：Clique、LazySpell。
 ## DefaultState: disabled
 ## SavedVariablesPerCharacter: NotGridOptions
 ## Dependencies: !Libs

@@ -22,13 +22,6 @@ end
 
 --====================================================================================
 function chatmats_OnEvent(event)
-    -- for myAddOns addon
-    if(event == "ADDON_LOADED" and arg1 == "ChatMats") then
-        if(myAddOnsFrame_Register) then
-            myAddOnsFrame_Register(ChatMatsDetails);
-        end;
-    end;
-
     if(event == "TRADE_SKILL_SHOW") then
         chatmats_HookTradeSkillOnClick();
     elseif(event == "CRAFT_SHOW") then
@@ -124,7 +117,6 @@ function chatmats_CreateReagentTable(btnName, skillId)
 		reagentTable[i] = chatmats_FormatReagent(btnName, skillId, i);
 	end
 		
-	reagentTable.setn = numReagents;
 	return reagentTable;
 end
 
@@ -150,7 +142,6 @@ function chatmats_MungeReagentTableIntoChatMsgTable(reagentTable)
 	end;
 	-- add in last part of msg
 	chatMsgTable[msgCount] = msg;
-	chatMsgTable.setn = msgCount;
 	return chatMsgTable;
 end
 

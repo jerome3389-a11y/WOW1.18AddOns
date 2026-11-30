@@ -17,4 +17,3 @@ WeeklyQuest.lua
 Display.lua
 RaidProgress.lua
 RealTableGridUI.lua
-VERSION_INFO.lua

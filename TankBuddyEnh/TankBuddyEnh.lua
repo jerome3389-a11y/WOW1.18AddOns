@@ -12,6 +12,9 @@
 local L = AceLibrary("AceLocale-2.2"):new("TankBuddy")
 local BS = AceLibrary("Babble-Spell-2.2")
 TankBuddy = AceLibrary("AceAddon-2.0"):new("AceEvent-2.0")
+-- 文件内局部变量：职业英文名；上次扫描时在身的防御增益（只报新获得的）
+local englishClass
+local tbDefensiveSeen = {}
 
 
 function TankBuddy:OnEnable()
@@ -318,6 +321,7 @@ function TB_OnEvent(event)
 		-- DLL first: the defensive buffs are read by spell ID, not from chat text.
 		-- (The chat handler below stays as the fallback.)
 		if SpellInfo then
+			local present = {}
 			local i = 1
 			while true do
 				local _, _, spellID = UnitBuff("player", i)
@@ -325,15 +329,22 @@ function TB_OnEvent(event)
 				local buffName = SpellInfo(spellID)
 				if buffName then
 					if englishClass == "WARRIOR" and buffName == BS["Shield Wall"] then
-						TBAbility = TB_GUI_SW
+						present[TB_GUI_SW] = true
 					elseif englishClass == "WARRIOR" and buffName == BS["Last Stand"] then
-						TBAbility = TB_GUI_LS
+						present[TB_GUI_LS] = true
 					elseif buffName == BS["Gift of Life"] then
-						TBAbility = TB_GUI_LG
+						present[TB_GUI_LG] = true
 					end
 				end
 				i = i + 1
 			end
+			-- 只报新获得的防御增益；在增益持续期间其他光环变化不再重复报
+			for ability, _ in pairs(present) do
+				if not tbDefensiveSeen[ability] then
+					TBAbility = ability
+				end
+			end
+			tbDefensiveSeen = present
 		end
 		if (TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffstatus) then
 			local TB_Buffs = TB_strsplit(",+%s*",TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffs);
@@ -530,7 +541,8 @@ function TB_Announce(TBAbility, TBTest)
 			if (TB_TauntFailInfo) then
 				local TBTime = GetTime() - TB_TauntFailInfo.Time;
 				if (TBTime < TB_GetTauntCD()) then
-					if (UnitName("target") .. UnitLevel("target") == TB_TauntFailInfo.Target) then
+					local targetName = UnitName("target");
+					if (targetName and targetName .. UnitLevel("target") == TB_TauntFailInfo.Target) then
 						TBText = TBSettings[TBSettingsCharRealm].Announcements[TBAbility]["RecoveryText"];
 					else
 						TBText = nil;
@@ -784,12 +796,13 @@ function TB_Help()
 end
 
 function TB_PlayerBuff(buff)
+	if (not buff or buff == "") then return end
 	local i = 0;
 	if (not GetPlayerBuffName(i)) then
 		i = 1;
 	end
 	while (GetPlayerBuffName(i)) do
-		if (string.find(GetPlayerBuffName(i), buff)) then
+		if (string.find(GetPlayerBuffName(i), buff, 1, 1)) then
 			return GetPlayerBuffName(i);
 		end
 		i = i + 1;

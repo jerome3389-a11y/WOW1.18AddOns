@@ -483,7 +483,7 @@ function AuldLangSyne:AddToGameTooltipAndFixHeight(text, r, g, b)
 	GameTooltip:AddLine(text, r, g, b)
 
 	-- Fix up the width of the tooltip
-	length = getglobal(GameTooltip:GetName() .. "TextLeft" .. GameTooltip:NumLines()):GetStringWidth()
+	local length = getglobal(GameTooltip:GetName() .. "TextLeft" .. GameTooltip:NumLines()):GetStringWidth()
 	-- Space for right-border:
 	length = length + 22
 

@@ -34,7 +34,7 @@ end
 
 function AccountantOptionsFrameWeek_Init()
 	local info;
-	Accountant_DayList = {ACCLOC_WD_SUN,ACCLOC_WD_MON,ACCLOC_WD_TUE,ACCLOC_WD_WED,ACCLOC_WD_THU,ACCLOC_WD_FRI,ACCLOC_WD_SAT};
+	local Accountant_DayList = {ACCLOC_WD_SUN,ACCLOC_WD_MON,ACCLOC_WD_TUE,ACCLOC_WD_WED,ACCLOC_WD_THU,ACCLOC_WD_FRI,ACCLOC_WD_SAT};
 	for i = 1, getn(Accountant_DayList), 1 do
 		info = { };
 		info.text = Accountant_DayList[i];

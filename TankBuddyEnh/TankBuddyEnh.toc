@@ -4,7 +4,6 @@
 ## Version: 3.0
 ## SavedVariables: TBSettings
 ## Dependencies: !Libs
-## OptionalDeps: !Libs
 ## DefaultState: disabled
 ## Title-zhCN: |cffFF4500[职业]|r[|CFFC79C6E战士|R] TankBuddyEnh MT助手
 ## Notes-zhCN: 坦克助手：嘲讽、惩戒痛击被抵抗时向队伍发消息，破斧、盾墙、生命宝石、群嘲开启后也发消息，可自动移除指定增益（常开或仅限防御姿态/熊形态），命令 /tb。依赖：!Libs。

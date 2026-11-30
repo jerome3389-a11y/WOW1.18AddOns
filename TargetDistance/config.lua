@@ -323,7 +323,7 @@ local function createUserColor(options, offsetX)
   tb:SetScript("OnEnterPressed", h)
   tb:SetScript("OnEditFocusLost", h)
   tb:SetScript("OnTabPressed", function()
-    local chars, index = string.match(tbName, '^(.+)(%d+)$')
+    local _, _, chars, index = string.find(tbName, '^(.+)(%d+)$')
     if IsShiftKeyDown() then
       local prevTextbox = _G[chars..(index - 1)]
       if prevTextbox then
