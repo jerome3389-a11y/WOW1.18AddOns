@@ -1,6 +1,8 @@
 local InCasting_SpellName, S_icon = nil, false
 -- Lua 5.0 has no select(); 3rd-return helper for GetSpellInfo/GetNetStats
 local function third(a, b, c) return c end
+-- 10th-return helper for GetItemInfo (itemTexture is the 10th return)
+local function tenth(a, b, c, d, e, f, g, h, i, j) return j end
 local dir = "Interface\\Icons\\"
 CastingBarFrame:RegisterEvent("VARIABLES_LOADED")
 
@@ -205,6 +207,17 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 			S_icon = dir .. "Spell_Nature_MoonKey"
 		elseif (string.byte(GetBarText) or 127) < 127 then -- empty text: string.byte returns nil
 			S_icon = dir .. "INV_Misc_QuestionMark"
+		end
+
+		-- 物品施法（如炉石）：法术不在技能书里，GetSpellInfo 查不到图标，
+		-- 且部分触发方式（如宏 /use）可能不经过 UseAction/UseContainerItem；
+		-- 物品名与法术名相同，用本次施法名查 GetItemInfo 取物品图标。
+		-- 只在图标仍为空时补，绝不覆盖已有图标；按名查物品，不按法术名特判。
+		if not S_icon then
+			local itemIcon = tenth(GetItemInfo(InCasting_SpellName or GetBarText))
+			if itemIcon then
+				S_icon = itemIcon
+			end
 		end
 
 		--支持Clique点击施法插件显示技能图标（Clique 1.12：db.char 是点击集名→绑定数组，
