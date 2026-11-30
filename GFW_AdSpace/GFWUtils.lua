@@ -143,7 +143,7 @@ function GFWUtils_temp_TextGSC(money, noRound)
 end
 
 function GFWUtils_temp_ItemLink(linkInfo)
-	local sName, sLink, iQuality, iLevel, sType, sSubType, iCount = GetItemInfo(linkInfo);
+	local sName, sLink, iQuality, iReqLevel, sType, sSubType, iCount = GetItemInfo(linkInfo);
 	if (sName) then
 		local _, _, _, color = GetItemQualityColor(iQuality);
 		local linkFormat = "%s|H%s|h[%s]|h|r";

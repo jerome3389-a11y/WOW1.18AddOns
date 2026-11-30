@@ -46,7 +46,7 @@ function M.extend_tooltip(tooltip, link, quantity)
     quantity = IsShiftKeyDown() and quantity or 1
     local item_info = T.temp-info.item(item_id)
     if item_info then
-        local distribution = disenchant.distribution(item_info.slot, item_info.quality, item_info.level, item_id)
+        local distribution = disenchant.distribution(item_info.slot, item_info.quality, info.item_level(item_id, item_info.level), item_id)
         if getn(distribution) > 0 then
             if settings.disenchant_distribution then
                 tooltip:AddLine('分解为:', aux.color.tooltip.disenchant.distribution())
@@ -56,7 +56,7 @@ function M.extend_tooltip(tooltip, link, quantity)
                 end
             end
             if settings.disenchant_value then
-                local disenchant_value = disenchant.value(item_info.slot, item_info.quality, item_info.level, item_id)
+                local disenchant_value = disenchant.value(item_info.slot, item_info.quality, info.item_level(item_id, item_info.level), item_id)
                 tooltip:AddLine('分解: ' .. (disenchant_value and money.to_string2(disenchant_value) or UNKNOWN), aux.color.tooltip.disenchant.value())
             end
         end

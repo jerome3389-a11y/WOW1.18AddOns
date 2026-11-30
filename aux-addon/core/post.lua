@@ -111,15 +111,15 @@ function post_auction(slot, k)
 				end
 			end
 			
-			if disenchant.value(item_info.slot, item_info.quality, item_info.level, item_info.item_id) ~= nil then 
-				start_price = max(start_price,0.85* tonumber(disenchant.value(item_info.slot, item_info.quality, item_info.level, item_info.item_id)))
+			if disenchant.value(item_info.slot, item_info.quality, info.item_level(item_info.item_id, item_info.level), item_info.item_id) ~= nil then 
+				start_price = max(start_price,0.85* tonumber(disenchant.value(item_info.slot, item_info.quality, info.item_level(item_info.item_id, item_info.level), item_info.item_id)))
 			end
 			
 			start_price = max(start_price,0.91 * buyout_price)
 			buyout_price = max(start_price, buyout_price)
 			
-			if disenchant.value(item_info.slot, item_info.quality, item_info.level, item_info.item_id) ~= nil then 
-				if buyout_price < 0.95 * tonumber(disenchant.value(item_info.slot, item_info.quality, item_info.level, item_info.item_id)) -30 then
+			if disenchant.value(item_info.slot, item_info.quality, info.item_level(item_info.item_id, item_info.level), item_info.item_id) ~= nil then 
+				if buyout_price < 0.95 * tonumber(disenchant.value(item_info.slot, item_info.quality, info.item_level(item_info.item_id, item_info.level), item_info.item_id)) -30 then
 					print("AUX: autopricing recommends disenchanting!")
 					return stop()
 				end

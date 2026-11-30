@@ -4,7 +4,7 @@
 ## Author: shirsig, Wind, Sunelegy
 ## Version: 1.0.0
 ## SavedVariables: aux
-## OptionalDeps: ShaguTweaks
+## OptionalDeps: ShaguTweaks, !Libs
 ## Title-zhCN: |CFF00FF00[|r|CFFDD66DD界面|r|CFF00FF00] Aux-Addon拍卖行插件
 ## Notes-zhCN: 拍卖行替代插件：快速比价、批量上架、历史价格、搜索过滤与分解价值显示，支持扫描全服价格、按价格排序，命令 /aux 打开。依赖：无（可选 ShaguTweaks）。
 libs\package.lua

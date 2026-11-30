@@ -210,8 +210,16 @@ function Mendeleev:DoTooltip(frame,link,id)
 		self.inTree = nil
 	end
 
-	local _, iLevel, stack
-	_,_,_,iLevel,_,_,stack = GetItemInfo(id)
+	local _, stack
+	_,_,_,_,_,_,stack = GetItemInfo(id)
+	-- 1.12 GetItemInfo 第 4 个返回值是需求等级, 不是物品等级; 真实物品等级查 LibItemLevel-1.0 静态表, 表中没有则不显示
+	local iLevel
+	if LibStub then
+		local LIDL = LibStub("LibItemLevel-1.0", true)
+		if LIDL and LIDL.Item_Level then
+			iLevel = LIDL.Item_Level[id]
+		end
+	end
 	
 	if (not self.db.profile.stacksize) then
 		if(stack and stack > 1)then

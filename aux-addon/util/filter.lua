@@ -116,8 +116,8 @@ M.filters = {
         input_type = 'number',
         validator = function(pct)
             return function(auction_record)
-                return disenchant.value(auction_record.slot, auction_record.quality, auction_record.level, auction_record.item_id)
-				and auction_record.unit_bid_price / disenchant.value(auction_record.slot, auction_record.quality, auction_record.level, auction_record.item_id) * 100 <= pct
+                return disenchant.value(auction_record.slot, auction_record.quality, info.item_level(auction_record.item_id, auction_record.level), auction_record.item_id)
+				and auction_record.unit_bid_price / disenchant.value(auction_record.slot, auction_record.quality, info.item_level(auction_record.item_id, auction_record.level), auction_record.item_id) * 100 <= pct
             end
         end
     },
@@ -138,8 +138,8 @@ M.filters = {
         validator = function(pct)
             return function(auction_record)
                 return auction_record.unit_buyout_price > 0
-                        and disenchant.value(auction_record.slot, auction_record.quality, auction_record.level, auction_record.item_id)
-                        and auction_record.unit_buyout_price / disenchant.value(auction_record.slot, auction_record.quality, auction_record.level, auction_record.item_id) * 100 <= pct
+                        and disenchant.value(auction_record.slot, auction_record.quality, info.item_level(auction_record.item_id, auction_record.level), auction_record.item_id)
+                        and auction_record.unit_buyout_price / disenchant.value(auction_record.slot, auction_record.quality, info.item_level(auction_record.item_id, auction_record.level), auction_record.item_id) * 100 <= pct
             end
         end
     },
@@ -166,7 +166,7 @@ M.filters = {
         input_type = 'money',
         validator = function(amount)
             return function(auction_record)
-                local disenchant_value = disenchant.value(auction_record.slot, auction_record.quality, auction_record.level, auction_record.item_id)
+                local disenchant_value = disenchant.value(auction_record.slot, auction_record.quality, info.item_level(auction_record.item_id, auction_record.level), auction_record.item_id)
 				return disenchant_value and disenchant_value - auction_record.bid_price >= amount
             end
         end
@@ -176,7 +176,7 @@ M.filters = {
         input_type = 'money',
         validator = function(amount)
             return function(auction_record)
-                local disenchant_value = disenchant.value(auction_record.slot, auction_record.quality, auction_record.level, auction_record.item_id)
+                local disenchant_value = disenchant.value(auction_record.slot, auction_record.quality, info.item_level(auction_record.item_id, auction_record.level), auction_record.item_id)
 				return auction_record.buyout_price > 0 and disenchant_value and disenchant_value - auction_record.buyout_price >= amount
             end
         end

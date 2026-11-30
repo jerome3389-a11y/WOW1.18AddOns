@@ -20,15 +20,13 @@ ItemSocre:SetScript("OnShow", function()
 
 		local n = tonumber(itemID)
 		local query = itemLink or n
-		-- Game API gives the item level directly (4th return of GetItemInfo);
-		-- the hardcoded table is only the fallback for uncached items.
-		local _, _, itemRarity, itemLevel
+		-- 1.12 的 GetItemInfo 只返回 9 个值，第 4 个是需求等级 (reqLevel)，
+		-- 不是物品等级；物品等级只能查 LibItemLevel-1.0 静态表。
+		local _, _, itemRarity
 		if query then
-			_, _, itemRarity, itemLevel = GetItemInfo(query)
+			_, _, itemRarity = GetItemInfo(query)
 		end
-		if not itemLevel or itemLevel == 0 then
-			itemLevel = n and LIDL and LIDL.Item_Level and LIDL.Item_Level[n] or 0
-		end
+		local itemLevel = n and LIDL and LIDL.Item_Level and LIDL.Item_Level[n] or 0
 		if query and itemLevel > 0 then
 			if itemRarity then
 				local score = ItemSocre:Calculate(itemRarity, itemLevel)
@@ -103,15 +101,13 @@ function ItemSocre:ScanUnit(unit)
 			local _, _, itemLink = string.find(link, "(item:%d+:%d+:%d+:%d+)")
 			local n = tonumber(itemID)
 			local query = itemLink or n
-			-- Game API gives the item level directly (4th return of GetItemInfo);
-			-- the hardcoded table is only the fallback for uncached items.
-			local itemName, _, itemRarity, itemLevel
+			-- 1.12 的 GetItemInfo 只返回 9 个值，第 4 个是需求等级 (reqLevel)，
+			-- 不是物品等级；物品等级只能查 LibItemLevel-1.0 静态表。
+			local itemName, _, itemRarity
 			if query then
-				itemName, _, itemRarity, itemLevel = GetItemInfo(query)
+				itemName, _, itemRarity = GetItemInfo(query)
 			end
-			if not itemLevel or itemLevel == 0 then
-				itemLevel = n and itemTbl[n] or 0
-			end
+			local itemLevel = n and itemTbl[n] or 0
 
 			if query and itemLevel > 0 then
 				if itemName and itemRarity then

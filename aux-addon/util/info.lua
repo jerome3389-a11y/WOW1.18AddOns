@@ -383,6 +383,23 @@ function M.itemstring(item_id, suffix_id, unique_id, enchant_id)
     return 'item:' .. (item_id or 0) .. ':' .. (enchant_id or 0) .. ':' .. (suffix_id or 0) .. ':' .. (unique_id or 0)
 end
 
+-- 1.12 的 GetItemInfo 只返回 9 个值, 第 4 个是需求等级 (reqLevel), 不是物品等级。
+-- 真正的物品等级只在 LibItemLevel-1.0 静态表里 (物品数据, 非角色数据)。
+-- !Libs 未启用时 LibStub / 该表都不存在, 必须守卫, 不能裸调 LibStub;
+-- 表里没有的物品 (如 Turtle 自定义物品) 回退到需求等级, 保持旧行为。
+-- 注意: 'level' 字段本身保持需求等级语义 (拍卖列表显示、红字、等级过滤、
+-- 排序都按需求等级); 只有分解计算 (tooltip/post/filter 的 disenchant 调用处)
+-- 才用 item_level(item_id, level) 换成真实物品等级。
+local item_level_lib
+function M.item_level(item_id, req_level)
+    if not item_level_lib and LibStub then
+        local ok, lib = pcall(LibStub, 'LibItemLevel-1.0')
+        if ok then item_level_lib = lib end
+    end
+    local level = item_level_lib and item_level_lib.Item_Level and item_level_lib.Item_Level[item_id]
+    return level or req_level
+end
+
 function M.item(item_id, suffix_id)
     local itemstring = 'item:' .. (item_id or 0) .. ':0:' .. (suffix_id or 0) .. ':0'
     local name, itemstring, quality, level, class, subclass, max_stack, slot, texture = GetItemInfo(itemstring)

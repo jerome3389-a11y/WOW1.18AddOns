@@ -362,7 +362,7 @@ function OneView:FillBags()
 				local icon = getglobal(curBag[slot]:GetName() .. "IconTexture")
 				local countText = getglobal(curBag[slot]:GetName() .. "Count")
 				if itemId then
-					local itemName, itemLink, itemQuality, itemLevel, itemType, itemSubType, itemCount, itemEquipLoc, itemTexture = GetItemInfo(itemId)
+					local itemName, itemLink, itemQuality, itemReqLevel, itemType, itemSubType, itemCount, itemEquipLoc, itemTexture = GetItemInfo(itemId)
 					icon:SetTexture(itemTexture)
 					icon:Show()
 					if qty > 1 then
@@ -390,7 +390,7 @@ function OneView:FillBags()
 		if bagSlot then 
 			local itemId = self.storage:BagInfo(self.faction, self.charId, bag)
 			if itemId then 
-				local itemName, itemLink, itemQuality, itemLevel, itemType, itemSubType, itemCount, itemEquipLoc, itemTexture = GetItemInfo(itemId)
+				local itemName, itemLink, itemQuality, itemReqLevel, itemType, itemSubType, itemCount, itemEquipLoc, itemTexture = GetItemInfo(itemId)
 				bagIcon:SetTexture(itemTexture)
 				bagIcon:Show()
 				bagSlot.itemId = itemId

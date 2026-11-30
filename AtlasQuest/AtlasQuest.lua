@@ -641,7 +641,7 @@ function AtlasQuest_SetQuestText()
 		AtlasQuestInsideFrameRewardText:SetText(factionColor..L["Reward: "])
 		for i = 1, numRewards do
 			local itemID = AtlasQuest.data[CurrentDungeon][CurrentFaction][CurrentQuest].rewards[i].id
-			local itemName, itemLink, itemQuality, itemLevel, itemType, itemSubType, itemCount, itemEquipLoc, itemTexture = GetItemInfo(itemID)
+			local itemName, itemLink, itemQuality, itemReqLevel, itemType, itemSubType, itemCount, itemEquipLoc, itemTexture = GetItemInfo(itemID)
 			if ( not itemName ) then
 				GameTooltip:SetHyperlink("item:"..itemID)
 			end
