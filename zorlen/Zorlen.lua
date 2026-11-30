@@ -4864,7 +4864,7 @@ function Zorlen_GiveContainerItemSlotNumberByName(name, find, notname, mode, id)
 							if PlayerLevel ~= Zorlen_MaxPlayerLevel then
 								local RequiredLevelNumber = nil
 								if d then
-									local _, _, _, _, reqLevel = GetItemInfo(d)
+									local _, _, _, reqLevel = GetItemInfo(d)
 									if reqLevel then
 										RequiredLevelNumber = reqLevel
 										if RequiredLevelNumber > PlayerLevel then
