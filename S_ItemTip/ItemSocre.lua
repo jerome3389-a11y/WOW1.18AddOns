@@ -46,7 +46,11 @@ ItemSocre:SetScript("OnHide", function()
 end)
 
 --玩家
-if IsAddOnLoaded("StatCompare") then
+-- StatCompareSelfFrame 未必存在：StatCompare.xml 的 CharStats.lua /
+-- SpellsStats.lua 两处 <Script> 路径失效（文件在子目录），XML 在此中止加载，
+-- 帧从未创建。只在帧存在时才挂事件，否则此处报错会中止整文件，后面的
+-- Calculate / ScanUnit / 提示钩子都无法定义，悬停就一直报错。
+if IsAddOnLoaded("StatCompare") and StatCompareSelfFrame then
 	StatCompareSelfFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 	StatCompareSelfFrame:RegisterEvent("UNIT_NAME_UPDATE")
 	StatCompareSelfFrame:RegisterEvent("UNIT_PORTRAIT_UPDATE")
@@ -68,7 +72,9 @@ ItemSocreHookInspectUnit = InspectUnit
 function InspectUnit(unit)
 	ItemSocreHookInspectUnit(unit)
 	local score, r, g, b = ItemSocre:ScanUnit("target")
-	if IsAddOnLoaded("StatCompare") then
+	-- TargetItemGS 与 StatCompareSelfFrame 同一份 XML 所建，帧不存在时它也是 nil；
+	-- 不判空的话，本钩子一装上，第一次 InspectUnit 就会在这里报错。
+	if IsAddOnLoaded("StatCompare") and TargetItemGS then
 		if score and score > 0 then
 			TargetItemGS:SetText("装备等级 " .. score)
 			TargetItemGS:SetTextColor(r, g, b)
