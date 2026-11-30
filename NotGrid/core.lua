@@ -621,16 +621,26 @@ function NotGrid:CHAT_MSG_SYSTEM()
 		return
 	end
 	if not string.find(arg1, "现在是队长") then return end
-	local leaderName = string.gsub(arg1,"现在是队长", "")
+	-- 系统消息以“。”结尾（如“你现在是队长。”），旧代码用 gsub 只去掉“现在是队长”，
+	-- 剩下的“你。”/“XXX。”永远匹配不上 UnitName，于是 leaderUnit 永远设不上，事件
+	-- 路径实际是死的。改用 match 只取“现在是队长”之前的名字，尾部的“。”不再进入比较。
+	local leaderName = string.match(arg1, "^(.-)现在是队长")
+	if leaderName then
+		leaderName = string.gsub(leaderName, "%s+$", "")
+	end
 	if leaderName == "你" then
 		leaderUnit = "player"
 	else
+		leaderUnit = nil
 		for i=1,GetNumPartyMembers() do
 			if UnitName("party"..i) == leaderName then
 				leaderUnit = "party"..i
 			end
 		end
 	end
+	-- 旧代码只改 leaderUnit 不刷新图标，图标要等下一次 BlizzFrameHandler 才变；
+	-- 这里直接刷新，事件顺序无论谁先谁后最终都正确。
+	self:UpdateLeaderIcon()
 end
 
 function NotGrid:UpdateRaidMarkers()

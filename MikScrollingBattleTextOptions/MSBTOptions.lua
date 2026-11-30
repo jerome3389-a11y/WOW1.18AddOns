@@ -2262,7 +2262,7 @@ function MikSBTOpt.ShowBlizzardFontSettings()
  -- Hide the dropdown button.
  getglobal(FONT_SETTINGS_FRAME_NAME .. "FontOutlineDropdown"):Hide();
  
- -- Show the font size and crit size sliders.
+ -- Hide the font size slider.
  getglobal(FONT_SETTINGS_FRAME_NAME .. "FontSizeSlider"):Hide();
 
  -- Show the font settings frame.
@@ -3132,7 +3132,7 @@ function MikSBTOpt.ShowTriggerConfig(triggerKey)
 
    -- Check if there is a texture defined.
    if (triggerData.Texture) then
-    texture = triggerData.Texture or "";
+    texture = triggerData.Texture;
    end
   
   MikSBTOpt.PopulateEditbox(TRIGGER_CONFIGURATION_FRAME_NAME .. "IconNameEditbox", texture);
@@ -3163,7 +3163,6 @@ function MikSBTOpt.SetupVariableTriggerControls(triggerKey, showSearch)
    -- Hide the threshold slider.
    getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. "ThresholdSlider"):Hide();
 
-   -- TODO: Show the search pattern controls.
    getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. "EventsScrollFrame"):Show();
    getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. "TriggerEvent1Checkbox"):Show();
    getglobal(TRIGGER_CONFIGURATION_FRAME_NAME .. "TriggerEvent2Checkbox"):Show();
@@ -3184,8 +3183,10 @@ function MikSBTOpt.SetupVariableTriggerControls(triggerKey, showSearch)
    end
 
    -- Loop through all of the trigger events for the trigger.
-   for  _, triggerEvent in triggerData.TriggerSettings.TriggerEvents do
-    triggerFrame.SelectedTriggerEvents[triggerEvent] = true;
+   if (triggerData.TriggerSettings.TriggerEvents) then
+    for  _, triggerEvent in triggerData.TriggerSettings.TriggerEvents do
+     triggerFrame.SelectedTriggerEvents[triggerEvent] = true;
+    end
    end
 
    -- Populate the appropriate trigger events.

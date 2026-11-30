@@ -2,7 +2,27 @@ BaudErrorList = {};
 local SelectedError = 1;
 local SoundTime = 0;
 local QueueError = {};
-local EnableSound = true;
+function BaudErrorFrame_IsSoundEnabled()
+	if (BaudErrorFrameConfig == nil) then
+		return true;
+	end
+	return BaudErrorFrameConfig.EnableSound ~= false;
+end
+
+function BaudErrorFrame_SetSoundEnabled(Enabled)
+	if (type(BaudErrorFrameConfig) ~= "table") then
+		BaudErrorFrameConfig = {};
+	end
+	BaudErrorFrameConfig.EnableSound = (Enabled and true or false);
+	if (BaudErrorFrameSoundCheckButton) then
+		BaudErrorFrameSoundCheckButton:SetChecked(BaudErrorFrameConfig.EnableSound);
+	end
+	DEFAULT_CHAT_FRAME:AddMessage("BaudErrorFrame 提示音已"..(BaudErrorFrameConfig.EnableSound and "开启" or "关闭").."。");
+end
+
+function BaudErrorFrame_ToggleSound()
+	BaudErrorFrame_SetSoundEnabled(not BaudErrorFrame_IsSoundEnabled());
+end
 
 function BaudErrorFrame_OnLoad()
 	this:RegisterEvent("VARIABLES_LOADED");
@@ -15,8 +35,15 @@ function BaudErrorFrame_OnLoad()
 
 	tinsert(UISpecialFrames,this:GetName());
 
-	SlashCmdList["BaudErrorFrame"] = function()
-		if BaudErrorFrame:IsShown() then
+	SlashCmdList["BaudErrorFrame"] = function(msg)
+		msg = msg or "";
+		if (msg == "sound") then
+			BaudErrorFrame_ToggleSound();
+		elseif (msg == "sound on") then
+			BaudErrorFrame_SetSoundEnabled(true);
+		elseif (msg == "sound off") then
+			BaudErrorFrame_SetSoundEnabled(false);
+		elseif BaudErrorFrame:IsShown() then
 			BaudErrorFrame:Hide()
 		else
 			BaudErrorFrame:Show();
@@ -31,6 +58,9 @@ function BaudErrorFrame_OnEvent()
 	if(event=="VARIABLES_LOADED")then
 		if(type(BaudErrorFrameConfig)~="table")then
 			BaudErrorFrameConfig = {};
+		end
+		if(BaudErrorFrameConfig.EnableSound == nil)then
+			BaudErrorFrameConfig.EnableSound = true;
 		end
   
 		for Key, Value in ipairs(QueueError)do
@@ -70,7 +100,7 @@ function BaudErrorFrameHandler(Error)
 end
 
 function BaudErrorFrameShowError(Error)
-	if(GetTime() > SoundTime) and EnableSound then
+	if(GetTime() > SoundTime) and BaudErrorFrame_IsSoundEnabled() then
 		PlaySoundFile("Interface\\AddOns\\BaudErrorFrame\\error.mp3");
 		SoundTime = GetTime() + 1;
 	end
@@ -105,6 +135,13 @@ end
 
 function BaudErrorFrame_OnShow()
 	BaudErrorFrameScrollBar_Update();
+	if (BaudErrorFrameSoundCheckButton) then
+		BaudErrorFrameSoundCheckButton:SetChecked(BaudErrorFrame_IsSoundEnabled());
+	end
+end
+
+function BaudErrorFrameSoundCheckButton_OnClick()
+	BaudErrorFrame_SetSoundEnabled(this:GetChecked());
 end
 
 function BaudErrorFrame_OnHide() end

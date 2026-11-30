@@ -210,7 +210,7 @@ function ArchiTotem_GetSpellId(spell)
 	local spellID = 0
 	for id = 1, 360 do
 		local spellName = GetSpellName(id, BOOKTYPE_SPELL)
-		if spellName and string.find(spellName, localizeSpell) then
+		if spellName and string.find(spellName, localizeSpell, 1, true) then
 			spellID = id
 		end
 	end

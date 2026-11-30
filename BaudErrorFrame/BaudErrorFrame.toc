@@ -3,6 +3,7 @@
 ## Notes: 改进的报错框：拦截插件报错弹窗并集中显示，带提示音，提示音可在设置里开关，可逐条查看、清空与复制错误信息，不再被原版弹窗打断，方便定位问题。依赖：无。
 ## Author: Baudzilla, wolftankk, Affli@RU-Howling Fjord, 1.12by狗血编剧男
 ## Version: 1.5
+## SavedVariables: BaudErrorFrameConfig
 ## Title-zhCN: BaudErrorFrame Lua错误报告
 ## Notes-zhCN: 改进的报错框：拦截插件报错弹窗并集中显示，带提示音，提示音可在设置里开关，可逐条查看、清空与复制错误信息，不再被原版弹窗打断，方便定位问题。依赖：无。
 ## X-Repple: 界面

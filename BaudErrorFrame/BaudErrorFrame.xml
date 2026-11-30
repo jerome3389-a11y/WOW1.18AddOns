@@ -339,6 +339,26 @@
 					</OnClick>
 				</Scripts>
 			</Button>
+			<CheckButton name="$parentSoundCheckButton" inherits="OptionsCheckButtonTemplate">
+				<Size>
+					<AbsDimension x="24" y="24"/>
+				</Size>
+				<Anchors>
+					<Anchor point="BOTTOMLEFT">
+						<Offset>
+							<AbsDimension x="16" y="16"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnLoad>
+						getglobal(this:GetName().."Text"):SetText("提示音");
+					</OnLoad>
+					<OnClick>
+						BaudErrorFrameSoundCheckButton_OnClick();
+					</OnClick>
+				</Scripts>
+			</CheckButton>
 			<Button name="$parentClearButton" inherits="GameMenuButtonTemplate" text="全部清除">
 				<Size>
 					<AbsDimension x="100" y="21"/>

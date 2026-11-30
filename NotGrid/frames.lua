@@ -572,7 +572,27 @@ function NotGrid:PositionFrames()
     --handle the container frame
     if not o.draggable then
         self.Container:ClearAllPoints()
-        self.Container:SetPoint(o.containerpoint, o.containeroffx, o.containeroffy)
+        -- 智能中心：上游 gnwl/NotGrid 的实现（commit c0a20f6），本地 7z 版丢了整段 if/elseif，
+        -- 只剩无条件 SetPoint，所以选项勾选后毫无作用。按本地布局改写：上游的 unitpadding
+        -- 在本地叫 space_left_and_right（本地无 unitpadding），其余变量（TotalGroups、
+        -- TotalUnits、SubGroupCounts、powermodx）与上游同名同义。队伍/小队横向扩展时把容器
+        -- 反向平移半个总宽度，使整个框架的水平中心始终落在设定的位置上；生长方向 5/6/9
+        -- 不横向扩展，走最后的 else。注意：这里只改本次 SetPoint 的 x，不写回
+        -- o.containeroffx，所以保存的位置不受影响。
+        if o.smartcenter and o.growthdirection == 1 then
+            self.Container:SetPoint(o.containerpoint, o.containeroffx-(o.unitwidth+powermodx+o.unitborder*2+o.space_left_and_right)/2*(TotalGroups-1), o.containeroffy)
+        elseif o.smartcenter and o.growthdirection == 2 then
+            self.Container:SetPoint(o.containerpoint, o.containeroffx+(o.unitwidth+powermodx+o.unitborder*2+o.space_left_and_right)/2*(TotalGroups-1), o.containeroffy)
+        elseif o.smartcenter and (o.growthdirection == 3 or o.growthdirection == 4) then
+            table.sort(SubGroupCounts)
+            self.Container:SetPoint(o.containerpoint, o.containeroffx-(o.unitwidth+powermodx+o.unitborder*2+o.space_left_and_right)/2*(SubGroupCounts[10]-1), o.containeroffy)
+        elseif o.smartcenter and o.growthdirection == 7 then
+            self.Container:SetPoint(o.containerpoint, o.containeroffx-(o.unitwidth+powermodx+o.unitborder*2+o.space_left_and_right)/2*(TotalUnits-1), o.containeroffy)
+        elseif o.smartcenter and o.growthdirection == 8 then
+            self.Container:SetPoint(o.containerpoint, o.containeroffx+(o.unitwidth+powermodx+o.unitborder*2+o.space_left_and_right)/2*(TotalUnits-1), o.containeroffy)
+        else
+            self.Container:SetPoint(o.containerpoint, o.containeroffx, o.containeroffy)
+        end
     end
 
     self.Compost:Reclaim(SubGroupCounts)

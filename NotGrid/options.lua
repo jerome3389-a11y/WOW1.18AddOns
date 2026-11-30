@@ -121,6 +121,20 @@ local DefaultOptions = {
 	["showmenuhint"] = true,	-- 配置模式
 }
 
+-- 追踪图标默认值：必须是当前客户端语言里的法术名。GetAuraName 返回 SpellInfo
+-- 的本地化名字，与 CheckAura 做字符串相等比较；中文默认值在英文客户端上永远匹配
+-- 不上，图标 1（回春/愈合/恢复）与图标 7（致死打击等治疗减免效果）永不亮。图标
+-- 3-6 不受影响：它们经 L["Magic"] 等本地化映射。只处理 enUS：其余语言须逐个核对
+-- 法术名，不能照搬 Babble-Spell 翻译——“Veil of Shadow”在中文里对应三个不同技能
+-- （暗影之雾/暗影迷雾/幽影之雾，见 !Libs/HealComm-1.0/HealComm-1.0.lua），Babble 给的
+-- 是幽影之雾，而奈法利安的诅咒在游戏里叫暗影迷雾，照搬会弄坏中文默认。中文默认
+-- 保持原样；“重伤”对应 Deep Wounds 与 Mortal Wound 两个英文名，“血性狂暴”对应
+-- Blood Fury 与 Bloodrage，英文默认须把两者都列上才与中文默认等价。
+if GetLocale() == "enUS" then
+	DefaultOptions["trackingicon1"] = {"Rejuvenation", "Regrowth", "Renew",}
+	DefaultOptions["trackingicon7"] = {"Mortal Strike", "Deep Wounds", "Mortal Wound", "Veil of Shadow", "Curse of the Deadwood", "Blood Fury", "Bloodrage", "Wound Poison", "Hex of Weakness",}
+end
+
 function NotGrid:ResetDefaultOptions()
 	NotGridOptions = {}
 	NotGridOptions = DefaultOptions

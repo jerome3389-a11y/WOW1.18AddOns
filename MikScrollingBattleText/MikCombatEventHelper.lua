@@ -3660,14 +3660,16 @@ function MikCEH.RegisterTrigger(triggerKey, triggerSettings)
   -- Search Pattern.
   elseif (triggerSettings.TriggerType == MikCEH.TRIGGERTYPE_SEARCH_PATTERN) then
    -- Loop through all of the trigger events.
-   for _, triggerEvent in triggerSettings.TriggerEvents do
-    -- Check if there is not already a table for the trigger event and create one.
-    if (not searchPatternTriggers[triggerEvent]) then
-     searchPatternTriggers[triggerEvent] = {};
-    end
+   if (triggerSettings.TriggerEvents) then
+    for _, triggerEvent in triggerSettings.TriggerEvents do
+     -- Check if there is not already a table for the trigger event and create one.
+     if (not searchPatternTriggers[triggerEvent]) then
+      searchPatternTriggers[triggerEvent] = {};
+     end
 
-    -- Add the trigger to the search pattern array for the event.
-    searchPatternTriggers[triggerEvent][triggerKey] = triggerSettings;
+     -- Add the trigger to the search pattern array for the event.
+     searchPatternTriggers[triggerEvent][triggerKey] = triggerSettings;
+    end
    end
   end
 

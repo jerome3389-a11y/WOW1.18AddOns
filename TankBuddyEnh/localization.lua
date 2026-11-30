@@ -223,11 +223,11 @@ if (GetLocale() == "frFR") then -- French
 
 	TB_tauntLine = "Vous utilisez Provocation, mais (.+)";
 	TB_growlLine = "Vous utilisez Grondement, mais (.+)";
-	TB_PLLine = "Vous utilisez Métamorphose, mais (.)+)";
-	TB_CSPLine = "Vous utilisez Contresort, mais (.)+)";
-	TB_PLPLine = "Vous utilisez Métamorphose: cochon, mais (.)+)";
-	TB_PLTine = "Vous utilisez Métamorphose: tortue, mais (.)+)";
-	TB_BNLine = "Vous utilisez Bannir, mais (.)+)";
+	TB_PLLine = "Vous utilisez Métamorphose, mais (.+)";
+	TB_CSPLine = "Vous utilisez Contresort, mais (.+)";
+	TB_PLPLine = "Vous utilisez Métamorphose: cochon, mais (.+)";
+	TB_PLTLine = "Vous utilisez Métamorphose: tortue, mais (.+)";
+	TB_BNLine = "Vous utilisez Bannir, mais (.+)";
 	TB_mbHitLine = "Votre Coup railleur (.+) points (.+)";
 	TB_kcHitLine = "Votre Coup de pied (.+) points (.+)";
 	TB_pmHitLine = "Votre Vol\195\169e de coups (.+) points (.+)";
