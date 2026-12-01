@@ -475,9 +475,6 @@ local function initConfig()
     createConfigColor("faceColor", "打脸", nil, 10, 1)
     -- 创建打脸警告按钮，设置 offsetX 为 160 并使用 nowrap 参数防止换行
     createConfigCheck("showFaceWarning", "打脸警告", nil, 150)
-    createConfigCheck("playFaceWarningSound", "语音提示", nil, 10, 1)
-    createConfigCheck("playFaceWarningSoundOnlyGroup", "仅队伍播放", nil, 150, 1)
-    createConfigCheck("intelligentPlayFaceWarningSound", "智能播放", nil, 300)
     top = top - 10
     createConfigCheck("mouseoverTooltipDistance", "鼠标指向距离")
     top = top - 10

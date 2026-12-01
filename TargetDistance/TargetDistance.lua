@@ -27,14 +27,9 @@ local defaults = {
   rangedColor1 = { 1, 0, 0 }, -- 近战
   userColors = {},
   showFaceWarning = true, -- 控制打脸提示的显示
-  playFaceWarningSound = true, -- 控制打脸提示的声音播放
-  playFaceWarningSoundOnlyGroup = true, -- 新增选项，仅在团队中播放打脸提示音
-  intelligentPlayFaceWarningSound = false,
   mouseoverTooltipDistance = false, -- 新增选项，鼠标指向目标时在tooltip显示与目标的距离
 }
 -- 在全局作用域添加一个标志位
-local nextSoundPlayTime = 0
-local iplay = 1
 local yardsIndex
 local textColor
 local lineHeight
@@ -234,53 +229,27 @@ local function SetDistanceText()
           -- -- 设置文字颜色
           -- distanceText:SetTextColor(red, green, 0)
           setTextColor(distanceText, distance, nil, TargetDistanceCharDB.fontColor)
-          iplay = 1
         else
           local meleeDistance = UnitXP("distanceBetween", unit, "target", "meleeAutoAttack")
           if meleeDistance == nil then
             -- 近战距离未知：不进“盲区/打脸”分支，只显示距离
-            iplay = 1
             setTextColor(distanceText, distance, nil, TargetDistanceCharDB.fontColor)
           elseif meleeDistance == 0 then
             local behind = UnitXP("behind", unit, "target")
 
             if behind == nil then
               -- 前后未知：不进“打脸”分支，只显示距离
-              iplay = 1
               setTextColor(distanceText, distance, nil, TargetDistanceCharDB.fontColor)
             elseif behind then
               text = "近战\n" .. text
               setTextColor(distanceText, distance, true, TargetDistanceCharDB.fontColor)
-              iplay = 1
             else
               if TargetDistanceCharDB.showFaceWarning then -- 判断是否开启打脸提示
                 text = "打脸\n" .. text
                 distanceText:SetTextColor(unpack(TargetDistanceCharDB["faceColor"]))
-
-                if TargetDistanceCharDB.playFaceWarningSound then
-                  local ttime = GetTime()
-                  if UnitAffectingCombat("player") and (
-                    not TargetDistanceCharDB.playFaceWarningSoundOnlyGroup
-                    or GetNumPartyMembers() > 0
-                    or GetNumRaidMembers() > 0
-                  ) then
-                    if TargetDistanceCharDB.intelligentPlayFaceWarningSound then
-                      if iplay then
-                        PlaySoundFile('Interface\\addons\\TargetDistance\\sounds\\warn.ogg')
-                        iplay = nil
-                      end
-                    else
-                      if ttime > nextSoundPlayTime then
-                        PlaySoundFile('Interface\\addons\\TargetDistance\\sounds\\warn.ogg')
-                        nextSoundPlayTime = ttime + 2
-                      end
-                    end
-                  end
-                end
               end
             end
           else
-            iplay = 1
 
             if unitClass == "猎人" or string.lower(unitClass) == "hunter" then
               text = "盲区\n" .. text
