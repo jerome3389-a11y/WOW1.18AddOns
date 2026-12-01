@@ -279,6 +279,8 @@ end -- MI2_DecodeBasicMobData()
 --
 -- Decode mob location info, skip invalid location data
 -- The location is encoded in the mob record entry "ml".
+-- A record without continent is invalid: the tooltip looks the zone
+-- up as c*100+z, so it must not decode to a location.
 -- The decoded data is stored in the given "mobData" structure.
 -----------------------------------------------------------------------------
 function MI2_DecodeMobLocation( mobInfo, mobData, mobIndex )
@@ -297,6 +299,7 @@ function MI2_DecodeMobLocation( mobInfo, mobData, mobIndex )
 		mobData.location.z	= (tonumber(z) or 0)
 		if not mobData.location.x1 or not mobData.location.x2 or 
 				not mobData.location.y1 or not mobData.location.y2 or 
+				not mobData.location.c or 
 				mobData.location.z == 0 then
 			mobData.location = nil
 		end
@@ -440,6 +443,12 @@ end -- MI2_StoreBasicInfo()
 -- Store the mob location data in the mob database.
 -----------------------------------------------------------------------------
 function MI2_StoreLocation( mobIndex, loc )
+	-- never store an incomplete location: the decoder discards records
+	-- without coordinates, continent or zone, so writing one would only
+	-- create a record that crashes the tooltip when it is read back
+	if not loc or not loc.x1 or not loc.x2 or not loc.y1 or not loc.y2 or not loc.c or not loc.z or loc.z == 0 then
+		return
+	end
 	local mobInfo = MobInfoDB[mobIndex]
 	if not mobInfo then
 		mobInfo = {}
