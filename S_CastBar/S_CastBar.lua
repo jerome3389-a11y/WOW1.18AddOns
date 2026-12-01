@@ -213,10 +213,31 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		-- 且部分触发方式（如宏 /use）可能不经过 UseAction/UseContainerItem；
 		-- 物品名与法术名相同，用本次施法名查 GetItemInfo 取物品图标。
 		-- 只在图标仍为空时补，绝不覆盖已有图标；按名查物品，不按法术名特判。
+		-- GetItemInfo 按名查是一次性查询，缓存未命中时返回 nil，且本次施法内
+		-- 未必再有事件重试（只有受伤的 SPELLCAST_DELAYED 才会再跑这里）；
+		-- 查不到时扫背包：背包数据是本地的，格子贴图直接取，不依赖物品查询。
 		if not S_icon then
-			local itemIcon = ninth(GetItemInfo(InCasting_SpellName or GetBarText))
-			if itemIcon then
+			local castName = InCasting_SpellName or GetBarText
+			local itemIcon = ninth(GetItemInfo(castName))
+			if itemIcon and itemIcon ~= "" then
 				S_icon = itemIcon
+			elseif castName then
+				for bag = 0, 4 do
+					for slot = 1, GetContainerNumSlots(bag) do
+						local link = GetContainerItemLink(bag, slot)
+						if link then
+							local _, _, bagItemName = string.find(link, "%[(.-)%]")
+							if bagItemName == castName then
+								local texture = GetContainerItemInfo(bag, slot)
+								if texture then
+									S_icon = texture
+									break
+								end
+							end
+						end
+					end
+					if S_icon then break end
+				end
 			end
 		end
 
