@@ -423,7 +423,7 @@ local auto_clams  = {
 	9276,  -- Pirate's Footlocker (LibItem-enUS-1.0.lua:5330 核实，海盗的手提箱)
 }
 
--- 拾取分类改按物品 ID（LibItem-enUS-1.0.lua 核实），名字子串只作 Turtle 自定义物品的回退：
+-- 拾取分类改按物品 ID（LibItem-enUS-1.0.lua 核实），ID 拿不到时才用名字子串回退（覆盖无链接的 Turtle 自定义物品）：
 -- 中文子串只对中文客户端有效，且“硬币”会误伤其它硬币（如 50015 Bloody Coin）；ID 与语言无关
 local EzT_ZGTokenIDs = {}
 for _, tokenID in ipairs({ 19698, 19699, 19700, 19701, 19702, 19703, 19704, 19705, 19706, -- 祖格硬币 9 种
@@ -521,29 +521,29 @@ local function EzTOnEvent()
 				local id = Frame.rollID
 				local _, name, _, quality = GetLootRollItemInfo(id)
 				name = name or ""
-				-- 先按物品 ID 分类（与语言无关），ID 拿不到或不在表里时再用名字子串（覆盖 Turtle 自定义物品）
+				-- 先按物品 ID 分类（与语言无关）；ID 已知时以 ID 表为准，名字子串不再参与（否则“硬币”仍会误伤 Bloody Coin 等已知 ID 的物品）；只有 ID 拿不到时才用名字子串回退
 				-- 注意：不用 arg1（那是最新一次拾取的 rollID，多窗口同时开时会给旧窗口错投）；用本窗口的 Frame.rollID
 				local itemID = EzTGetRollItemID(id)
-				if (itemID and EzT_ZGTokenIDs[itemID]) or string.find(name ,"哈卡莱宝石") or string.find(name ,"硬币") then
+				if (itemID and EzT_ZGTokenIDs[itemID]) or (not itemID and string.find(name ,"哈卡莱宝石")) or (not itemID and string.find(name ,"硬币")) then
 					ZGRoll(id, quality)
-				elseif (itemID and EzT_AQTokenIDs[itemID]) or string.find(name, "雕像") or string.find(name, "甲虫")  or string.find(name, "塑像") then
+				elseif (itemID and EzT_AQTokenIDs[itemID]) or (not itemID and string.find(name, "雕像")) or (not itemID and string.find(name, "甲虫"))  or (not itemID and string.find(name, "塑像")) then
 					QLRoll(id, quality)
-				elseif (itemID and EzT_ResonatingCrystalIDs[itemID]) or string.find(name, "共鸣水晶") then
+				elseif (itemID and EzT_ResonatingCrystalIDs[itemID]) or (not itemID and string.find(name, "共鸣水晶")) then
 					SDRoll(id, quality)
 					
-				elseif (itemID and EzT_ScrapIDs[itemID] == "BU") or string.find(name, "布衣碎片") then
+				elseif (itemID and EzT_ScrapIDs[itemID] == "BU") or (not itemID and string.find(name, "布衣碎片")) then
 					BURoll(id, quality)
 					
-				elseif (itemID and EzT_ScrapIDs[itemID] == "PI") or string.find(name, "皮甲碎片") then
+				elseif (itemID and EzT_ScrapIDs[itemID] == "PI") or (not itemID and string.find(name, "皮甲碎片")) then
 					PIRoll(id, quality)	
 					
-				elseif (itemID and EzT_ScrapIDs[itemID] == "SU") or string.find(name, "锁甲碎片") then
+				elseif (itemID and EzT_ScrapIDs[itemID] == "SU") or (not itemID and string.find(name, "锁甲碎片")) then
 					SURoll(id, quality)
 
-				elseif (itemID and EzT_ScrapIDs[itemID] == "BA") or string.find(name, "板甲碎片") then
+				elseif (itemID and EzT_ScrapIDs[itemID] == "BA") or (not itemID and string.find(name, "板甲碎片")) then
 					BARoll(id, quality)	
 					
-				elseif (itemID and itemID == EzT_AtieshSplinterID) or string.find(name, "埃提耶什的碎片") then
+				elseif (itemID and itemID == EzT_AtieshSplinterID) or (not itemID and string.find(name, "埃提耶什的碎片")) then
 					CZRoll(id, quality)
 					
 				elseif quality == 2 and EzTCONFIG.GreenRoll ~= nil then
