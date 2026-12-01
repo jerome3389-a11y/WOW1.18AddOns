@@ -48,15 +48,15 @@ SpellToTicks = {
 	["精神鞭笞"]	= 3,
 }
 
--- Nampower：从 DBC 算引导法术跳数（持续时间/跳间隔），算不出返回 nil
+-- Nampower：从 DBC 算引导法术跳数（持续时间/跳间隔），算不出返回 nil；effectAmplitude 是 nampower DBC_FIELDS.md 所列 SpellRec 数组字段（跳间隔）
 local function S_CastBar_GetTicks(spellName)
 	if not GetSpellIdForName or not GetSpellDuration or not GetSpellRec then return nil end
 	local ok, spellId = pcall(GetSpellIdForName, spellName)
 	if not ok or not spellId or spellId == 0 then return nil end
 	local ok2, ms = pcall(GetSpellDuration, spellId)
 	if not ok2 or not ms or ms <= 0 then return nil end
-	local rec = GetSpellRec(spellId)
-	if not rec or not rec.effectAmplitude then return nil end
+	local ok3, rec = pcall(GetSpellRec, spellId)
+	if not ok3 or not rec or not rec.effectAmplitude then return nil end
 	local amp = nil
 	for _, a in ipairs(rec.effectAmplitude) do
 		if a and a > 0 then amp = a break end
@@ -136,12 +136,14 @@ end)
 hooksecurefunc("CastSpellByName", function(spell)
 	local _, _, spellName = string.find(spell, "^([^%(]+)")
 
-	S_icon = third(GetSpellInfo(spellName))
+	local castIcon = third(GetSpellInfo(spellName))
+	if castIcon and castIcon ~= "" then S_icon = castIcon end
 end)
 
--- 交易技能图标：技能列表只在数量变化时重建，不再每次施法都全扫 GetNumTradeSkills。
+-- 交易技能图标：技能列表只在数量或专业变化时重建，不再每次施法都全扫 GetNumTradeSkills。
 local S_CastBar_TradeSkillIcons = {}
 local S_CastBar_TradeSkillCount = -1
+local S_CastBar_TradeSkillLine = nil
 
 --hook CastingBarFrame_OnEvent事件
 hooksecurefunc("CastingBarFrame_OnEvent", function()
@@ -151,9 +153,12 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		InCasting_SpellName = arg1
 		
 		if TradeSkillFrame then
+			local tradeLine = nil
+			if GetTradeSkillLine then tradeLine = GetTradeSkillLine() end
 			local numTradeSkills = GetNumTradeSkills()
-			if numTradeSkills ~= S_CastBar_TradeSkillCount then
+			if numTradeSkills ~= S_CastBar_TradeSkillCount or tradeLine ~= S_CastBar_TradeSkillLine then
 				S_CastBar_TradeSkillCount = numTradeSkills
+				S_CastBar_TradeSkillLine = tradeLine
 				S_CastBar_TradeSkillIcons = {}
 				for i = 1, numTradeSkills do
 					local skillName = GetTradeSkillInfo(i)
@@ -164,7 +169,8 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		end
 
 		if (SpellBookFrame and string.find(GetFocus_Frame, "SpellButton")) or arg1 == ATTACK then
-			S_icon = third(GetSpellInfo(arg1))
+			local spellIcon = third(GetSpellInfo(arg1))
+			if spellIcon and spellIcon ~= "" then S_icon = spellIcon end
 		end
 
 		CastingBarFrameTicksSet(0)
@@ -172,7 +178,8 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		InCasting_SpellName = arg2
 
 		if arg2 ~= CHANNELING then
-			S_icon = third(GetSpellInfo(arg2))
+			local spellIcon = third(GetSpellInfo(arg2))
+			if spellIcon and spellIcon ~= "" then S_icon = spellIcon end
 		end
 		
 		--引导法术增加跳数（表优先，表外从 DBC 算）
@@ -203,7 +210,7 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		-- 还会走到下面的“?”分支把好图标盖掉；InCasting_SpellName 就是干净法术名。
 		local cleanText = InCasting_SpellName or GetBarText
 		local gameIcon = third(GetSpellInfo(cleanText))
-		if gameIcon then
+		if gameIcon and gameIcon ~= "" then
 			S_icon = gameIcon
 		elseif DefaultIcons[cleanText] then
 			S_icon = dir .. DefaultIcons[cleanText]

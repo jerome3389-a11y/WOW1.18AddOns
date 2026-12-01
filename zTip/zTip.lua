@@ -643,7 +643,8 @@ end
 
 _G.TinyTip_Original_GameTooltip_SetUnit = GameTooltip.SetUnit
 function TinyTip_SetUnit(this,unit,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10)
-	if _G.TinyTip_Original_GameTooltip_SetUnit then
+	-- mouseover 不调原 SetUnit：原方法清空重建默认行，会抹掉 zTipFormat 刚改的（原始 TinyTip 行为）。
+	if unit ~= "mouseover" and _G.TinyTip_Original_GameTooltip_SetUnit then
 		_G.TinyTip_Original_GameTooltip_SetUnit(this,unit,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10)
 	end
 	GameTooltip.unit = unit
