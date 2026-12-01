@@ -19,7 +19,7 @@ chatbar:SetPoint("TOPLEFT" ,ChatFrame1, "BOTTOMLEFT", 0, -8) -- 锚点
 chatbar:RegisterEvent("PLAYER_LOGIN")
 chatbar:SetScript("OnEvent", function()
 	--加入世界频道（已加入就不再重复加）
-	if not GetChannelName(Getchannel_name()) then
+	if GetChannelName(Getchannel_name()) == 0 then
 		JoinChannelByName(Getchannel_name(), nil, 1)
 	end
 	--屏蔽频道进出提示

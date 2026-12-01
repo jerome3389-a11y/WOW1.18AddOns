@@ -198,14 +198,18 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 
 		--指定的技能图标
 		-- Game first: icon from the game's own spell data; DefaultIcons is the fallback.
-		local gameIcon = third(GetSpellInfo(GetBarText))
+		-- 用干净的施法名查：读条文字会被 OnUpdate 改写成“法术名 1.2s”，
+		-- 受伤延迟（SPELLCAST_DELAYED）时直接用它查 GetSpellInfo 永远查不到，
+		-- 还会走到下面的“?”分支把好图标盖掉；InCasting_SpellName 就是干净法术名。
+		local cleanText = InCasting_SpellName or GetBarText
+		local gameIcon = third(GetSpellInfo(cleanText))
 		if gameIcon then
 			S_icon = gameIcon
-		elseif DefaultIcons[GetBarText] then
-			S_icon = dir .. DefaultIcons[GetBarText]
-		elseif string.find(GetBarText, "打开") then
+		elseif DefaultIcons[cleanText] then
+			S_icon = dir .. DefaultIcons[cleanText]
+		elseif string.find(cleanText, "打开") then
 			S_icon = dir .. "Spell_Nature_MoonKey"
-		elseif (string.byte(GetBarText) or 127) < 127 then -- empty text: string.byte returns nil
+		elseif (string.byte(cleanText) or 127) < 127 then -- empty text: string.byte returns nil
 			S_icon = dir .. "INV_Misc_QuestionMark"
 		end
 
