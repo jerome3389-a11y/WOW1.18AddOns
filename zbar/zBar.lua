@@ -226,6 +226,17 @@ function zBarFrame_OnEvent()
 --~ 			end
 --~ 		end
 		zBar_Init()
+		-- 登录时主动作条必须回到第 1 页:接管(改 parent、换 OnEvent、覆写
+		-- GetPagedID)完成前主条的首次绘制用的是旧映射,而整个登录流程里
+		-- 没有任何一步会重新应用页码——CURRENT_ACTIONBAR_PAGE 只在翻页
+		-- 按键里才被改,登录时它是多少主条就显示哪一页(实测为第 2 页 =
+		-- 主2 的技能),直到手动翻页才重算。在接管完成后把页码定为 1 并
+		-- 应用一次,主条、姿态条、页码数字一次重算;本分支只跑一次,之后
+		-- 不再碰页码(进副本/换地图不再触发,页码由玩家自己控制)。
+		if ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
+			CURRENT_ACTIONBAR_PAGE = 1
+		end
+		ChangeActionBarPage()
 		DEFAULT_CHAT_FRAME:AddMessage(
 			"zBar written by "..ZBAR_AUTHOR.." Version: "..ZBAR_VERSION.." Loaded, type /zbar",0.0,1.0,0.0)
 		this:UnregisterAllEvents()
