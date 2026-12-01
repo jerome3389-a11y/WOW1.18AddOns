@@ -31,7 +31,7 @@ StatScanner_InSetBonus = false;
 function StatScanner_AddBaseStatsFromAPI(link)
 	StatScanner_APIAdded = {};
 	if (not GetItemStats or not link) then return false; end
-	local _, _, itemId, enchantId, _, _, _, suffixId = string.find(link, "item:(%d+):(%d+):(%d+):(%d+):(%d+):(%d+)");
+	local _, _, itemId, enchantId, suffixId = string.find(link, "item:(%d+):(%d+):(%d+)");
 	if (not itemId) then return false; end
 	if ((tonumber(enchantId) or 0) ~= 0 or (tonumber(suffixId) or 0) ~= 0) then return false; end
 	local ok, stats = pcall(GetItemStats, tonumber(itemId));

@@ -230,11 +230,17 @@ function zBarFrame_OnEvent()
 		-- GetPagedID)完成前主条的首次绘制用的是旧映射,而整个登录流程里
 		-- 没有任何一步会重新应用页码——CURRENT_ACTIONBAR_PAGE 只在翻页
 		-- 按键里才被改,登录时它是多少主条就显示哪一页(实测为第 2 页 =
-		-- 主2 的技能),直到手动翻页才重算。在接管完成后把页码定为 1 并
+		-- 主2 的技能),直到手动翻页才重算。在接管完成后(不在形态/姿态中时)把页码定为 1 并
 		-- 应用一次,主条、姿态条、页码数字一次重算;本分支只跑一次,之后
 		-- 不再碰页码(进副本/换地图不再触发,页码由玩家自己控制)。
-		if ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
-			CURRENT_ACTIONBAR_PAGE = 1
+		-- 形态/姿态中不强制回第 1 页:此时主条显示的是形态/姿态加成条,
+		-- 页码是出形态/姿态后要回到的页,强制置 1 会丢掉它;只有不在
+		-- 形态/姿态中时才把页码定为 1。GetShapeshiftForm() 返回 0 表示
+		-- 无形态/姿态(德鲁伊形态与战士姿态都走这个 API)。
+		if ( not GetShapeshiftForm or GetShapeshiftForm() == 0 ) then
+			if ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
+				CURRENT_ACTIONBAR_PAGE = 1
+			end
 		end
 		ChangeActionBarPage()
 		DEFAULT_CHAT_FRAME:AddMessage(

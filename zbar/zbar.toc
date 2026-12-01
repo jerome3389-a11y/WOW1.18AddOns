@@ -11,6 +11,7 @@
 ## eMail: zero.flamy@gmail.com
 ## Url: http://bbs.game.mop.com/viewthread.php?tid=1185724
 localization.cn.lua
+localization.en.lua
 
 zBar.xml
 QuickBind.lua
