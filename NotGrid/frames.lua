@@ -229,6 +229,18 @@ end
 
 function NotGrid:ConfigUnitFrames() -- this can get called on every setting change, instead of doing some wierd roundabout way. Hurray!
     local o = self.o
+    -- texture values come in two shapes: short media names / numbers (the
+    -- 1-6 texture slider, e.g. 3 -> media\3) and full paths (the default bg
+    -- texture Interface\Buttons\WHITE8X8, the /notgrid grid command, the bg
+    -- editbox). Only prefix dir for the short shape; prefixing a full path
+    -- makes a double path that loads no texture.
+    local dir = "Interface\\AddOns\\NotGrid\\media\\"
+    local function TexturePath(value)
+        if type(value) == "string" and string.sub(value, 1, 9) == "Interface" then
+            return value
+        end
+        return dir .. value
+    end
     for _, f in self.UnitFrames do
         local width, height
         if o.showpowerbar and o.powerposition <= 2 then -- factor in a modifier for the powerbar width/height
@@ -279,10 +291,9 @@ function NotGrid:ConfigUnitFrames() -- this can get called on every setting chan
             f.healthbar:SetOrientation("HORIZONTAL")
         end
 
-        local dir = "Interface\\AddOns\\NotGrid\\media\\"
-        f.healthbar:SetStatusBarTexture(dir .. o.unithealthbartexture)
+        f.healthbar:SetStatusBarTexture(TexturePath(o.unithealthbartexture))
         f.healthbar:SetStatusBarColor(unpack(o.unithealthbarcolor))
-        f.healthbar.bgtex:SetTexture(dir .. o.unithealthbarbgtexture)
+        f.healthbar.bgtex:SetTexture(TexturePath(o.unithealthbarbgtexture))
         f.healthbar.bgtex:SetVertexColor(unpack(o.unithealthbarbgcolor))
         f.healthbar.bgtex:SetAllPoints()
 
@@ -333,8 +344,8 @@ function NotGrid:ConfigUnitFrames() -- this can get called on every setting chan
             f.powerbar:Hide()
             f.border.middleart:Hide()
         end
-        f.powerbar:SetStatusBarTexture(dir .. o.unithealthbartexture)
-        f.powerbar.bgtex:SetTexture(dir .. o.unithealthbartexture)
+        f.powerbar:SetStatusBarTexture(TexturePath(o.unithealthbartexture))
+        f.powerbar.bgtex:SetTexture(TexturePath(o.unithealthbarbgtexture))
         f.powerbar.bgtex:SetVertexColor(unpack(o.unitpowerbarbgcolor))
         f.powerbar.bgtex:SetAllPoints()
         --f.powerbar:SetStatusBarColor(unpack(o.unithealthbarcolor))

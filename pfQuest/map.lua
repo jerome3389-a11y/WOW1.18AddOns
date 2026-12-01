@@ -91,17 +91,12 @@ local function GetLayerByTexture(tex)
   if layers[tex] then return layers[tex] else return 1 end
 end
 
-local indoor_cache_key, indoor_cache_state
+-- no cache here: the probe's result also depends on whether the client
+-- clamps the zoom back to minimapInsideZoom (i.e. indoor), which no
+-- cache key can see. With both zoom cvars at their default 0 the key
+-- would be identical indoors and outdoors, so the first probed state
+-- would stick forever. Probe every call, as upstream does.
 local function minimap_indoor()
-  -- cache on the only inputs this probe depends on (both zoom cvars
-  -- and the live zoom); the probe flips the zoom and restores it, so
-  -- skipping a repeated probe leaves the zoom untouched and returns
-  -- the same state.
-  local zoom_cvar = GetCVar("minimapZoom")
-  local inside_cvar = GetCVar("minimapInsideZoom")
-  local live_zoom = pfMap.drawlayer:GetZoom()
-  local indoor_key = zoom_cvar .. "|" .. inside_cvar .. "|" .. live_zoom
-  if indoor_cache_key == indoor_key then return indoor_cache_state end
   local tempzoom = 0
 	local state = 1
 	if GetCVar("minimapZoom") == GetCVar("minimapInsideZoom") then
@@ -119,8 +114,6 @@ local function minimap_indoor()
   end
 
   pfMap.drawlayer:SetZoom(pfMap.drawlayer:GetZoom() + tempzoom)
-	indoor_cache_key = indoor_key
-	indoor_cache_state = state
 	return state
 end
 

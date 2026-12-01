@@ -66,12 +66,35 @@ function NotGrid:OnEnable()
     self:RegisterEvent("PARTY_LEADER_CHANGED","UpdateLeaderIcon")
 
 	--ESC可以关闭设置界面
-	table.insert(UISpecialFrames, "NotGridOptionsMenu")	
+	-- OnEnable can run more than once per session; insert only once so
+	-- the menu name does not accumulate duplicate entries.
+	local found = false
+	for _, v in UISpecialFrames do
+		if v == "NotGridOptionsMenu" then found = true break end
+	end
+	if not found then table.insert(UISpecialFrames, "NotGridOptionsMenu") end
 end
 
 ---------------
 -- UNIT_MAIN -- Handles the healthbar, healthtext, healcommbar, healcommtext, ressurection, nametext, classcolor..
 ---------------
+
+-- truncate by character, not by byte: string.sub cuts bytes, and a Chinese
+-- name is 2 bytes per character (GBK), so cutting at namelength bytes can
+-- split a character in half and show garbage. Walk the bytes and count
+-- characters; a lead byte (128 or higher) starts a 2-byte character.
+local function TruncateName(name, len)
+	if not name or not len then return name end
+	local bytes = string.len(name)
+	local chars = 0
+	local i = 1
+	while i <= bytes do
+		chars = chars + 1
+		if chars > len then return string.sub(name, 1, i - 1) end
+		if string.byte(name, i) >= 128 then i = i + 2 else i = i + 1 end
+	end
+	return name
+end
 
 function NotGrid:UNIT_MAIN(unitid)
 	local o = self.o
@@ -82,7 +105,7 @@ function NotGrid:UNIT_MAIN(unitid)
 
 	if f and UnitExists(unitid) then
 		local name = UnitName(unitid)
-		local shortname = string.sub(name, 1, o.namelength)
+		local shortname = TruncateName(name, o.namelength)
 		local _,class = UnitClass(unitid)
 		local powertype = UnitPowerType(unitid)
 		local pcolor = ManaBarColor[powertype]
@@ -403,7 +426,11 @@ end
 
 SLASH_NOTGRIDCAST1 = "/ngcast"
 function SlashCmdList.NOTGRIDCAST(spell, editbox)
-	local unitid = GetMouseFocus().unit
+	-- GetMouseFocus() returns nil when the mouse is not over any frame;
+	-- reading .unit off nil errors out. A frame without .unit still
+	-- yields a nil unitid, which CastHandle already tolerates.
+	local focus = GetMouseFocus()
+	local unitid = focus and focus.unit
 	if LazySpell and unitid then -- lazyspell will hook into my clique hook so we only need to apply it to ngcast
 		if LazySpell.ValidateSpell then -- use convenient function from newer version
 			spell = LazySpell:ValidateSpell(spell, unitid)
@@ -539,7 +566,10 @@ end
 
 function NotGrid:CHAT_MSG_ADDON()
 	if arg1 == "NotGrid" and self.o.versionchecking then
-		if tonumber(arg2) > self.o.version and not self.versionalreadyshown then
+		-- arg2 may be empty or missing (another sender using the same
+		-- prefix); tonumber then returns nil and comparing nil errors.
+		local v = tonumber(arg2)
+		if v and v > self.o.version and not self.versionalreadyshown then
 			DEFAULT_CHAT_FRAME:AddMessage("|cff0ccca6NotGrid:|r A newer version may be available.")
 			self.versionalreadyshown = true
 		end
@@ -568,7 +598,7 @@ function NotGrid:BlizzFrameHandler() -- called by PLAYER_ENTERING_WORLD,PARTY_ME
             end
         end
 	end
-    self.UpdateLeaderIcon()
+    self:UpdateLeaderIcon()
 end
 
 local leaderUnit = nil

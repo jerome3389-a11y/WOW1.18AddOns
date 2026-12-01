@@ -795,8 +795,21 @@ function NotGrid:InitializePositionBox()
 	f.ex:EnableKeyboard()
 	f.ex:SetScript("OnEnterPressed", function()
 		this:ClearFocus()
-		NotGridOptions[this.key] = tonumber(this:GetText())
-		NotGridOptions[NotGridMenuPositionBoxYeditbox.key] = tonumber(NotGridMenuPositionBoxYeditbox:GetText())
+		-- tonumber returns nil for non-numeric input; writing nil would
+		-- break PositionFrames (nil compare) and the arrow buttons
+		-- (nil + number). Keep the old value and restore the text.
+		local x = tonumber(this:GetText())
+		local y = tonumber(NotGridMenuPositionBoxYeditbox:GetText())
+		if x then
+			NotGridOptions[this.key] = x
+		else
+			this:SetText(NotGridOptions[this.key])
+		end
+		if y then
+			NotGridOptions[NotGridMenuPositionBoxYeditbox.key] = y
+		else
+			NotGridMenuPositionBoxYeditbox:SetText(NotGridOptions[NotGridMenuPositionBoxYeditbox.key])
+		end
 		NotGridOptionChange()
 	end)
 	f.ex:SetScript("OnEscapePressed", function()
@@ -814,8 +827,21 @@ function NotGrid:InitializePositionBox()
 	f.ey:EnableKeyboard()
 	f.ey:SetScript("OnEnterPressed", function()
 		this:ClearFocus()
-		NotGridOptions[this.key] = tonumber(this:GetText())
-		NotGridOptions[NotGridMenuPositionBoxXeditbox.key] = tonumber(NotGridMenuPositionBoxXeditbox:GetText())
+		-- tonumber returns nil for non-numeric input; writing nil would
+		-- break PositionFrames (nil compare) and the arrow buttons
+		-- (nil + number). Keep the old value and restore the text.
+		local y = tonumber(this:GetText())
+		local x = tonumber(NotGridMenuPositionBoxXeditbox:GetText())
+		if y then
+			NotGridOptions[this.key] = y
+		else
+			this:SetText(NotGridOptions[this.key])
+		end
+		if x then
+			NotGridOptions[NotGridMenuPositionBoxXeditbox.key] = x
+		else
+			NotGridMenuPositionBoxXeditbox:SetText(NotGridOptions[NotGridMenuPositionBoxXeditbox.key])
+		end
 		NotGridOptionChange()
 	end)
 	f.ey:SetScript("OnEscapePressed", function()

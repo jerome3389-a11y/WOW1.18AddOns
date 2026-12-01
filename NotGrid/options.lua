@@ -135,22 +135,41 @@ if GetLocale() == "enUS" then
 	DefaultOptions["trackingicon7"] = {"Mortal Strike", "Deep Wounds", "Mortal Wound", "Veil of Shadow", "Curse of the Deadwood", "Blood Fury", "Bloodrage", "Wound Poison", "Hex of Weakness",}
 end
 
+-- DefaultOptions must never be shared with the live options: ResetDefaultOptions
+-- used to assign the very same table, so every later option change rewrote the
+-- defaults and the next reset restored the changed values instead of the real
+-- defaults. Copy every table value so the defaults stay pristine.
+local function CopyTable(t)
+	local copy = {}
+	for k, v in t do
+		if type(v) == "table" then
+			copy[k] = CopyTable(v)
+		else
+			copy[k] = v
+		end
+	end
+	return copy
+end
+
 function NotGrid:ResetDefaultOptions()
-	NotGridOptions = {}
-	NotGridOptions = DefaultOptions
+	NotGridOptions = CopyTable(DefaultOptions)
 	ReloadUI()
 end
 
 function NotGrid:SetDefaultOptions() -- this will run on initialization and make sure everything is set. We can also use it if we wipe the NotGridOptions table and want to load it up with defaults
 	for key,value in DefaultOptions do
 		if not NotGridOptions[key] and not (not NotGridOptions[key] and type(NotGridOptions[key]) == "boolean") then -- if this wasn't set from the saved variable load
-			NotGridOptions[key] = value
+			if type(value) == "table" then
+				NotGridOptions[key] = CopyTable(value)
+			else
+				NotGridOptions[key] = value
+			end
 		end
 	end
 	--if the current version is older than a commit that caused a config change, then set the affected configs back to default
 	if NotGridOptions.version < 1.112 and type(NotGridOptions.trackingicon1) ~= "table" then -- means they're using old aura handling and we need strings to be tables
 		for i=1,8 do
-			NotGridOptions["trackingicon"..i] = DefaultOptions["trackingicon"..i]
+			NotGridOptions["trackingicon"..i] = CopyTable(DefaultOptions["trackingicon"..i])
 		end
 	end
 	if NotGridOptions.version < 1.106 and NotGridOptions.containerpoint ~= "CENTER" then -- means they used the old drag positioning and it will be set relative to TOPLEFT
@@ -173,7 +192,11 @@ SLASH_NOTGRID2 =  "/ng"
 function SlashCmdList.NOTGRID(msg, editbox)
 	if msg == "reset" then
 		for key,value in DefaultOptions do
-			NotGridOptions[key] = value
+			if type(value) == "table" then
+				NotGridOptions[key] = CopyTable(value)
+			else
+				NotGridOptions[key] = value
+			end
 		end
 		ReloadUI() -- we have to reloadui to make the config menu update as well
 	elseif msg == "grid" then
