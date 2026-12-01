@@ -1000,7 +1000,7 @@
 										--	checked = 1;
 										--end
 
-										OptionsFrame_EnableCheckBox(this);
+										this:Enable();
 										this:SetChecked(MI2BSave.perchar);
 										this.tooltipText = MI2B_PERCHAR_TOOLTIP;
 									</OnShow>
