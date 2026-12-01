@@ -5,7 +5,6 @@
 --  Author: Dargen of Eternal Keggers, Norgannon.
 --          http://www.eternalkeggers.net
 --
---  Refer to index.html for documentation and complete change history.
 --
 --
 --  Calling EkBomb functions from another addon:
