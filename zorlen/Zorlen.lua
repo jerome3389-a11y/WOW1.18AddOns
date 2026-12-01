@@ -3017,7 +3017,7 @@ function Zorlen_GetDebuffStack(debuff, unit, dispelable, SpellName, SpellToolTip
 	local index = Zorlen_GiveDebuffIndex(debuff, u, dispelable, SpellName, SpellToolTipLineTwo)
 	if index then
 		local texture, applications = UnitDebuff(u, index)
-		return applications
+		return applications or 0
 	end
 	return 0
 end
