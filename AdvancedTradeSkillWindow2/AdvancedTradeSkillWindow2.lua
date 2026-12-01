@@ -1156,11 +1156,19 @@ local function MyCastSpell(spellID, spellbookType)
 end
 CastSpell = MyCastSpell
 
+local function GetNameFromTooltip(Slot)
+	ATSWActionNameTooltip:SetParent(UIParent)
+	ATSWActionNameTooltip:SetOwner(UIParent, 'ANCHOR_NONE')
+	ATSWActionNameTooltip:SetAction(Slot)
+	
+	return ATSWActionNameTooltipTextLeft1:GetText()
+end
+
 local Original_UseAction = UseAction
 local function MyUseAction(Slot, CheckCursor, OnSelf)
 	local Storage = PlaySound
 	
-	LastCastName = GetActionText(Slot)
+	LastCastName = GetNameFromTooltip(Slot)
 	
 	PlaySound = Stub
 	Original_UseAction(Slot, CheckCursor, OnSelf)

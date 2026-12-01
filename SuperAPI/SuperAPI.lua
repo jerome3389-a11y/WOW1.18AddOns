@@ -68,7 +68,8 @@ end
 SuperAPI.SpellButton_OnClick = function(drag)
 	if ((not drag) and IsShiftKeyDown() and ChatFrameEditBox:IsVisible() and (not MacroFrame or not MacroFrame:IsVisible())) then
 		local bookId = SpellBook_GetSpellID(this:GetID());
-		local link = SuperAPI.GetSpellLink(bookId)
+		local _, _, spellID = GetSpellName(bookId, SpellBookFrame.bookType)
+		local link = SuperAPI.GetSpellLink(spellID)
 		if link then ChatFrameEditBox:Insert(link) end
 	else
 		SuperAPI.SpellButton_OnClickOriginal(drag)
