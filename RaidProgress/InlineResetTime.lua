@@ -96,7 +96,7 @@ local function GetResetCycleDesc(raidId)
     
     if config.resetDay and config.resetDay > 0 then
         -- 周重置
-        local dayNames = {"", "一", "二", "三", "四", "五", "六", "日"}
+        local dayNames = {"日", "一", "二", "三", "四", "五", "六"}
         return "周" .. (dayNames[config.resetDay] or "?")
     else
         -- 固定周期

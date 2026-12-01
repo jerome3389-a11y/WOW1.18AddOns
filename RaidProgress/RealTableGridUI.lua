@@ -309,7 +309,7 @@ local function CreateTableHeader(parent)    local headerFrame = CreateFrame("Fra
             if serverConfig and serverConfig[raid.id] then
                 local config = serverConfig[raid.id]
                 if config.resetDay and config.resetDay > 0 then
-                    local dayNames = {"", "一", "二", "三", "四", "五", "六", "日"}
+                    local dayNames = {"日", "一", "二", "三", "四", "五", "六"}
                     resetText = "周" .. (dayNames[config.resetDay] or "?")
                 else
                     local days = math.floor(config.cycle / (24 * 3600))

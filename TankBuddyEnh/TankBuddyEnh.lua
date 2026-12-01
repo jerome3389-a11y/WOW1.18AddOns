@@ -325,13 +325,16 @@ function TB_OnEvent(event)
 	elseif (event == "PLAYER_AURAS_CHANGED" or event == "UPDATE_SHAPESHIFT_FORMS") then
 		-- DLL first: the defensive buffs are read by spell ID, not from chat text.
 		-- (The chat handler below stays as the fallback.)
-		if SpellInfo then
+		-- 只在 AlwaysRemoveBuffstatus 开时扫描：该选项关时聊天分支负责播报；
+		-- UPDATE_SHAPESHIFT_FORMS（DefensiveBearBuffstatus 注册）也会进这个分支，
+		-- 不加门控会在切形态时把已报过的防御增益再报一遍。
+		if SpellInfo and TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffstatus then
 			local present = {}
 			local i = 1
 			while true do
-				local _, _, spellID = UnitBuff("player", i)
-				if not spellID then break end
-				local buffName = SpellInfo(spellID)
+				local texture, _, spellID = UnitBuff("player", i)
+				if not texture then break end
+				local buffName = spellID and SpellInfo(spellID)
 				if buffName then
 					if englishClass == "WARRIOR" and buffName == BS["Shield Wall"] then
 						present[TB_GUI_SW] = true

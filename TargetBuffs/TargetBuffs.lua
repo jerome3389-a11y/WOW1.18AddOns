@@ -61,9 +61,9 @@ end
 local tb_nativeBuffsHidden = false
 local tb_nativeDebuffsHidden = false
 
--- 隐藏暴雪原生目标框体自带的 5 个 Buff 槽位
+-- 隐藏暴雪原生目标框体自带的 5 个 Buff 槽位（每次刷新都重藏：TargetFrame_UpdateAuras
+-- 在目标光环变化时会重新 Show 它们，一次性隐藏会被冲掉，只剩 SetAlpha(0) 挡不住鼠标）
 local function tb_hide_native_target_buffs()
-	if tb_nativeBuffsHidden then return end
 	tb_nativeBuffsHidden = true
 	for i = 1, 5 do
 		local nativeBuff = getglobal("TargetFrameBuff" .. i)
@@ -76,9 +76,9 @@ local function tb_hide_native_target_buffs()
 end
 
 -- 隐藏暴雪原生目标框体自带的 16 个 Debuff 槽位（本插件自己显示减益 + 倒计时，
--- 原生槽位留着会重复显示；关掉本插件时由 tb_restore_native_target_auras 恢复）
+-- 原生槽位留着会重复显示；关掉本插件时由 tb_restore_native_target_auras 恢复；
+-- 每次刷新都重藏：TargetFrame_UpdateAuras 会重新 Show 它们）
 local function tb_hide_native_target_debuffs()
-	if tb_nativeDebuffsHidden then return end
 	tb_nativeDebuffsHidden = true
 	for i = 1, 16 do
 		local nativeDebuff = getglobal("TargetFrameDebuff" .. i)
@@ -140,8 +140,8 @@ end
 -- 自带计时引擎：不再读 DebuffTimers 的 timers 表，也不再调 UnitDebuffText。
 -- 原理：每 0.25 秒扫一遍目标光环槽位，首次出现的光环记下出现时间 applied；
 -- 剩余 = 持续时间 - (现在 - applied)。光环消失即清除记录；目标切换清空全部。
--- 仍在但已过预期时间时视为被刷新，重定 applied（持续时间本身可能不准，
--- 刷新时重算会放大误差，所以刷新不重复算递减）。
+-- 光环仍在但已过预期时间时视为计时过期，不再显示数字：无法区分“被刷新”
+-- 还是“记录的持续时间偏短”，剩余时间未知，显示满格数字一定是错数字。
 -- 持续时间来源（DLL 优先）：nampower GetSpellDuration(spellID, 1)（毫秒，
 -- ignoreModifiers=1，目标身上的光环多半是别人施的，自己的天赋修正不适用）；
 -- 没有则查下面从 DebuffTimers/Debuffs.lua 移植的持续时间表（按本地化名）；
@@ -309,6 +309,16 @@ local tb_fallbackDurations = {
 	["鲁莽诅咒"] = 120,
 }
 
+-- PvP 持续时间表（从 DebuffTimers/Debuffs.lua 的 EFFECT 表移植：只有这 5 条有 PVP_DURATION；
+-- 对玩家目标它替代 DURATION 再算递减，见 DebuffTimers.lua StartTimer）。
+local tb_fallbackPvpDurations = {
+	["变形术"] = 15,
+	["变形术：奶牛"] = 15,
+	["变形术：猪"] = 15,
+	["变形术：龟"] = 15,
+	["闷棍"] = 15,
+}
+
 -- 递减（DR）分类表（从 DebuffTimers/DebuffTimers.lua 的 DR_CLASS 移植，按本地化名查类别）。
 -- 只对玩家目标生效（NPC 没有递减机制）；类别内 15 秒无施加则等级重置。
 local tb_drClass = {
@@ -369,8 +379,13 @@ local function tb_prune_track(track, seen)
 	end
 end
 
--- 持续时间查法：先 nampower GetSpellDuration（毫秒转秒），再移植表；都没有返回 nil。
-local function tb_get_aura_duration(spellID, name)
+-- 持续时间查法：玩家目标先查 PvP 持续时间表（DebuffTimers 原表 PVP_DURATION，
+-- 对玩家目标它替代 DURATION 再算递减）；再 nampower GetSpellDuration（毫秒转秒），再移植表；都没有返回 nil。
+local function tb_get_aura_duration(spellID, name, isPlayerTarget)
+	if isPlayerTarget and name then
+		local pvp = tb_fallbackPvpDurations[name]
+		if pvp then return pvp end
+	end
 	if spellID and GetSpellDuration then
 		local ok, ms = pcall(GetSpellDuration, spellID, 1)
 		if ok and ms and ms > 0 then
@@ -416,7 +431,7 @@ local function tb_track_aura(track, key, index, isDebuff, spellID, now, isPlayer
 	local ent = track[key]
 	if not ent then
 		local name = tb_get_aura_name(index, isDebuff, spellID)
-		local dur = tb_get_aura_duration(spellID, name)
+		local dur = tb_get_aura_duration(spellID, name, isPlayerTarget)
 		if dur and isPlayerTarget and name then
 			dur = tb_dr_duration(name, dur, now)
 		end
@@ -426,8 +441,9 @@ local function tb_track_aura(track, key, index, isDebuff, spellID, now, isPlayer
 	if not ent.duration or ent.duration <= 0 then return nil end
 	local rem = ent.duration - (now - ent.applied)
 	if rem <= 0 then
-		ent.applied = now
-		rem = ent.duration
+		-- 已过预期时间：计时过期，不显示数字。记录留在表里（光环还在，
+		-- 下次扫描仍是同一条目），避免删掉后把它当成新施加又重算一次递减。
+		return nil
 	end
 	return math.ceil(rem)
 end

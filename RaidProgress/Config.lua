@@ -43,7 +43,7 @@ local RAID_NAME_TO_ID = {
 
 -- 副本重置周期配置
 -- resetDay 约定（全插件统一）：Lua date("*t").wday 编号，1=周日、2=周一、3=周二、4=周三、5=周四、6=周五、7=周六；
--- 0 表示不按周重置（改用 baseResetTime 固定周期）。显示用的 dayNames 表带前导 ""，与该编号一致。
+-- 0 表示不按周重置（改用 baseResetTime 固定周期）。显示用的 dayNames 表按该编号直接索引，[1]=周日。
 local RAID_RESET_CYCLES = {
     -- 标准7天周期副本（周三中午12点重置）
     [409] = { name = "熔火之心", cycle = 7 * 24 * 3600, resetDay = 4, resetHour = 12 },
@@ -131,7 +131,7 @@ local function GetWeeklyQuestCycleDesc(questId)
     local config = WEEKLY_QUEST_RESET_CYCLES[questId]
     if not config then return "?" end
     if config.resetDay and config.resetDay > 0 then
-        local dayNames = {"", "一", "二", "三", "四", "五", "六", "日"}
+        local dayNames = {"日", "一", "二", "三", "四", "五", "六"}
         return "周" .. (dayNames[config.resetDay] or "?") .. "重置"
     elseif config.cycle then
         local days = math.floor(config.cycle / (24 * 3600))
