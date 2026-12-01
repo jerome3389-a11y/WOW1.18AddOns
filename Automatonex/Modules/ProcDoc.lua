@@ -489,7 +489,7 @@ local function GetProcTexture(actionProc)
         if BS and BS[spellName] then
             names[1] = BS[spellName]
         end
-        names[#names + 1] = spellName
+        table.insert(names, spellName)
         for _, name in ipairs(names) do
             local spellId = GetSpellIdForName(name)
             if spellId and spellId > 0 then
