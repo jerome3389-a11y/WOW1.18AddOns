@@ -122,6 +122,7 @@ function StatScanner_ScanAllInspect(unit, sets)
 	end
 
 	for i=1, 19 ,1 do
+		StatScanner_APIAdded = {};
 		StatScanner_currentset = "";
 		StatScanner_currentsetcount = "";
 		local link = nil;

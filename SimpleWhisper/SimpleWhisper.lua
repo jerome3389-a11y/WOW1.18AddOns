@@ -2,7 +2,7 @@
 local pendingDeleteContact = nil
 
 local function SimpleWhisper_SendWhisper(msg, editBox)
-    local name, message = msg:match("^(%S+)%s+(.+)$")
+    local _, _, name, message = string.find(msg, "^(%S+)%s+(.+)$")
     if name and message then
         SendChatMessage(message, "WHISPER", nil, name)
         DEFAULT_CHAT_FRAME:AddMessage("|cff00ff00[密语] 已发送给 " .. name .. ":|r " .. message)

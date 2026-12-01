@@ -48,7 +48,7 @@ local ra, rb, rc, rd, re
 local function cfind(str, pat)
   -- read capture indexes
   local a, b, c, d, e = captures(pat)
-  local match, num, va, vb, vc, vd, ve = string.find(str, "^" .. sanitize(pat) .. "$")
+  local match, num, va, vb, vc, vd, ve = string.find(str, sanitize(pat))
 
   -- put entries into the proper return values
   ra = e == 1 and ve or d == 1 and vd or c == 1 and vc or b == 1 and vb or va
