@@ -453,7 +453,8 @@ function module:PLAYER_AURAS_CHANGED(msg)
 			if name == BS["Positive Charge"] or name == BS["Negative Charge"] then
 				isCharge = true
 			end
-		else
+		end
+		if not isCharge then
 			isCharge = (texture == "Interface\\Icons\\Spell_ChargePositive" or texture == "Interface\\Icons\\Spell_ChargeNegative")
 		end
 		if isCharge then

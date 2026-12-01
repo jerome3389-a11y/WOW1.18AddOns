@@ -336,7 +336,7 @@ function EkBomb_OnLoad()
 
 	this:RegisterEvent("PLAYER_LOGIN");
 end
---ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½
+--ºËÐÄ³ÌÐò
 function EkBomb_OnEvent(event)
 	-- ----------------
 	-- Event routine
@@ -574,10 +574,12 @@ function EkBomb_WarningFrame_Match(event, msg)
 		playerDebuffs = {}
 		local i = 1
 		while true do
-			local _, _, _, spellID = UnitDebuff("player", i)
-			if not spellID then break end
-			local debuffName = SpellInfo(spellID)
-			if debuffName then playerDebuffs[debuffName] = true end
+			local texture, _, _, spellID = UnitDebuff("player", i)
+			if not texture then break end
+			if spellID then
+				local debuffName = SpellInfo(spellID)
+				if debuffName then playerDebuffs[debuffName] = true end
+			end
 			i = i + 1
 		end
 	end
