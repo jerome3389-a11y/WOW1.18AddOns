@@ -519,11 +519,16 @@ function MI2B_ListFilter_SearchLocation( index, mobData )
 	local searchText = MI2B_BrowseLocation:GetText()
 	if not searchText or searchText == "" then return 1 end
 
+	-- mobData.location is decoded {x1,y1,x2,y2,c,z}; it has no .n field
+	-- (the old read always gave nil, and strupper(nil) errored whenever
+	-- a mob with location data was filtered). Resolve the zone name the
+	-- same way the tooltip does, via MI2_Zones[c][z].
 	local mobZone
-	local mobLoc = mobData.location
-	if mobLoc then
-		mobZone = mobLoc.n
-	else
+	local mobLoc = mobData and mobData.location
+	if mobLoc and mobLoc.c and mobLoc.z and MI2_Zones and MI2_Zones[mobLoc.c] then
+		mobZone = MI2_Zones[mobLoc.c][mobLoc.z]
+	end
+	if not mobZone then
 		mobZone = UNKNOWN
 	end
 
