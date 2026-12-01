@@ -859,7 +859,11 @@ NampowerOptions.defaultMinimapPosition = 180
 NampowerOptions.independentProfile = true
 NampowerOptions.hideWithoutStandby = false
 
-NampowerOptions:RegisterDB("NampowerOptionsDB")
+-- NOTE: shares NampowerSettingsDB with Nampower (the only SavedVariable).
+-- A separate DB name would be a fresh volatile table every login
+-- (AceDB creates _G[name] = {} when absent) and FuBar settings would
+-- never persist. Do not split this again.
+NampowerOptions:RegisterDB("NampowerSettingsDB")
 
 NampowerOptions.OnMenuRequest = Nampower.cmdtable
 local args = AceLibrary("FuBarPlugin-2.0"):GetAceOptionsDataTable(NampowerOptions)

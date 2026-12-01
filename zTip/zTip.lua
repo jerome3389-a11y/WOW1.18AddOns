@@ -458,6 +458,26 @@ GameTooltip:SetScript("OnEvent", function()
 				isUnitTipShown = nil
 			end
 		end
+		function GetDifficultyColor(level)
+			-- this function copyed from FastQuest
+			local lDiff = level - UnitLevel("player");
+			if (lDiff >= 0) then
+				for i= 1.00, 0.10, -0.10 do
+					color = {r = 1.00, g = i, b = 0.00};
+					if ((i/0.10)==(10-lDiff)) then return color; end
+				end
+			elseif ( -lDiff < GetQuestGreenRange() ) then
+				for i= 0.90, 0.10, -0.10 do
+					color = {r = i, g = 1.00, b = 0.00};
+					if ((9-i/0.10)==(-1*lDiff)) then return color; end
+				end
+			elseif ( -lDiff == GetQuestGreenRange() ) then
+				color = {r = 0.50, g = 1.00, b = 0.50};
+			else
+				color = {r = 0.75, g = 0.75, b = 0.75};
+			end
+			return color;
+		end
 		local zOld_UnitFrame_OnEnter = UnitFrame_OnEnter
 		UnitFrame_OnEnter = function()
 			zIsOnUnitFrame = true
