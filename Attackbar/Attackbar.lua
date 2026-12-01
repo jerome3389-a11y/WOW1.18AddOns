@@ -96,9 +96,13 @@ function Abar_event(event)
     elseif event == "VARIABLES_LOADED" then
         Abar_loaded()
     elseif event == "SPELLCAST_INTERRUPTED" or event == "SPELLCAST_FAILED" then
-        castblock = nil
-        if Abar_Mhr then Abar_Mhr:Hide() end
-        if Abar_Oh then Abar_Oh:Hide() end
+        -- 瞬发技能失败（冷却/GCD/距离/怒气不足）不重置挥舞计时，绝不能藏条：
+        -- 只有正在读瞄准射击（castblock）时，主手条才是施法读条，打断才藏它；
+        -- 其它情况两条都是挥舞计时，原样不动，等下一挥正常推进
+        if castblock then
+            castblock = nil
+            if Abar_Mhr then Abar_Mhr:Hide() end
+        end
     elseif event == "SPELLCAST_STOP" then
         castblock = nil
     end
