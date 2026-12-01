@@ -55,10 +55,12 @@ SuperAPI.GetSpellLink = function(id)
 	return link
 end
 
--- reformat "Enchant" itemlinks to better supported "Spell" itemlinks
+-- reformat "Spell" links to better supported "Enchant" links: 1.12 shows
+-- spell tooltips from enchant:<spellID> links (AtlasLoot does the same),
+-- it has no native spell: link display, so never convert the other way.
 SuperAPI.SetItemRef = function(link, text, button)
 	if not link then return end
-	link = gsub(link, "enchant:", "spell:")
+	link = gsub(link, "spell:", "enchant:")
 	SuperAPI.SetItemRefOriginal(link, text, button)
 end
 

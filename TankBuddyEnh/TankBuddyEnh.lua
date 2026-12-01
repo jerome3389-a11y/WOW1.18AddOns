@@ -295,14 +295,19 @@ function TB_OnEvent(event)
 		end
 	
 	elseif(event == "CHAT_MSG_SPELL_PERIODIC_SELF_BUFFS") then
+		-- DLL 快路径已报过防御增益时不再重复报：PLAYER_AURAS_CHANGED 分支
+		-- （AlwaysRemoveBuffstatus 开时才注册）用 spellID 扫到盾墙/破釜/
+		-- 生命宝石就会报一次；聊天分支只在 DLL 路径不生效时（无 SpellInfo，
+		-- 或该事件未注册）才报，是回退，不是第二遍。
+		local dllAnnouncesDefensive = SpellInfo and TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffstatus
 		if (englishClass == "WARRIOR") then
-			if (string.find(arg1, TB_sw)) then
+			if (not dllAnnouncesDefensive and string.find(arg1, TB_sw)) then
 				TBAbility = TB_GUI_SW;
-			elseif (string.find(arg1, TB_ls)) then
+			elseif (not dllAnnouncesDefensive and string.find(arg1, TB_ls)) then
 				TBAbility = TB_GUI_LS;
 			end
 		end
-		if (string.find(arg1, TB_lg)) then
+		if (not dllAnnouncesDefensive and string.find(arg1, TB_lg)) then
 			TBAbility = TB_GUI_LG;
 		end
 	
