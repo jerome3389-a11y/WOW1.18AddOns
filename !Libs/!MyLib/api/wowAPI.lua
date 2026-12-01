@@ -407,9 +407,31 @@ end
 --              [number]            Minimum range from the target required to cast the spell
 --              [number]            Maximum range from the target at which you can cast the spell
 local spellinfo = {}
-local _SuperWoW_GetSpellInfo = GetSpellInfo
+local _NativeGetSpellInfo = GetSpellInfo
+-- Native GetSpellInfo is only trusted after a runtime probe: the client
+-- may not provide one at all, and its argument/return layout was never
+-- verified (name lookup + 9 returns is what Waterfall reads). Probe once
+-- with Attack (6603, every character has it): long layout iff 9 returns
+-- with name + texture, and a name lookup must return the same spell.
+-- Probe fails -> the shim below runs, exactly like the original upload.
+local _nativeSpellInfoOK = nil
+local function NativeSpellInfoUsable()
+	if _nativeSpellInfoOK ~= nil then return _nativeSpellInfoOK end
+	_nativeSpellInfoOK = false
+	if _NativeGetSpellInfo then
+		local ok, r1, _, r3, _, _, _, _, _, r9 = pcall(_NativeGetSpellInfo, 6603)
+		if ok and type(r1) == "string" and type(r3) == "string" and r9 ~= nil then
+			local okName, n1 = pcall(_NativeGetSpellInfo, r1)
+			if okName and n1 == r1 then
+				_nativeSpellInfoOK = true
+			end
+		end
+	end
+	return _nativeSpellInfoOK
+end
 function GetSpellInfo(index, bookType)
-	if _SuperWoW_GetSpellInfo then return _SuperWoW_GetSpellInfo(index, bookType) end
+	if index == nil then return nil end
+	if NativeSpellInfoUsable() then return _NativeGetSpellInfo(index, bookType) end
 	local cacheKey = index .. ":" .. tostring(bookType)
 	local cache = spellinfo[cacheKey]
 	if cache then return cache[1], cache[2], cache[3] end

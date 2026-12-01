@@ -84,9 +84,10 @@ function Abar_event(event)
         -- The event itself only fires on a melee hit or crit; no text match needed.
         Abar_selfhit()
     elseif event == "CHAT_MSG_COMBAT_SELF_MISSES" then
-        -- 只在近战未命中时推进挥击计时：近战文本以“你没有击中”开头，
-        -- 自动射击未命中是“你的自动射击没有击中…”，不能算作近战挥击
-        if arg1 and (string.find(arg1, "^你没有击中") or string.find(arg1, "^You miss")) then
+        -- 未命中/闪躲/招架/格挡都消耗一次挥击，计时必须推进；
+        -- 只有自动射击（“你的自动射击…”/“Your Auto Shot…”）不是近战挥击。
+        -- 白名单只放“你没有击中”会丢闪躲/招架/格挡，排除自动射击才与原版等价。
+        if arg1 and not (string.find(arg1, "自动射击", 1, true) or string.find(arg1, "Auto Shot", 1, true)) then
             Abar_selfhit()
         end
     elseif event == "PLAYER_LEAVE_COMBAT" or event == "PLAYER_DEAD" then
@@ -202,22 +203,22 @@ local function Abar_GetAimedCastTime()
                 mult = mult * v
             end
             matched = true
+        -- ID 未命中就走纹理回退（原来只在 buffId 为 nil 时走：SuperWoW 在时
+        -- 任何一个 ID 不在表里都会静默丢倍率；ID 与纹理同属 if/elseif，
+        -- 一个槽位只计一次，不会重复乘）
         elseif buffTex == "Interface\\Icons\\Ability_Warrior_InnerRage" then
             -- Inner Rage: no verifiable spell ID, texture match only
             mult = mult * 1.3
             matched = true
-        elseif not buffId then
-            -- no SuperWoW spell ID: fall back to the old texture match
-            if buffTex == "Interface\\Icons\\Ability_Hunter_RunningShot" then
-                mult = mult * 1.4
-                matched = true
-            elseif buffTex == "Interface\\Icons\\Racial_Troll_Berserk" then
-                mult = mult * Abar_BerserkMult()
-                matched = true
-            elseif buffTex == "Interface\\Icons\\Inv_Trinket_Naxxramas04" then
-                mult = mult * 1.2
-                matched = true
-            end
+        elseif buffTex == "Interface\\Icons\\Ability_Hunter_RunningShot" then
+            mult = mult * 1.4
+            matched = true
+        elseif buffTex == "Interface\\Icons\\Racial_Troll_Berserk" then
+            mult = mult * Abar_BerserkMult()
+            matched = true
+        elseif buffTex == "Interface\\Icons\\Inv_Trinket_Naxxramas04" then
+            mult = mult * 1.2
+            matched = true
         end
         if matched then found = found + 1 end
         if found == 4 then break end
@@ -230,7 +231,7 @@ local function Abar_GetAimedCastTime()
         if debuffId and ABAR_SLOW_DEBUFFS[debuffId] then
             mult = mult * ABAR_SLOW_DEBUFFS[debuffId]
             break
-        elseif not debuffId and debuffTex == "Interface\\Icons\\Spell_Shadow_CurseOfTongues" then
+        elseif debuffTex == "Interface\\Icons\\Spell_Shadow_CurseOfTongues" then
             mult = mult * 0.5
             break
         end
