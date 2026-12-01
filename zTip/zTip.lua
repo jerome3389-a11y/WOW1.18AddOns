@@ -508,20 +508,22 @@ end)
 local targetline
 GameTooltip:SetScript("OnUpdate", function()
 	--增加的
-	if GameTooltipStatusBar:IsShown() then
-		if not ManaBar:IsShown() then ManaBar:Show() end
-	else
-		if ManaBar:IsShown() then ManaBar:Hide() end
+	if ManaBar then
+		if GameTooltipStatusBar:IsShown() then
+			if not ManaBar:IsShown() then ManaBar:Show() end
+		else
+			if ManaBar:IsShown() then ManaBar:Hide() end
+		end
 	end
 
-	if zClassIcon and UnitIsPlayer(this.unit) then
+	if z_ClassIcon and zClassIcon and UnitIsPlayer(this.unit) then
 		if not z_ClassIcon:IsShown() then z_ClassIcon:Show() end
 	else
-		if z_ClassIcon:IsShown() then z_ClassIcon:Hide() end
+		if z_ClassIcon and z_ClassIcon:IsShown() then z_ClassIcon:Hide() end
 	end
 		
 	if not UnitExists("mouseover") then
-		if zClassIcon and z_ClassIcon:IsShown() and not string.find(GameTooltipTextLeft1:GetText() or "", "    ", 1, true) then
+		if zClassIcon and z_ClassIcon and z_ClassIcon:IsShown() and not string.find(GameTooltipTextLeft1:GetText() or "", "    ", 1, true) then
 			z_ClassIcon:Hide()
 		end	
 		if isUnitTipShown then
@@ -615,10 +617,11 @@ function GetMouseOverResist()
 	if GetArmor ~=0 then GameTooltip:AddLine("护甲" .. GetArmor) end
 end
 
-local acehook = {}
-_G.AceLibrary:GetInstance("AceHook-2.0"):embed(acehook)
+-- 不再用 AceHook：TinyTip_SetUnit 只做“调原方法 + 记 GameTooltip.unit”，
+-- 原生方法替换即可。原先这里调 AceLibrary:GetInstance，若 !Libs 未加载
+-- 就报错中断文件尾部，EventFrame / SetUnit 钩子 / ManaBar 全都建不起来。
 
-_G.TinyTip_Original_GameTooltip_SetUnit = nil
+_G.TinyTip_Original_GameTooltip_SetUnit = GameTooltip.SetUnit
 function TinyTip_SetUnit(this,unit,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10)
 	if _G.TinyTip_Original_GameTooltip_SetUnit then
 		_G.TinyTip_Original_GameTooltip_SetUnit(this,unit,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10)
@@ -629,7 +632,7 @@ end
 local function OnEvent()	
 	if _G.event == "UPDATE_MOUSEOVER_UNIT" then
 		if UnitExists("mouseover") then
-			GameTooltip:SetUnit("mouseover")
+			if GameTooltip.SetUnit then GameTooltip:SetUnit("mouseover") end
 		end
 	end
 end
@@ -638,9 +641,8 @@ EventFrame = _G.CreateFrame("Frame", "TinyTipEventFrame", GameTooltip)
 EventFrame:SetScript("OnEvent", OnEvent)
 EventFrame:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
 
-if not acehook:IsHooked(GameTooltip, "SetUnit") then
-	acehook:Hook(GameTooltip, "SetUnit", _G.TinyTip_SetUnit)
-	_G.TinyTip_Original_GameTooltip_SetUnit = acehook.hooks[GameTooltip]["SetUnit"].orig
+if GameTooltip.SetUnit and GameTooltip.SetUnit ~= _G.TinyTip_SetUnit then
+	GameTooltip.SetUnit = _G.TinyTip_SetUnit
 end
 
 local tmp
