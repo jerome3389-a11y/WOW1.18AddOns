@@ -119,8 +119,9 @@ function Automaton_AlreadyKnown:OnEnable()
                     SetItemButtonTextureVertexColor(itemButton, 1, 1, 0)
                     SetItemButtonNormalTextureVertexColor(itemButton, 1, 1, 0)
                 end
-                if (not known and not quest) then
-                    -- 按钮会被复用：未识别时把顶点色重置回白色，避免残留绿色/黄色
+                if (isUsable and not known and not quest) then
+                    -- 按钮会被复用：未识别时把顶点色重置回白色，避免残留绿色/黄色；
+                    -- 不可用的物品暴雪已涂成红色（每帧重涂），这里绝不能盖成白色。
                     SetItemButtonNameFrameVertexColor(merchantButton, 1, 1, 1)
                     SetItemButtonSlotVertexColor(merchantButton, 1, 1, 1)
                     SetItemButtonTextureVertexColor(itemButton, 1, 1, 1)

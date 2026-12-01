@@ -230,8 +230,8 @@ function AuldLangSyne:CHAT_MSG_SYSTEM(message)
 	end
 	if self.listeningForWho then
 		--local name = deformat(message, WHO_LIST_GUILD_FORMAT) or deformat(message, WHO_LIST_FORMAT)
-		local _, name, level, race, class, guild, location = deformat(message, WHO_LIST_GUILD_FORMAT)
-		if not name then _, name, level, race, class, location = deformat(message, WHO_LIST_FORMAT) end
+		local name, level, race, class, guild, location = deformat(message, WHO_LIST_GUILD_FORMAT)
+		if not name then name, level, race, class, location = deformat(message, WHO_LIST_FORMAT) end
 		if name and self.db.realm.chars[name] ~= nil then
 			self:Debug("We know", name)
 			if guild then self.db.realm.chars[name].guild = guild end

@@ -607,7 +607,7 @@ function Buffalo:BuffButton_OnClick(button)
 			end
 		elseif IsControlKeyDown() then
 			if IsAddOnLoaded'DebuffFilter' then
-				local Focus_Buffname = GetPlayerBuffName(button.buffIndex)
+				local Focus_Buffname = button.buffIndex and GetPlayerBuffName(button.buffIndex)
 				if (button.buffFilter == "HELPFUL") and Focus_Buffname then
 					DebuffFilter_command("add "..Focus_Buffname)
 				end	

@@ -461,7 +461,7 @@ function S_AddMessage(this,text,r,g,b,id)
 	--  end
 	----------------------------- 以下新增 -----------------------------------
         if(SCCN_HC == 1 and text ~= nil) then
-			-- 下面 12 条模式串只匹配含 Hardcore / Server Time / XP gain 的消息；先用 plain-find 过滤，普通聊天不再每条跑 12 次模式扫描
+			-- 下面 11 条模式串只匹配含 Hardcore / Server Time / XP gain 的消息；先用 plain-find 过滤，普通聊天不再每条跑 11 次模式扫描
 			if string.find(text, "Hardcore", 1, true) or string.find(text, "Server Time", 1, true) or string.find(text, "XP gain", 1, true) then
 				for k,v in pairs(Hardcore) do
 					text = string.gsub(text, k, v);
