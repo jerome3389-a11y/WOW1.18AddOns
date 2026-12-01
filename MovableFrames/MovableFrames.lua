@@ -52,6 +52,29 @@ local CharacterFrameChildren = {
     HonorFrame = true,
 }
 
+-- 恢复保存的位置（CharacterFrame 子界面拖动时存的是 CharacterFrame 的位置，
+-- 这里按父框体恢复，否则保存的位置永远用不上；VARIABLES_LOADED 时也要走
+-- 这里——保存的变量在 ADDON_LOADED 之后才加载，MakeFrameMovable 里那次
+-- 恢复对登录时已存在的界面是空操作）
+local function RestoreSavedPosition(frameName)
+    local frame = getglobal(frameName)
+    if not frame then return end
+    local restoreFrame, restoreName = frame, frameName
+    if CharacterFrameChildren[frameName] then
+        local parentFrame = getglobal("CharacterFrame")
+        if parentFrame then
+            restoreFrame, restoreName = parentFrame, parentFrame:GetName()
+        end
+    end
+    if MovableFramesDB[restoreName] then
+        local data = MovableFramesDB[restoreName]
+        if data.point and data.relativePoint and data.xOfs and data.yOfs then
+            restoreFrame:ClearAllPoints()
+            restoreFrame:SetPoint(data.point, UIParent, data.relativePoint, data.xOfs, data.yOfs)
+        end
+    end
+end
+
 -- 创建移动功能
 local function MakeFrameMovable(frameName)
     local frame = getglobal(frameName)
@@ -110,19 +133,8 @@ local function MakeFrameMovable(frameName)
         end
     end)
 
-    -- 恢复保存的位置（CharacterFrame 子界面拖动时存的是 CharacterFrame 的位置，
-    -- 这里按父框体恢复，否则保存的位置永远用不上）
-    local restoreFrame, restoreName = frame, frameName
-    if parentFrame then
-        restoreFrame, restoreName = parentFrame, parentFrame:GetName()
-    end
-    if MovableFramesDB[restoreName] then
-        local data = MovableFramesDB[restoreName]
-        if data.point and data.relativePoint and data.xOfs and data.yOfs then
-            restoreFrame:ClearAllPoints()
-            restoreFrame:SetPoint(data.point, UIParent, data.relativePoint, data.xOfs, data.yOfs)
-        end
-    end
+    -- 恢复保存的位置（见 RestoreSavedPosition）
+    RestoreSavedPosition(frameName)
 end
 
 -- 重置界面位置
@@ -203,18 +215,9 @@ MovableFramesEventFrame:SetScript("OnEvent", function()
         -- 2 秒定时器可能早停掉，这里靠 ADDON_LOADED 事件补做。
         DelayedInitialization()
     elseif event == "VARIABLES_LOADED" then
-        -- 在变量加载后重新应用位置
+        -- 在变量加载后重新应用位置（子界面按父框体恢复，见 RestoreSavedPosition）
         for _, frameName in ipairs(MovableFramesList) do
-            if MovableFramesDB[frameName] then
-                local frame = getglobal(frameName)
-                if frame then
-                    local data = MovableFramesDB[frameName]
-                    if data.point and data.relativePoint and data.xOfs and data.yOfs then
-                        frame:ClearAllPoints()
-                        frame:SetPoint(data.point, UIParent, data.relativePoint, data.xOfs, data.yOfs)
-                    end
-                end
-            end
+            RestoreSavedPosition(frameName)
         end
     end
 end)

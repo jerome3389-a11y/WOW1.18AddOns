@@ -1055,17 +1055,18 @@ function PallyPowerBuffButton_OnClick(btn, mousebtn)
     PP_Debug("Casting " .. btn.buffID .. " on " .. btn.classID)
     CastSpell(AllPallys[UnitName("player")][btn.buffID]["id"], BOOKTYPE_SPELL);
     local RecentCast = false
+	-- Nampower：用所施祝福的实际持续时间（毫秒转秒，留 2 倍余量）；无此函数时回退到原硬编码；
+	-- 在循环外只算一次——同一按钮施的是同一个祝福，各单位的持续时间相同
+	local blessDur = nil
+	if GetSpellDuration then
+		local ok, ms = pcall(GetSpellDuration, AllPallys[UnitName("player")][btn.buffID]["id"])
+		if ok and ms and ms > 0 then blessDur = ms / 1000 * 2 end
+	end
     for unit, stats in CurrentBuffs[btn.classID] do
         if SpellCanTargetUnit(unit) and not (RecentCast and string.find(table.concat(LastCastOn[btn.classID], " "), unit)) then
             PP_Debug("Trying to cast on " .. unit);
             SpellTargetUnit(unit)
             PP_NextScan = 1
-			-- Nampower：用所施祝福的实际持续时间（毫秒转秒，留 2 倍余量）；无此函数时回退到原硬编码
-			local blessDur = nil
-			if GetSpellDuration then
-				local ok, ms = pcall(GetSpellDuration, AllPallys[UnitName("player")][btn.buffID]["id"])
-				if ok and ms and ms > 0 then blessDur = ms / 1000 * 2 end
-			end
 			if blessDur then
 				LastCast[btn.buffID .. btn.classID] = blessDur;
 			elseif (FiveMinBlessing == true) then
