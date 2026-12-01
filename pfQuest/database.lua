@@ -1098,78 +1098,12 @@ function pfDatabase:SearchVendor(item, meta)
   return maps
 end
 
--- AddLiveMobNode
--- Adds one map node for a mob at a live-recorded position (own
--- sightings + MobInfo2 merge). The meta table is copied, never
--- mutated, so the caller's meta stays intact for later lookups.
-local function AddLiveMobNode(monsterName, livepos, meta, maps)
-  local lmeta = {}
-  for k, v in pairs(meta) do lmeta[k] = v end
-  lmeta["spawn"] = monsterName
-  lmeta["title"] = lmeta["quest"] or lmeta["item"] or lmeta["spawn"]
-  lmeta["zone"] = livepos.zone
-  lmeta["x"] = livepos.x
-  lmeta["y"] = livepos.y
-  lmeta["level"] = UNKNOWN
-  lmeta["spawntype"] = pfQuest_Loc["Unit"]
-  lmeta["respawn"] = pfQuest_Loc["N/A"]
-  lmeta["texture"] = nil
-  lmeta["QTYPE"] = "UNIT_OBJECTIVE"
-  maps[livepos.zone] = (maps[livepos.zone] or 0) + 1
-  pfMap:AddNode(lmeta)
-end
-
--- SearchQuestIDLive
--- Live-only objective pass for quests that are NOT in the static
--- database (custom Turtle content). The quest log still names the
--- target mobs live, so those are resolved from in-game sightings
--- (own recordings + MobInfo2) only. No static lookup is attempted:
--- there is nothing to look up. Returns its map table.
-function pfDatabase:SearchQuestIDLive(id, meta, maps)
-  local maps = maps or {}
-  local meta = meta or {}
-  if not meta["qlogid"] then return maps end
-
-  local title, _, _, _, _, complete = compat.GetQuestLogTitle(meta["qlogid"])
-  if complete then return maps end
-
-  meta["quest"] = title or UNKNOWN
-  meta["questid"] = id
-
-  local objectives = GetNumQuestLeaderBoards(meta["qlogid"])
-  if not objectives then return maps end
-
-  for i = 1, objectives do
-    local text, type, done = GetQuestLogLeaderBoard(i, meta["qlogid"])
-    if type == "monster" and text and not done then
-      local _, _, monsterName, objNum, objNeeded =
-        strfind(text, pfUI.api.SanitizePattern(QUEST_MONSTERS_KILLED))
-      if monsterName and pfQuest_LiveData and pfQuest_LiveData.GetMobPosition then
-        local livepos = pfQuest_LiveData:GetMobPosition(monsterName)
-        if livepos and not (objNum and objNeeded and objNum + 0 >= objNeeded + 0) then
-          AddLiveMobNode(monsterName, livepos, meta, maps)
-        end
-      end
-    end
-  end
-
-  return maps
-end
-
 -- SearchQuestID
 -- Scans for all quests with a specified ID
 -- Adds map nodes for each objective and involved units
 -- Returns its map table
 function pfDatabase:SearchQuestID(id, meta, maps)
-  if not quests[id] then
-    -- unknown quest (custom content, not in the static database):
-    -- no static objectives exist, but the quest log still names the
-    -- target mobs live. Resolve those from live sightings only.
-    if meta and meta["qlogid"] then
-      return pfDatabase:SearchQuestIDLive(id, meta, maps)
-    end
-    return
-  end
+  if not quests[id] then return end
   local maps = maps or {}
   local meta = meta or {}
 
@@ -1280,26 +1214,9 @@ function pfDatabase:SearchQuestID(id, meta, maps)
         -- spawn data
         if type == "monster" then
           local i, j, monsterName, objNum, objNeeded = strfind(text, pfUI.api.SanitizePattern(QUEST_MONSTERS_KILLED))
-          -- live-recorded mob position (self-adaptive): the objective
-          -- mob is resolved from in-game sightings first (own
-          -- recordings + MobInfo2 merge). If a live position exists
-          -- it wins and the static spawns for this monster are
-          -- suppressed (marked DONE so the objective loop below
-          -- skips them); otherwise the static database is used as
-          -- before. New custom mobs become visible after first
-          -- encounter, with no database update.
-          local livepos = pfQuest_LiveData and pfQuest_LiveData.GetMobPosition
-            and pfQuest_LiveData:GetMobPosition(monsterName) or nil
           local finished = ( objNum and objNeeded and objNum + 0 >= objNeeded + 0 or done )
-          if livepos and not finished then
-            AddLiveMobNode(monsterName, livepos, meta, maps)
-          end
           for id in pairs(pfDatabase:GetIDByName(monsterName, "units")) do
-            if livepos and not finished then
-              parse_obj["U"][id] = "DONE"
-            else
-              parse_obj["U"][id] = finished and "DONE" or "PROG"
-            end
+            parse_obj["U"][id] = finished and "DONE" or "PROG"
           end
 
           for id in pairs(pfDatabase:GetIDByName(monsterName, "objects")) do
@@ -1611,102 +1528,6 @@ function pfDatabase:SearchQuests(meta, maps)
     end
   end
 
-  -- live-recorded quest givers (self-adaptive): NPCs the player has
-  -- actually talked to or targeted. The static database stays the
-  -- fallback for unencountered NPCs; a live position wins over a
-  -- static one for the same NPC in the same zone (the server may
-  -- have moved the NPC), so the static node is removed first and no
-  -- NPC ever shows two "!" markers in one zone.
-  if pfQuest_LiveData and pfQuest_LiveData.GetGivers then
-    local addon = meta["addon"] or "PFDB"
-    for _, giver in pairs(pfQuest_LiveData:GetGivers()) do
-      -- remove static "!" nodes for the same NPC in the same zone.
-      -- Only NPC_START nodes are removed: the same NPC may also
-      -- carry turn-in (NPC_END) and kill-objective (UNIT_OBJECTIVE)
-      -- nodes, and those must survive. The dedup is keyed on the NPC
-      -- name because no API exposes entry IDs, so same-name NPCs
-      -- share the dedup.
-      if pfMap.nodes[addon] and pfMap.nodes[addon][giver.zone] then
-        for coords, node in pairs(pfMap.nodes[addon][giver.zone]) do
-          local kill = {}
-          for title, data in pairs(node) do
-            if data and data.spawn == giver.name and data.QTYPE == "NPC_START" then
-              table.insert(kill, title)
-            end
-          end
-          for _, title in pairs(kill) do
-            node[title] = nil
-            if pfMap.tooltips[giver.name] and pfMap.tooltips[giver.name][title] then
-              pfMap.tooltips[giver.name][title][giver.zone] = nil
-            end
-          end
-          if next(node) == nil then
-            pfMap.nodes[addon][giver.zone][coords] = nil
-          end
-        end
-      end
-
-      -- one "!" node per offered quest; a giver with no recorded
-      -- quests (npcFlags sighting only) still gets one node under
-      -- its own name so the player can find it again
-      local offered = giver.quests
-      if not offered or table.getn(offered) == 0 then
-        offered = { { title = giver.name } }
-      end
-      for _, q in pairs(offered) do
-        local lmeta = {}
-        for k, v in pairs(meta) do lmeta[k] = v end
-        lmeta["quest"] = q.title
-        lmeta["questid"] = nil
-        lmeta["spawn"] = giver.name
-        lmeta["spawnid"] = nil
-        lmeta["title"] = q.title
-        lmeta["qlvl"] = q.level
-        lmeta["qmin"] = nil
-        lmeta["zone"] = giver.zone
-        lmeta["x"] = giver.x
-        lmeta["y"] = giver.y
-        lmeta["QTYPE"] = "NPC_START"
-        lmeta["layer"] = 3
-        lmeta["texture"] = pfQuestConfig.path.."\\img\\available_c"
-        lmeta["vertex"] = { 0, 0, 0 }
-        if q.level and q.level + 10 < plevel then
-          lmeta["texture"] = pfQuestConfig.path.."\\img\\available"
-          lmeta["vertex"] = { 1, 1, 1 }
-          lmeta["layer"] = 2
-        end
-        maps[giver.zone] = (maps[giver.zone] or 0) + 1
-        pfMap:AddNode(lmeta)
-      end
-
-      -- one "?" node per quest ready to turn in (giver.active):
-      -- same convention as the static end path (complete_c texture,
-      -- layer 4, NPC_END). Active quests are by definition ready to
-      -- turn in, so the gold "?" is used, never the grey one.
-      if giver.active then
-        for _, q in pairs(giver.active) do
-          local lmeta = {}
-          for k, v in pairs(meta) do lmeta[k] = v end
-          lmeta["quest"] = q.title
-          lmeta["questid"] = nil
-          lmeta["spawn"] = giver.name
-          lmeta["spawnid"] = nil
-          lmeta["title"] = q.title
-          lmeta["qlvl"] = q.level
-          lmeta["qmin"] = nil
-          lmeta["zone"] = giver.zone
-          lmeta["x"] = giver.x
-          lmeta["y"] = giver.y
-          lmeta["QTYPE"] = "NPC_END"
-          lmeta["layer"] = 4
-          lmeta["texture"] = pfQuestConfig.path.."\\img\\complete_c"
-          lmeta["vertex"] = { 0, 0, 0 }
-          maps[giver.zone] = (maps[giver.zone] or 0) + 1
-          pfMap:AddNode(lmeta)
-        end
-      end
-    end
-  end
 end
 
 -- AddCustomIcon
