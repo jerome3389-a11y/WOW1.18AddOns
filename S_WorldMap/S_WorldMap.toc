@@ -1,12 +1,10 @@
 ## Interface: 11800
-## Title: S_WorldMap
-## Notes: 世界地图增强：Shift+滚轮调透明度，Ctrl+滚轮调大小，可以最小化成小窗口，带副本入口按钮、任务地点和地图标记。依赖：!Libs
+## Title: S_WorldMap 世界地图增强
+## Notes: 世界地图增强：Shift+滚轮调透明度，Ctrl+滚轮调大小，可以最小化成小窗口，带副本入口按钮、任务地点和地图标记。依赖：!Libs。
 ## Author: 凡人, Sunelegy
 ## Version: 1.1.2
 ## SavedVariables: MozzFullWorldMap
 ## Dependencies: !Libs
-## Title-zhCN: |CFF00FF00[|r|cffff7d0a地图|r|CFF00FF00] S_WorldMap世界地图增强
-## Notes-zhCN: 世界地图增强：Shift+滚轮调透明度，Ctrl+滚轮调大小，可以最小化成小窗口，带副本入口按钮、任务地点和地图标记。依赖：!Libs
 S_WorldMap.lua
 Modules\blips.lua
 Modules\MapPins.lua

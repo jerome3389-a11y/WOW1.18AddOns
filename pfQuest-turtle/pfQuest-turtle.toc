@@ -1,12 +1,10 @@
 ## Interface: 11800
-## Title: pfQuest-turtle - |cff33ffcc[任务]|cffffffffpfQuestDB|cffff1450[4.17]
+## Title: pfQuest-turtle 任务数据库
 ## Notes: pfQuest 的乌龟服任务数据库：补全乌龟服新增任务、NPC 与物品位置数据并汉化，含乌龟服专属任务，地图显示任务目标，需配合 pfQuest 使用。依赖：pfQuest。
 ## Author: Shagu, Wind, Sunelegy, 呲不鸟，旧德二世
 ## Version: 7.0.2
 ## SavedVariables: pfQuest_turtlecount
 ## Dependencies: pfQuest
-## Title-zhCN: |cff33ffcc[任务]|cffffffffpfQuestDB|cffff1450[4.17]
-## Notes-zhCN: pfQuest 的乌龟服任务数据库：补全乌龟服新增任务、NPC 与物品位置数据并汉化，含乌龟服专属任务，地图显示任务目标，需配合 pfQuest 使用。依赖：pfQuest。
 init\data-turtle.xml
 init\enUS-turtle.xml
 init\zhCN-turtle.xml

@@ -1,11 +1,9 @@
 ## Interface: 11800
-## Title: Attackbar
+## Title: Attackbar 全职业攻击间隔计时条
 ## Notes: 近战攻击计时条：显示主手、副手下次挥击倒计时、武器速度与目标距离，双持两把武器各算各的，方便卡挥击节奏，盗贼、战士等近战职业都用得上。命令：/abar。依赖：!Libs。
 ## Author: 1.12 modify by 狗血编剧男
 ## Dependencies: !Libs
 ## DefaultState: disabled
-## Title-zhCN: |CFFFFFF00[职业]|R|CFF2EFEF7Attackbar全职业|R攻击间隔计时条
-## Notes-zhCN: 近战攻击计时条：显示主手、副手下次挥击倒计时、武器速度与目标距离，双持两把武器各算各的，方便卡挥击节奏，盗贼、战士等近战职业都用得上。命令：/abar。依赖：!Libs。
 Attackbar.xml
 
 ## X-Turtle-Shell-Version: 1697020114

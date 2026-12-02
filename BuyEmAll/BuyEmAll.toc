@@ -1,11 +1,9 @@
 ## Interface: 11800
-## Title: BuyEmAll
+## Title: BuyEmAll 批量购买
 ## Notes: 商人处批量购买：点 Max 买到上限、点 Stack 买满一整组，不用反复点击，买满一组不用数着点，买材料、箭矢、子弹时省事，商人处买东西必备。依赖：!Libs。
 ## Author: Cogwheel
 ## Version: 2.2
 ## Dependencies: !Libs
-## Title-zhCN: |CFF00CD00[商业]|RBuyEmAll 批量购买
-## Notes-zhCN: 商人处批量购买：点 Max 买到上限、点 Stack 买满一整组，不用反复点击，买满一组不用数着点，买材料、箭矢、子弹时省事，商人处买东西必备。依赖：!Libs。
 ## X-Repple: 商业
 ## Url: http://cogwheel.wowinterface.com
 ## eMail: mcogwheel@gmail.com

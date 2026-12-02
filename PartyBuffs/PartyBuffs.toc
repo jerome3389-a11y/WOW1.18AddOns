@@ -1,10 +1,8 @@
 ## Interface: 11800
-## Title: |CFF33AAFF[辅助]|RPartyBuffs
-## Notes: 在队友和宠物头像上显示增益、减益和血量百分比，最多显示 14 个增益和 6 个减益，治疗驱散一眼看清；用 /pb 调整显示。依赖：无
+## Title: PartyBuffs 队友BUF显示
+## Notes: 在队友和宠物头像上显示增益、减益和血量百分比，最多显示 14 个增益和 6 个减益，治疗驱散一眼看清；用 /pb 调整显示。依赖：无。
 ## Author: Whitehead
 ## Version: 1.1.0
 ## SavedVariablesPerCharacter: PartyBuffsDB
-## Title-zhCN: |CFF33AAFF[辅助]|RPartyBuffs队友BUFF显示
-## Notes-zhCN: 在队友和宠物头像上显示增益、减益和血量百分比，最多显示 14 个增益和 6 个减益，治疗驱散一眼看清；用 /pb 调整显示。依赖：无
 PartyBuffs.xml
 PartyBuffs.lua

@@ -1,13 +1,11 @@
 ## Interface: 11800
-## Title: OneBank
-## Notes: 把银行背包整合到一个窗口显示，按需加载，打开银行自动弹出，关银行自动收起；与 OneBag 共用同一套界面和整理规则，银行里的包也能整理。依赖：OneBag、!Libs
+## Title: OneBank 银行背包整合
+## Notes: 把银行背包整合到一个窗口显示，按需加载，打开银行自动弹出，关银行自动收起；与 OneBag 共用同一套界面和整理规则，银行里的包也能整理。依赖：OneBag、!Libs。
 ## Author: Kaelten
 ## Version: 2.0.$Revision: 12749 $
 ## SavedVariables: OneBankDB
 ## Dependencies: OneBag, !Libs
 ## LoadOnDemand: 1
-## Title-zhCN: |CFFDD66DD[界面]|ROneBank银行背包整合
-## Notes-zhCN: 把银行背包整合到一个窗口显示，按需加载，打开银行自动弹出，关银行自动收起；与 OneBag 共用同一套界面和整理规则，银行里的包也能整理。依赖：OneBag、!Libs
 ## $Id: OneBank.toc 12749 2006-10-03 02:19:17Z kergoth $
 ## X-Repple: 界面
 ## X-Date: $Date: 2006-10-02 22:19:17 -0400 (Mon, 02 Oct 2006) $

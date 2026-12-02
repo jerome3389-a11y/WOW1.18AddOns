@@ -1,13 +1,11 @@
 ## Interface: 11800
-## Title: |cff33ffcc[任务]|cffffffffpfQuest|cffff1450[4.17]
-## Notes: 任务助手：地图与小地图显示任务目标、NPC 与物品位置，带任务追踪器与路线规划，命令 /pfquest 打开设置，/db 查询数据库。依赖：无（可选 pfUI）。
+## Title: pfQuest 任务助手
+## Notes: 任务助手：地图与小地图显示任务目标、NPC 与物品位置，带任务追踪器与路线规划，命令 /pfquest 打开设置，/db 查询数据库。依赖：无；可选依赖：pfUI。
 ## Author: Shagu, Wind, Sunelegy, 呲不鸟
 ## Version: 7.0.1
 ## SavedVariables: pfQuest_questcache
 ## SavedVariablesPerCharacter: pfQuest_config, pfBrowser_fav, pfQuest_history, pfQuest_colors, pfQuest_server
 ## OptionalDeps: pfUI
-## Title-zhCN: |cff33ffcc[任务]|cffffffffpfQuest|cffff1450[4.17]
-## Notes-zhCN: 任务助手：地图与小地图显示任务目标、NPC 与物品位置，带任务追踪器与路线规划，命令 /pfquest 打开设置，/db 查询数据库。依赖：无（可选 pfUI）。
 ## Notes-ruRU: Облегченный помощник заданий и база данных
 init\data.xml
 init\enUS.xml

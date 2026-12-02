@@ -1,11 +1,8 @@
 ## Interface: 11800
-## Title: MCP - Master Control Program
+## Title: MCP 插件管理器
 ## Notes: 登录人物后在游戏内管理插件：启用、停用、搜索、重载，不用退到选人界面；命令 /mcp，/mcp reload 重载界面。依赖：无。
 ## Author: Marc aka Saien on Hyjal (Modified by Kanshenmekan@Nostalrius PVP)
 ## SavedVariables: MCP_Config
-## Title-zhCN: |cff33aaff[管理]|r MCP插件管理器
-## Notes-zhCN: 登录人物后在游戏内管理插件：启用、停用、搜索、重载，不用退到选人界面；命令 /mcp，/mcp reload 重载界面。依赖：无。
-## Author-zhCN: MCP Kanshenmekan@Nostalrius PVP修改并汉化
 ## Notes-koKR: 게임내의 애드온 관리 프로그램
 ## X-Turtle-Shell-Version: 1694130591
 localization.lua

@@ -1,12 +1,10 @@
 ## Interface: 11800
-## Title: MissingTradeSkillsList - Missing TradeSkills List
-## Notes: 显示本专业还缺哪些配方和技能，以及在哪学、哪买、哪个怪掉、什么声望换；多个角色的数据分开记录查看；命令 /mtsl。依赖（可选）：TomTom。
+## Title: MissingTradeSkillsList 配方宝典
+## Notes: 显示本专业还缺哪些配方和技能，以及在哪学、哪买、哪个怪掉、什么声望换；多个角色的数据分开记录查看；命令 /mtsl。依赖：无；可选依赖：TomTom。
 ## Author: Thumbkin
 ## Version: 1.13.7
 ## OptionalDeps: TomTom
 ## SavedVariables: MTSL_PLAYERS, MTSLUI_PLAYER
-## Title-zhCN: |CFF00CD00[商业]|RMissing TradeSkills List配方宝典
-## Notes-zhCN: 显示本专业还缺哪些配方和技能，以及在哪学、哪买、哪个怪掉、什么声望换；多个角色的数据分开记录查看；命令 /mtsl。依赖（可选）：TomTom。
 ## X-Repple: 商业
 #
 # Load all global variables, saved variables & locale

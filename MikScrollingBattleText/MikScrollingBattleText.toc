@@ -1,10 +1,8 @@
 ## Interface: 11800
-## Title: MikScrollingBattleText - Mik's Scrolling Battle Text
+## Title: MikScrollingBattleText 战斗事件数值增强
 ## Notes: 战斗信息滚动显示：在人物周围滚动显示伤害、治疗、增益等数字和事件；其他插件可调 MikSBT.DisplayMessage("提示", 3) 发通知。依赖：无。
 ## Version: 4.43
 ## SavedVariables: MikSBT_Save
-## Title-zhCN: MSBT MikScrollingBattleText4.43战斗事件数值增强Q猫
-## Notes-zhCN: 战斗信息滚动显示：在人物周围滚动显示伤害、治疗、增益等数字和事件；其他插件可调 MikSBT.DisplayMessage("提示", 3) 发通知。依赖：无。
 Libs\AceLibrary\AceLibrary.lua
 Libs\AceLocale-2.2\AceLocale-2.2.lua
 Libs\BabbleSpell-2.2\Babble-Spell-2.2.lua

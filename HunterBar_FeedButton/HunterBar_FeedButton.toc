@@ -1,13 +1,11 @@
 ## Interface: 11800
-## Title: HunterBar_FeedButton - HB - Feed Pet Button Mod
-## Notes: 猎人宠物喂食按钮：一键喂选定的食物，宠物快乐度低时自动喂食；命令 /feedpetbutton、/fpb。依赖（可选）：Khaos。
+## Title: HunterBar_FeedButton 猎人宠物喂食按钮
+## Notes: 猎人宠物喂食按钮：一键喂选定的食物，宠物快乐度低时自动喂食；命令 /feedpetbutton、/fpb。依赖：无；可选依赖：Khaos。
 ## Author: Original version by Zuban, modified by Ragz
 ## SavedVariables: FeedPetButton_Config
 ## Dependencies:
 ## OptionalDeps: Khaos
 ## DefaultState: disabled
-## Title-zhCN: |CFFFFFF00[职业]|R|CFFABD473猎人|RHunterBar_FeedButton一键喂食按钮
-## Notes-zhCN: 猎人宠物喂食按钮：一键喂选定的食物，宠物快乐度低时自动喂食；命令 /feedpetbutton、/fpb。依赖（可选）：Khaos。
 ## X-Repple: 职业
 ## Versions: 1.0.1
 ZubanLib.xml

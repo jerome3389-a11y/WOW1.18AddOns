@@ -1,12 +1,10 @@
 ## Interface: 11800
-## Title: MobInfo2_Browser - MobInfo-2 浏览器
+## Title: MobInfo2_Browser 怪物数据库浏览器
 ## Notes: 浏览和搜索 MobInfo2 记录的怪物数据库：按名字、掉落、地点查怪；命令 /mi2b。依赖：MobInfo2。
 ## Author: Chester & Skeeve
 ## Version: 1.21
 ## SavedVariables: MI2BSave
 ## Dependencies: MobInfo2
-## Title-zhCN: |CFFDD66DD[界面]|R怪物数据库-依赖
-## Notes-zhCN: 浏览和搜索 MobInfo2 记录的怪物数据库：按名字、掉落、地点查怪；命令 /mi2b。依赖：MobInfo2。
 ## Notes-ruRU: Позволяет вам просматривать множество данных с вашей базы данных MobInfo.
 ## X-Repple: 辅助
 MobInfo2_Browser.xml

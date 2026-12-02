@@ -1,13 +1,11 @@
 ## Interface: 11800
-## Title: Zorlen
-## Notes: 宏函数库：提供 200 多个 Zorlen_ 函数供宏调用，缩短宏长度，支持乌龟服自定义法术；示例：Zorlen_IsBuffActive("奥术智慧")。依赖：无（可选 myAddOns）。
+## Title: Zorlen 宏函数库
+## Notes: 宏函数库：提供 200 多个 Zorlen_ 函数供宏调用，缩短宏长度，支持乌龟服自定义法术；示例：Zorlen_IsBuffActive("奥术智慧")。依赖：无；可选依赖：myAddOns。
 ## Author: Marcus S. Zarra / BigRedBrent / Xii
 ## Version: 5.0.9
 ## SavedVariables: ZorlenConfig
 ## SavedVariablesPerCharacter: Zorlen_SpellInfo
 ## OptionalDeps: myAddOns
-## Title-zhCN: Zorlen 宏函数库
-## Notes-zhCN: 宏函数库：提供 200 多个 Zorlen_ 函数供宏调用，缩短宏长度，支持乌龟服自定义法术；示例：Zorlen_IsBuffActive("奥术智慧")。依赖：无（可选 myAddOns）。
 ## X-TocFileBuildNumber: 700
 ## X-Category: MYADDONS_CATEGORY_OTHERS
 ## X-OptionsFrame: ZorlenOptionsFrame

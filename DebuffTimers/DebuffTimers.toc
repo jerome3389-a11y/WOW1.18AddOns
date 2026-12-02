@@ -1,11 +1,9 @@
 ## Interface: 11800
-## Title: DebuffTimers60addons最新修复
+## Title: DebuffTimers 减益时间监视
 ## Notes: 目标减益计时：在目标头像旁显示你上的减益剩余时间，支持破甲、点燃、毒药等持续伤害与控制效果，时间到自动消失。依赖：无；可选依赖：DPSMate、pfUI 等 7 个插件。
 ## Author: Renew, based on: shirsig - aurae
 ## SavedVariablesPerCharacter: AUF_settings
 ## OptionalDeps: DPSMate, pfUI, LunaUnitFrames, XPerl_Target, DiscordUnitFrames, modui, UnitFramesImproved_Vanilla
-## Title-zhCN: |CFFFF0000[战斗]|RDebuffTimers减益时间监视
-## Notes-zhCN: 目标减益计时：在目标头像旁显示你上的减益剩余时间，支持破甲、点燃、毒药等持续伤害与控制效果，时间到自动消失。依赖：无；可选依赖：DPSMate、pfUI 等 7 个插件。
 ## X-Repple: 战斗
 Debuffs.lua
 

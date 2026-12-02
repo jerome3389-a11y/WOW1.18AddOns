@@ -1,5 +1,5 @@
 ## Interface: 11800
-## Title: ChatMats
+## Title: ChatMats 发送配方材料
 ## Notes: Alt+左键点专业制造或附魔图标，把该配方所需材料清单发到当前聊天框，支持制造与附魔两个窗口，材料数量也一并列出，问材料、报清单不用手打，组队做东西更方便。依赖：无。
 ## Author: unknown
 ## Version: 1.43.11000
@@ -7,6 +7,4 @@
 ## OptionalDeps:
 ## LoadOnDemand: 1
 ## LoadWith: Blizzard_TradeSkillUI, Blizzard_CraftUI
-## Title-zhCN: |CFF33AAFF[辅助]|RChatMats发送配方材料
-## Notes-zhCN: Alt+左键点专业制造或附魔图标，把该配方所需材料清单发到当前聊天框，支持制造与附魔两个窗口，材料数量也一并列出，问材料、报清单不用手打，组队做东西更方便。依赖：无。
 ChatMats.xml

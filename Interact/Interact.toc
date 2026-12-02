@@ -1,8 +1,6 @@
 ## Interface: 11800
-## Title: Interact 交互键在按键设置里面设|cff808080by luskanek
-## Title-zhCN: Interact 交互键在按键设置里面设|cff808080by luskanek
+## Title: Interact 交互键在按键设置里面设
 ## Notes: 把正式服的交互键带到旧世：在按键设置里绑定后，一键与最近的 NPC、物体互动；宏里可调 Interact(true) 自动拾取，需配合 Interact.dll 使用。依赖：无。
-## Notes-zhCN: 把正式服的交互键带到旧世：在按键设置里绑定后，一键与最近的 NPC、物体互动；宏里可调 Interact(true) 自动拾取，需配合 Interact.dll 使用。依赖：无。
 ## Author: luskanek
 ## Version: GIT
 Interact.lua

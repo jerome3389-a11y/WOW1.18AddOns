@@ -1,8 +1,6 @@
 ## Interface: 11800
-## Title: RangeController - 信息收集调节
-## Notes: 调整战斗记录的收集范围，电脑配置低可调低以减少占用，范围调大能收全战斗数据；范围太小会影响 DPS 统计插件的精度。输入 /FW 打开设置。依赖：无
+## Title: RangeController 信息范围调节
+## Notes: 调整战斗记录的收集范围，电脑配置低可调低以减少占用，范围调大能收全战斗数据；范围太小会影响 DPS 统计插件的精度。输入 /FW 打开设置。依赖：无。
 ## Author: 缺德不呀
 ## Version: 1.0
-## Title-zhCN: |CFF33AAFF[辅助]|RRangeController 信息范围调节
-## Notes-zhCN: 调整战斗记录的收集范围，电脑配置低可调低以减少占用，范围调大能收全战斗数据；范围太小会影响 DPS 统计插件的精度。输入 /FW 打开设置。依赖：无
 RangeController.lua

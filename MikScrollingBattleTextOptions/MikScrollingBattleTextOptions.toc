@@ -1,11 +1,9 @@
 ## Interface: 11800
-## Title: MikScrollingBattleTextOptions
+## Title: MikScrollingBattleTextOptions 设置界面
 ## Notes: MikScrollingBattleText 的设置界面，按需加载：调滚动位置、字体、显示内容和触发条件；主插件加载后才能打开。依赖：MikScrollingBattleText。
 ## Version: 4.43
 ## Dependencies: MikScrollingBattleText
 ## LoadOnDemand: 1
-## Title-zhCN: MikScrollingBattleTextOptions 设置界面
-## Notes-zhCN: MikScrollingBattleText 的设置界面，按需加载：调滚动位置、字体、显示内容和触发条件；主插件加载后才能打开。依赖：MikScrollingBattleText。
 localization_options.lua
 MSBTOptions.lua
 MSBTOptions.xml

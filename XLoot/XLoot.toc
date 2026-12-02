@@ -1,13 +1,11 @@
 ## Interface: 11800
-## Title: XLoot |cff7fff7f -Ace2-|r
+## Title: XLoot 拾取增强
 ## Notes: 拾取窗口重制，替代原版拾取框：拾取框跟随鼠标位置，Shift 点击物品可发送链接到频道，支持换皮肤、调整布局与每行显示方式，拾取时不用再满屏找框。依赖：!Libs。
 ## Author: Xuerian
 ## Version: 0.9
 ## SavedVariables: XLootDB
 ## Dependencies: !Libs
 ## OptionalDeps: !Libs
-## Title-zhCN: |CFF33AAFF[辅助]|RXLoot拾取增强
-## Notes-zhCN: 拾取窗口重制，替代原版拾取框：拾取框跟随鼠标位置，Shift 点击物品可发送链接到频道，支持换皮肤、调整布局与每行显示方式，拾取时不用再满屏找框。依赖：!Libs。
 ## X-Repple: 辅助
 ## X-Category: Loot
 ## X-AceForum: 2278

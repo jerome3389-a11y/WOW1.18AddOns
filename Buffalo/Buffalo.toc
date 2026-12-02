@@ -1,11 +1,9 @@
 ## Interface: 11800
-## Title: Buffalo
+## Title: Buffalo 增益减益显示增强
 ## Notes: 自定义增益/减益显示：增益、减益与武器附魔分开排布，增益与减益按类型分组显示，可调位置、大小、持续时间与过滤规则，替代原版头像旁的图标。依赖：!Libs。
 ## Author: Nimbal
 ## SavedVariables: BuffaloDB
 ## Dependencies: !Libs
-## Title-zhCN: |CFFDD66DD[界面]|RBuffalo Buff/Debuff显示增强
-## Notes-zhCN: 自定义增益/减益显示：增益、减益与武器附魔分开排布，增益与减益按类型分组显示，可调位置、大小、持续时间与过滤规则，替代原版头像旁的图标。依赖：!Libs。
 ## X-Repple: 界面
 ## OptionalDependencies: !Libs
 ## X-Category: Buffs

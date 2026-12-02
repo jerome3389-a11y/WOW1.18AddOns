@@ -1,12 +1,10 @@
 ## Interface: 11800
-## Title: AuldLangSyne |cff7fff7f -Ace2-|r
+## Title: AuldLangSyne 好友备忘录
 ## Notes: 好友备忘录：记录好友、公会成员与黑名单玩家，显示上次相见是几天前，好友上下线都会记录时间，可查看好友、公会与黑名单列表，鼠标悬停可看备注。依赖：!Libs。
 ## Author: Kemayo
 ## Version: 1.1.$LastChangedRevision: 15764 $
 ## SavedVariables: AuldLangSyneDB
 ## Dependencies: !Libs
-## Title-zhCN: |CFF33AAFF[辅助]|RAuldLangSyne好友备忘录
-## Notes-zhCN: 好友备忘录：记录好友、公会成员与黑名单玩家，显示上次相见是几天前，好友上下线都会记录时间，可查看好友、公会与黑名单列表，鼠标悬停可看备注。依赖：!Libs。
 ## X-Repple: 辅助
 ## X-Website: http://kemayo.wowinterface.com
 ## X-eMail: kemayo@gmail.com

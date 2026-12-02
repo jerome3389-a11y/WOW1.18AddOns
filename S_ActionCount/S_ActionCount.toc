@@ -1,11 +1,9 @@
 ## Interface: 11800
-## Title: S_ActionCount
-## Notes: 动作条上的法术图标右下角会显示施法所需材料的剩余数量，所有需要材料的法术都显示，数量不足时变色提醒，缺材料一眼看清，省得打开背包数。依赖：!Libs
+## Title: S_ActionCount 技能上显示材料数量
+## Notes: 动作条上的法术图标右下角会显示施法所需材料的剩余数量，所有需要材料的法术都显示，数量不足时变色提醒，缺材料一眼看清，省得打开背包数。依赖：!Libs。
 ## Author: prozhong, 1.12 modify by 狗血编剧男
 ## Version: 1.00
 ## Dependencies: !Libs
-## Title-zhCN: |CFF33AAFF[辅助]|RS_ActionCount技能上显示材料数量
-## Notes-zhCN: 动作条上的法术图标右下角会显示施法所需材料的剩余数量，所有需要材料的法术都显示，数量不足时变色提醒，缺材料一眼看清，省得打开背包数。依赖：!Libs
 ## X-Repple: 辅助
 S_ActionCount.lua
 

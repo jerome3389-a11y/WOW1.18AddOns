@@ -1,12 +1,10 @@
 ## Interface: 11800
-## Title: XGuild - X-Guild
+## Title: XGuild 列表增强显示
 ## Notes: 公会、查询与好友列表增强：成员名字与会阶按职业颜色显示，职业名支持中文显示，各列表着色可单独开关，公会成员状态一目了然，会阶颜色同样按职业区分，找人组队更方便。依赖：无。
 ## Author: Zek、Xgale
 ## Version: 1.2.0
 ## SavedVariables:
 ## OptionalDeps:
-## Title-zhCN: |CFF33AAFF[辅助]|RXGuild列表增强显示
-## Notes-zhCN: 公会、查询与好友列表增强：成员名字与会阶按职业颜色显示，职业名支持中文显示，各列表着色可单独开关，公会成员状态一目了然，会阶颜色同样按职业区分，找人组队更方便。依赖：无。
 ## X-Repple: 辅助
 XGuild.lua
 

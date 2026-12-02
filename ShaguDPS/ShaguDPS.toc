@@ -1,11 +1,9 @@
 ## Interface: 11800
-## Title: |cffffcc00Shagu|cffffffffDPS
-## Notes: 统计团队成员造成的伤害、治疗等副本数据，按职业和技能排名显示；窗口可拖动，滚轮可缩放，副本复盘看谁划水。命令：/shagudps。依赖：无
+## Title: ShaguDPS 伤害统计
+## Notes: 统计团队成员造成的伤害、治疗等副本数据，按职业和技能排名显示；窗口可拖动，滚轮可缩放，副本复盘看谁划水。命令：/shagudps。依赖：无。
 ## Author: Shagu
 ## Version: 2.0
 ## SavedVariablesPerCharacter: ShaguDPS_Config
-## Title-zhCN: |CFFFF0000[战斗]|RShaguDPS
-## Notes-zhCN: 统计团队成员造成的伤害、治疗等副本数据，按职业和技能排名显示；窗口可拖动，滚轮可缩放，副本复盘看谁划水。命令：/shagudps。依赖：无
 ## X-Repple: 团队
 # main
 core.lua

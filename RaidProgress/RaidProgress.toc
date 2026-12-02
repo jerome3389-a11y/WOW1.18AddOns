@@ -1,12 +1,10 @@
 ## Interface: 11800
-## Title: |cff33ffcc[团队工具]|cffffffffRaidProgress副本进度检查|cffff1450[2.0]
-## Notes: 检查所有角色的副本进度、每周任务和副本重置时间，表格界面一眼看清谁打了哪个本；聊天栏输入 /rp 打开，也可点小地图按钮。依赖：!Libs
+## Title: RaidProgress 副本进度检查
+## Notes: 检查所有角色的副本进度、每周任务和副本重置时间，表格界面一眼看清谁打了哪个本；聊天栏输入 /rp 打开，也可点小地图按钮。依赖：!Libs。
 ## Author: 吊儿啷当，德兔
 ## Version: 2.0
 ## SavedVariables: RaidProgressDB
 ## Dependencies: !Libs
-## Title-zhCN: |cff33ffcc[团队工具]|cffffffffRaidProgress副本进度检查|cffff1450[2.0]
-## Notes-zhCN: 检查所有角色的副本进度、每周任务和副本重置时间，表格界面一眼看清谁打了哪个本；聊天栏输入 /rp 打开，也可点小地图按钮。依赖：!Libs
 # 内嵌 Ace2/FuBarPlugin 已删：与 !Libs 字节相同，改由 !Libs 提供（!Libs 按字母序先加载）
 Config.lua
 SimpleCompat.lua

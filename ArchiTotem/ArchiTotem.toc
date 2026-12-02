@@ -4,8 +4,6 @@
 ## Author: Nahoom, Sunelegy, 德兔
 ## Version: 1.7
 ## SavedVariablesPerCharacter: ArchiTotem_TotemData, ArchiTotem_Options
-## Title-zhCN: |cFF00FF00[|r|cff0070DE萨满|r|cFF00FF00] ArchiTotem图腾大师
-## Notes-zhCN: 萨满专用：把大地、火焰、水、空气四系图腾放到 4 个快捷条上，一键施放，各系图腾分开管理，换图腾不用翻法术书，可自定义位置、按键与显示方式，仅萨满可用。依赖：无。
 ## Notes-ruRU: Все тотемы в 4 ячейках!
 ## X-Repple: 职业
 ## X-Credits: RoadBlock cleanup, Lichery - added localization, cleanup

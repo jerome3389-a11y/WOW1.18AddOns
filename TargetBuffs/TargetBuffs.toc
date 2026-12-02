@@ -1,10 +1,8 @@
 ## Interface: 11800
-## Title: |CFF33AAFF[辅助]|RTargetBuffs
+## Title: TargetBuffs 目标全部光环扩展显示
 ## Notes: 在目标框体下方扩展显示目标全部光环，最多 24 个增益与 24 个减益，每行 6 个共 4 行，增益与减益都自带倒计时，不依赖 DebuffTimers；命令 /tb 开关，/tb number 1-24 设置显示数量。依赖：无。
 ## Author: Custom
 ## Version: 1.3.0
 ## SavedVariables: TB_ShowTargetAuras, TB_NumShownBuffs, TB_NumShownDebuffs
-## Title-zhCN: |CFF33AAFF[辅助]|R目标全部光环扩展显示
-## Notes-zhCN: 在目标框体下方扩展显示目标全部光环，最多 24 个增益与 24 个减益，每行 6 个共 4 行，增益与减益都自带倒计时，不依赖 DebuffTimers；命令 /tb 开关，/tb number 1-24 设置显示数量。依赖：无。
 TargetBuffs.xml
 TargetBuffs.lua

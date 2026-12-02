@@ -1,8 +1,6 @@
 ## Interface: 11800
-## Title: ClearFont
+## Title: ClearFont 清晰字体
 ## Notes: 界面字体替换：把系统、姓名板、伤害数字、任务追踪、提示框、聊天与角色面板等字体统一换成客户端自带的清晰字体，大小按比例缩放；加载后自动生效，每次有插件加载时重新应用。依赖：无。
 ## Author: Kirkburn
-## Title-zhCN: ClearFont 清晰字体
-## Notes-zhCN: 界面字体替换：把系统、姓名板、伤害数字、任务追踪、提示框、聊天与角色面板等字体统一换成客户端自带的清晰字体，大小按比例缩放；加载后自动生效，每次有插件加载时重新应用。依赖：无。
 ## X-Repple: 界面
 ClearFont.lua

@@ -1,13 +1,11 @@
 ## Interface: 11800
-## Title: ChatMOD |cff00ffff1.1
+## Title: ChatMOD 聊天辅助
 ## Notes: 聊天增强：时间戳、频道名缩写与隐藏、彩色名字、点击名字邀请、链接、自己名字高亮、鼠标滚轮翻页、编辑框快捷键等，聊天更顺手，记录也更清晰。依赖：无。
 ## Author: Marco 'solariz' Goetze, 1.12 modify by 狗血编剧男
 ## Version: 1.1
 ## SavedVariables: SCCN_AutoSendWho,SCCN_mousescroll,SCCN_hidechanname,SCCN_colornicks,SCCN_topeditbox,SCCN_timestamp,SCCN_colormap,SCCN_hyperlinker,SCCN_selfhighlight,SCCN_clickinvite,SCCN_editboxkeys,SCCN_chatstring,SCCN_selfhighlightmsg,SCCN_ts_format,SCCN_HideChatButtons,SCCN_AutoBGMap,SCCN_WELCOMESHOWED,SCCN_Highlight_Text,SCCN_Highlight,SCCN_shortchanname,SCCN_AutoDismount,SCCN_AutoGossipSkip,SCCN_Chan_Replace,SCCN_Chan_ReplaceWith,SCCN_chatsound,SCCN_InChatHighlight,SCCN_AllSticky,SCCN_NOFADE,SCCN_disablewhocheck,ErrorRedirect_IsEnabled,ErrorRedirect_Frame,SCCN_storage
 ## LoadOnDemand: 0
 ## DefaultState: Enabled
-## Title-zhCN: ChatMOD 聊天辅助
-## Notes-zhCN: 聊天增强：时间戳、频道名缩写与隐藏、彩色名字、点击名字邀请、链接、自己名字高亮、鼠标滚轮翻页、编辑框快捷键等，聊天更顺手，记录也更清晰。依赖：无。
 ## eMail: http://www.solariz.de
 localization.lua
 ErrorList.lua
