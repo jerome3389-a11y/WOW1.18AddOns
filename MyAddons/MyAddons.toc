@@ -1,0 +1,8 @@
+## Interface: 11800
+## Title: MyAddons
+## Notes: 个人功能合集：人物/宠物/试衣间模型鼠标旋转，交易框背包右键快捷放入，法术书/邮箱/商人滚轮翻页，摧毁物品自动填 DELETE，界面框半透明缩放，平滑血条，世界 BUFF 喊话通知。拍卖行右键由 FancyAH 提供。依赖：!Libs。
+## Author: 1.12 modify by 狗血编剧男
+## Dependencies: !Libs
+## Title-zhCN: MyAddons 个人功能合集
+## Notes-zhCN: 个人功能合集：人物/宠物/试衣间模型鼠标旋转，交易框背包右键快捷放入，法术书/邮箱/商人滚轮翻页，摧毁物品自动填 DELETE，界面框半透明缩放，平滑血条，世界 BUFF 喊话通知。拍卖行右键由 FancyAH 提供。依赖：!Libs。
+MyAddons.lua

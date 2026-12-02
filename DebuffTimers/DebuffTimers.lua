@@ -751,7 +751,11 @@ function AUF:UpdateFont(button, endTime, style)
 		if rem > 0 then
 			local sec = math.floor(rem + 0.5)
 			if sec < 1 then sec = 1 end
-			holder.Font:SetText(tostring(sec))
+			if sec <= 60 then
+				holder.Font:SetText(tostring(sec) .. "s")
+			else
+				holder.Font:SetText(tostring(math.floor(sec / 60)) .. "m")
+			end
 			if rem > 3 then
 				holder.Font:SetTextColor(1, 1, 1)
 			else

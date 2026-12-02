@@ -1,0 +1,14 @@
+## Interface: 11800
+## Title: DefendYourself - |cFF006699UUI -|r 保卫我自己
+## Notes: 战斗中自动攻击当前目标：进战斗或被攻击时自动攻击，忽略黄名、敌对阵营（未开PVP时）、被控目标与平民，潜行/进食等增益时停手；带血怒模式、智能协助队友目标、切换最低血量目标与恐慌按钮。命令 /dy。依赖：无；可选依赖：myAddOns、UltimateUI。
+## Author: SkaDemon
+## Version: v4.2
+## SavedVariables: DefendYourselfKey
+## OptionalDeps: myAddOns, UltimateUI
+## Title-zhCN: |CFFFF0000[战斗]|RDefendYourself保卫我自己
+## Notes-zhCN: 战斗中自动攻击当前目标：进战斗或被攻击时自动攻击，忽略黄名、敌对阵营（未开PVP时）、被控目标与平民，潜行/进食等增益时停手；带血怒模式、智能协助队友目标、切换最低血量目标与恐慌按钮。命令 /dy。依赖：无；可选依赖：myAddOns、UltimateUI。
+## X-Turtle-Shell-Version: 1692243407
+# http://www.curse-gaming.com/en/wow/addons-213-1-defendyourself.html
+DefendYourself.xml
+menu.xml
+panic.xml

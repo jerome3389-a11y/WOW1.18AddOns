@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Bindings>
+  <Binding name="30秒功能重置" header="DEFENDYOURSELF">
+		if DefendYourself_StartPanic then DefendYourself_StartPanic(); end
+	</Binding>
+  <Binding name="自动切换HP最少目标(建议Tab键)" header="DEFENDYOURSELF">
+		DefendYourself_tlhp();
+	</Binding>
+</Bindings>

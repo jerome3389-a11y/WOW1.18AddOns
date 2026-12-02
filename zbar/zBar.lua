@@ -230,19 +230,55 @@ function zBarFrame_OnEvent()
 		-- GetPagedID)完成前主条的首次绘制用的是旧映射,而整个登录流程里
 		-- 没有任何一步会重新应用页码——CURRENT_ACTIONBAR_PAGE 只在翻页
 		-- 按键里才被改,登录时它是多少主条就显示哪一页(实测为第 2 页 =
-		-- 主2 的技能),直到手动翻页才重算。在接管完成后(不在形态/姿态中时)把页码定为 1 并
+		-- 主2 的技能),直到手动翻页才重算。在接管完成后把页码定为 1 并
 		-- 应用一次,主条、姿态条、页码数字一次重算;本分支只跑一次,之后
 		-- 不再碰页码(进副本/换地图不再触发,页码由玩家自己控制)。
-		-- 形态/姿态中不强制回第 1 页:此时主条显示的是形态/姿态加成条,
-		-- 页码是出形态/姿态后要回到的页,强制置 1 会丢掉它;只有不在
-		-- 形态/姿态中时才把页码定为 1。GetShapeshiftForm() 返回 0 表示
-		-- 无形态/姿态(德鲁伊形态与战士姿态都走这个 API)。
-		if ( not GetShapeshiftForm or GetShapeshiftForm() == 0 ) then
-			if ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
-				CURRENT_ACTIONBAR_PAGE = 1
+		-- 根因已确认(roy 2026-12-02:战士战斗姿态登录):旧代码只在
+		-- GetShapeshiftForm() == 0 时才置 1,战斗姿态下该 API 返回 1,
+		-- 守卫跳过了修复,页码停在 Turtle 客户端初始化的错值 2;出姿态
+		-- 后也无补纠路径。所以登录时无条件置 1,不再按形态/姿态跳过:
+		-- 登录时不存在"用户选好的页"可保留(2 是错值)。加成条不受影响:
+		-- Show/HideBonusActionBar 不读写页码变量,形态中主条本身被隐
+		-- 藏,置变量不改变可见内容;出形态后主条显示第 1 页,正是正确
+		-- 的登录页。
+		-- 三重保障:(1)登录时无条件置 1;(2)置 1 后逐个刷新主条 12 个
+		-- 按钮,不依赖 ChangeActionBarPage 的函数体是否重算按钮;
+		-- (3)登录后 2 秒一次性复查,页码若又不是 1 再置 1 并刷新。
+		-- 复查帧到时自停,游玩中翻页、进出形态均不受干预。
+		-- 逐个刷新主条 12 个按钮:1.12 的 ActionButton_Update 读 this
+		-- (它就是按钮的 OnShow 处理函数,调用时不带参数),把按钮当
+		-- 参数传进去会被忽略,反而按 this(zBarFrame)去刷新;所以轮流
+		-- 把 this 换成每个按钮再调,调完恢复。
+		local refreshMainBar = function()
+			local savedThis = this
+			for i = 1, 12 do
+				this = getglobal("ActionButton"..i)
+				ActionButton_Update()
 			end
+			this = savedThis
+		end
+		if ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
+			CURRENT_ACTIONBAR_PAGE = 1
 		end
 		ChangeActionBarPage()
+		refreshMainBar()
+		-- 登录后 2 秒一次性复查:只跑一次,到时自停;若页码又不是 1
+		-- 再置 1 并刷新。2 秒窗口之后不再碰页码。
+		local recheck = CreateFrame("Frame")
+		local recheckElapsed = 0
+		recheck:SetScript("OnUpdate", function()
+			recheckElapsed = recheckElapsed + arg1
+			if ( recheckElapsed >= 2 ) then
+				recheck:SetScript("OnUpdate", nil)
+				recheck:Hide()
+				if ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
+					CURRENT_ACTIONBAR_PAGE = 1
+					ChangeActionBarPage()
+					refreshMainBar()
+				end
+			end
+		end)
+		recheck:Show()
 		DEFAULT_CHAT_FRAME:AddMessage(
 			"zBar written by "..ZBAR_AUTHOR.." Version: "..ZBAR_VERSION.." Loaded, type /zbar",0.0,1.0,0.0)
 		this:UnregisterAllEvents()

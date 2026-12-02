@@ -1,0 +1,11 @@
+## Interface: 11800
+## Title: SuperInspect
+## Notes: 观察增强：查看目标的装备、属性加成与荣誉数据并缓存，远离目标后也能查看；窗口可缩放、移动与重置；命令 /si、/superinspect。依赖：无；可选依赖：SuperInspect_UI。
+## Author: Chester, smurfy
+## Version: 1.192.sm11b
+## SavedVariables: SI_Save
+## OptionalDeps: SuperInspect_UI
+## Title-zhCN: SuperInspect 观察增强
+## Notes-zhCN: 观察增强：查看目标的装备、属性加成与荣誉数据并缓存，远离目标后也能查看；窗口可缩放、移动与重置；命令 /si、/superinspect。依赖：无；可选依赖：SuperInspect_UI。
+## X-Repple: 界面
+SuperInspect.xml
