@@ -5,7 +5,6 @@
 ## SavedVariables: BuffaloDB
 ## Dependencies: !Libs
 ## X-Repple: 界面
-## OptionalDependencies: !Libs
 ## X-Category: Buffs
 ## X-Embeds: !Libs, DewdropLib, Abacus
 ## X-Date: 10/18/2006

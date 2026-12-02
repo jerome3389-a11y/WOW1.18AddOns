@@ -5,7 +5,7 @@
 ## SavedVariables: MobInfoConfig, MobInfoDB, MobHealthDB, MobHealthPlayerDB, MI2_ItemNameTable, MI2_CharTable, MI2_ZoneTable
 ## Dependencies:
 ## OptionalDeps: myAddOns, MobHealth, MobHealth2, Informant, Auctioneer, RDbItems, pfUI, KC_Items, LootLink, ItemSync, Khaos
-## Authors: Skeeve & Dizzarian
+## Author: Skeeve & Dizzarian
 ## X-Repple: 辅助
 MobInfo2.xml
 MI2_Config.xml

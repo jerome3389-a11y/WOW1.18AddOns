@@ -7,7 +7,7 @@
 ## OptionalDeps: Khaos
 ## DefaultState: disabled
 ## X-Repple: 职业
-## Versions: 1.0.1
+## Version: 1.0.1
 ZubanLib.xml
 HunterBar_FeedButton.xml
 

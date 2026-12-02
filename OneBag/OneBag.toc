@@ -6,7 +6,6 @@
 ## SavedVariables: OneBagDB
 ## Dependencies: !Libs
 ## OptionalDeps: LootFilter, MrPlow
-## Id: $Id: OneBag.toc 13688 2006-10-12 04:15:03Z tekkub $
 ## X-Repple: 界面
 ## X-Category: Inventory
 ## X-Date: $Date: 2006-10-12 00:15:03 -0400 (Thu, 12 Oct 2006) $
