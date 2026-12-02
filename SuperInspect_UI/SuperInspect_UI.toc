@@ -2,6 +2,7 @@
 ## Title: SuperInspect_UI 观察界面
 ## Notes: SuperInspect 的观察界面：显示目标装备、属性加成、荣誉与怪物资料，缓存目标数据，远离目标也能查看；窗口可缩放、移动与重置。依赖：SuperInspect；可选依赖：MobInfo2。
 ## Author: Chester
+## Version: Muse
 ## SavedVariables: SI_BonusLineCache
 ## Dependencies: SuperInspect
 ## OptionalDeps: MobInfo2

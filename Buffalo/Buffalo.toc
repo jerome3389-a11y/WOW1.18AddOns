@@ -2,6 +2,7 @@
 ## Title: Buffalo 增益减益显示增强
 ## Notes: 自定义增益/减益显示：增益、减益与武器附魔分开排布，增益与减益按类型分组显示，可调位置、大小、持续时间与过滤规则，替代原版头像旁的图标。依赖：!Libs。
 ## Author: Nimbal
+## Version: Muse
 ## SavedVariables: BuffaloDB
 ## Dependencies: !Libs
 Buffalo-zhCN.lua

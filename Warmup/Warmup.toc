@@ -2,5 +2,6 @@
 ## Title: Warmup 插件负载监视
 ## Notes: 插件负载监视：记录每个插件的加载时间与内存占用，逐个列出耗时与内存，显示最慢、最大插件与事件统计，重载后也可查看上次耗时；命令 /wu、/warmup、/rlt。依赖：无。
 ## Author: Tekkub Stoutwrithe
+## Version: Muse
 ## SavedVariables: WarmupSV
 Warmup.xml

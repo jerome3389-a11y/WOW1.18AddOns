@@ -2,5 +2,6 @@
 ## Title: SimpleWhisper 密语助手
 ## Notes: 密语助手：/w 或 /whisper 快速密语，密语记录盒子按联系人分类保存并显示未读数，支持多联系人切换查看历史密语记录，/swreset 重置盒子位置。依赖：无。
 ## Author: 吊儿啷当
+## Version: Muse
 ## SavedVariablesPerCharacter: SimpleWhisper_Box, SimpleWhisper_Unread
 SimpleWhisper.lua

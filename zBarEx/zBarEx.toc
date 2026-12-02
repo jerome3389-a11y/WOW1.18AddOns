@@ -2,6 +2,7 @@
 ## Title: zBarEx 炽火动作条增强选项
 ## Notes: zBar 扩展：把原版主动作条纳入 zBar 控制，与其他动作条统一排列、隐藏与透明度设置，让原版动作条也能用 zBar 布局，无需再单独调整原版动作条。依赖：zBar。
 ## Author: Zero Fire
+## Version: Muse
 ## Dependencies: zBar
 zMainBar.lua
 

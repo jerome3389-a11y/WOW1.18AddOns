@@ -2,6 +2,7 @@
 ## Title: S_Fish 钓鱼助手
 ## Notes: 钓鱼助手：装备鱼竿后右键快速抛竿，抛竿后双击右键快速收竿，全程不用点技能栏，自动找到钓鱼技能，钓鱼时自动把音乐关小。依赖：无。
 ## Author: Sutorix-Windrunner，1.12 modify by 狗血编剧男
+## Version: Muse
 ## SavedVariablesPerCharacter: S_Fish_Player
 S_Fish.lua
 

@@ -2,6 +2,7 @@
 ## Title: LootFilter 拾取过滤
 ## Notes: 自动拾取过滤：自动开蚌壳、自动确认拾取绑定、按黑名单自动销毁垃圾；宏里调 LoTF() 立即清理一次背包；命令 /lf。依赖：无；可选依赖：Informant、LootLink、SellValue、PackRat。
 ## Author: 家雀、狗血编剧男、冰メ雨
+## Version: Muse
 ## SavedVariablesPerCharacter: EzTCONFIG, DQB, LotFilter_Options
 ## OptionalDeps: Informant, LootLink, SellValue, PackRat
 LootFilter.xml

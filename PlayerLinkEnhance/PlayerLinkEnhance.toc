@@ -2,5 +2,6 @@
 ## Title: PlayerLinkEnhance 目标右键菜单增强
 ## Notes: 增强右键菜单：好友、队伍、玩家菜单按场景显示对应选项，可密语、邀请、观察、交易、跟随、决斗、获取名字、公会邀请、一键解散和批量提升助理；自己右键还有转为团队等选项。依赖：无；可选依赖：!Libs。
 ## Author: hdll、最爱
+## Version: Muse
 ## OptionalDeps: !Libs
 PlayerLinkEnhance.xml

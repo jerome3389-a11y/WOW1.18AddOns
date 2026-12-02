@@ -2,14 +2,15 @@
 ## Title: NotGrid 团队血条框架
 ## Notes: 团队/小队血条框架：40人团队、小队与宠物框，血量/能量条、治疗预估、8个增益/减益图标、低蓝与仇恨报警、距离淡出。命令 /notgrid。依赖：!Libs；可选依赖：Clique、LazySpell。
 ## Author: Muse
+## Version: Muse
 ## SavedVariablesPerCharacter: NotGridOptions
 ## Dependencies: !Libs
 ## OptionalDeps: Clique, LazySpell
 ## DefaultState: disabled
-localization.lua
-core.lua
-frames.lua
-mapsizes.lua
-proximity.lua
-options.lua
+localization.lua
+core.lua
+frames.lua
+mapsizes.lua
+proximity.lua
+options.lua
 menus.lua

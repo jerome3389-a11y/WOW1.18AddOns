@@ -2,6 +2,7 @@
 ## Title: MCP 插件管理器
 ## Notes: 登录人物后在游戏内管理插件：启用、停用、搜索、重载，不用退到选人界面；命令 /mcp，/mcp reload 重载界面。依赖：无。
 ## Author: Marc aka Saien on Hyjal (Modified by Kanshenmekan@Nostalrius PVP)
+## Version: Muse
 ## SavedVariables: MCP_Config
 localization.lua
 MCP.xml
