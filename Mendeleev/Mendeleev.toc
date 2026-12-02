@@ -5,7 +5,6 @@
 ## Version: 1.1
 ## SavedVariables: MendeleevDB
 ## OptionalDeps: !!!Libs, Ace2, Babble-2.2, PeriodicTable, KC_Items, !Libs
-## DefaultState: enabled
 ## X-Repple: 界面
 ## X-Category: Inventory
 MendeleevGlobals.lua

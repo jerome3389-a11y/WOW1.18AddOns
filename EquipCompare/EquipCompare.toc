@@ -5,7 +5,6 @@
 ## Version: 2.9.8
 ## SavedVariables: EquipCompare_Enabled, EquipCompare_ControlMode, EquipCompare_UseCV, EquipCompare_AltMode, EquipCompare_Shiftup
 ## OptionalDeps: Khaos, Cosmos, Satellite, Sky, CharactersViewer, LootLink
-## LoadOnDemand: 0
 localization.lua
 localization.cn.lua
 localization.post.lua

@@ -4,7 +4,6 @@
 ## Author: Dargen (Guild: Eternal Keggers, Server: Norgannon)
 ## Version: 1.44
 ## SavedVariables: EkBomb_Status, EkBomb_Opacity, EkBomb_BombsConfig, EkBomb_FlashWindow, EkBomb_Sound, EkBomb_Background, EkBomb_Scale, EkBomb_Color, EkBomb_ShowTimer
-## DefaultState: enabled
 ## X-Repple: 战斗
 EkBomb.xml
 

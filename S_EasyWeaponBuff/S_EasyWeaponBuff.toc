@@ -3,7 +3,6 @@
 ## Notes: 按住 Ctrl 点背包里的毒药、磨刀石、平衡石、巫师之油、法力之油和钓鱼物品，快速给武器上 Buff，全职业都能用；左键主手，右键副手。无 !Libs 时 hooksecurefunc 不存在，插件不工作。依赖：无；可选依赖：!Libs。
 ## Author: 1.12 modify by 狗血编剧男
 ## Version: 0.5
-## LoadOnDemand: 0
 ## DefaultState: disabled
 ## X-Repple: 职业
 S_EasyWeaponBuff.lua

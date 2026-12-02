@@ -7,7 +7,6 @@
 ## SavedVariablesPerCharacter: AtlasQuest_CharData
 ## Dependencies: Atlas
 ## OptionalDeps: AlphaMap, myAddOns, AtlasLoot
-## LoadOnDemand: 0
 ## Updated by: Shahopriest
 ## CLI by:
 ## X-eMail: m4r3lk4@gmail.com
