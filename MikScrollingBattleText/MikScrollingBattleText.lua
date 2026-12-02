@@ -1749,13 +1749,19 @@ end
 
 function MikSBT.FindItemIcon(item)
 	if ( not item ) then return; end
+	-- Fast path: direct name lookup; texture is the 9th GetItemInfo return in 1.12.
+	-- Uses the original name (case preserved) before the strlower below.
+	local _, _, _, _, _, _, _, _, fastTexture = GetItemInfo(item)
+	if fastTexture then
+		return fastTexture
+	end
 	item = string.lower(item);
 	local link;
 	for i = 1,23 do
 		link = GetInventoryItemLink("player",i);
 		if ( link ) then
 			if ( item == string.lower(ItemLinkToName(link)) )then
-				return i, nil, GetInventoryItemTexture('player', i), GetInventoryItemCount('player', i);
+				return GetInventoryItemTexture('player', i), nil, i, GetInventoryItemCount('player', i);
 			end
 		end
 	end

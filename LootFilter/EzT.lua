@@ -486,18 +486,6 @@ function IsClam(link)
 	end
 	return false
 end
-		
-function CanClam(bag, slot)
-	EzTGTP_GameTooltip:SetBagItem(bag, slot)
-	local text2 = EzTGTP_GameTooltipTextLeft2:GetText()
-	if (text2 and text2 == ITEM_OPENABLE) then
-		return true
-	else
-		return false
-	end
-end
-
-
 
 
 local function EzTOnEvent()
@@ -589,7 +577,7 @@ local function EzTOnEvent()
 				for bag = firstBag, lastBag do
 					for slot = 1, GetContainerNumSlots(bag) do
 						local link = GetContainerItemLink(bag, slot)
-						if (link and IsClam(link) and CanClam(bag, slot)) then
+						if (link and IsClam(link)) then
 							UseContainerItem(bag, slot)
 						end
 					end

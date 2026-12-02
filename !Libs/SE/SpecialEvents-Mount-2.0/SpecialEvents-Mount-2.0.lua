@@ -77,6 +77,18 @@ end
 
 function lib:PLAYER_AURAS_CHANGED()
 	local mounted = false
+	-- Fast path (OR-guard only): SuperWoW IsMounted() (2.0+) answers
+	-- directly, so the texture scan below can be skipped. When it is
+	-- false or the API is absent, the scan runs unchanged -- Mount_List
+	-- also holds druid forms, Shadowform, Ghost Wolf and other
+	-- non-mount states, which IsMounted() reports false for.
+	-- UnitIsMounted("player") is guarded the same way: Automatonex
+	-- CancelTiger already calls it, so both spellings are covered.
+	if (type(IsMounted) == "function" and IsMounted())
+		or (type(UnitIsMounted) == "function" and UnitIsMounted("player")) then
+		self.vars.mounted = true
+		return
+	end
 	for i = 0, 31, 1 do
 		local Mount_Texture = GetPlayerBuffTexture(i)
 		if Mount_Texture then

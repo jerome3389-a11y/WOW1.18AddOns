@@ -976,8 +976,7 @@ function PallyPower_ScanRaid()
 
                     local j = 1
                     while UnitBuff(petId, j, true) do
-                        local buffIcon, _ = UnitBuff(petId, j, true)
-                        local txtID = PallyPower_GetBuffTextureID(buffIcon)
+                        local txtID = PallyPower_GetBuffBlessingID(petId, j)
                         if txtID > 5 then
                             txtID = txtID - 6
                         end
@@ -996,8 +995,7 @@ function PallyPower_ScanRaid()
 
             local j = 1
             while UnitBuff(unit, j, true) do
-                local buffIcon, _ = UnitBuff(unit, j, true)
-                local txtID = PallyPower_GetBuffTextureID(buffIcon)
+                local txtID = PallyPower_GetBuffBlessingID(unit, j)
                 if txtID > 5 then
                     txtID = txtID - 6
                 end
@@ -1026,6 +1024,27 @@ function PallyPower_GetClassID(class)
         end
     end
     return -1
+end
+
+-- SuperWoW 快路: UnitBuff 第 3 返回为光环 spellID, SpellInfo 读名后用
+-- PallyPower_BlessingSpellSearch 匹配祝福名, 大小祝福由名字区分, 不再依赖贴图。
+-- 无 SuperWoW / 无 spellID / 读名失败 / 非祝福光环时回退贴图表 (BuffIcon 表保留)。
+function PallyPower_GetBuffBlessingID(unit, index)
+    local buffIcon, _, spellID = UnitBuff(unit, index, true)
+    if SpellInfo and spellID then
+        local buffName = SpellInfo(spellID)
+        if buffName then
+            local _, _, bless = string.find(buffName, PallyPower_BlessingSpellSearch)
+            if bless then
+                for id, name in PallyPower_BlessingID do
+                    if name == bless then
+                        return id
+                    end
+                end
+            end
+        end
+    end
+    return PallyPower_GetBuffTextureID(buffIcon)
 end
 
 function PallyPower_GetBuffTextureID(text)

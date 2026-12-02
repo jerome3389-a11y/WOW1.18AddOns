@@ -50,7 +50,9 @@ function M.container_item(bag, slot)
         local texture, count, locked, quality, readable, lootable = GetContainerItemInfo(bag, slot) -- quality not working?
         local tooltip, tooltip_money = tooltip('bag', bag, slot)
         local max_charges = max_item_charges(item_id)
-        local charges = max_charges and item_charges(tooltip)
+        -- SuperWoW å¿«è·¯: GetContainerItemInfo å¯¹åè½ç©åä»¥è´æ°è¿åå½ååè½,
+        -- count < 0 æ¬èº«å³ SuperWoW å­å¨çèªè¯; å¦ååæ ·èµ°æç¤ºæ¡è§£æã
+        local charges = max_charges and (count < 0 and -count or item_charges(tooltip))
         local aux_quantity = charges or count
         return T.map(
             'item_id', item_id,

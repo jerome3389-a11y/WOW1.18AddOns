@@ -170,7 +170,11 @@ function LockPort_NameListButton_OnClick(button)
 	local message = ""
 	local base_message, whisper_message, base_whisper_message, whisper_eviltwin_message, zone_message, subzone_message
 
-	local _, _, _, _, count = FindItemInfo(SoulShard)
+	local count = GetItemCount(6265)
+	if count == nil then
+		local _, _, _, _, c = FindItemInfo(SoulShard)
+		count = c
+	end
 	count = count or 0
 	local eviltwin_debuff = "Spell_Shadow_Charm"
 	local has_eviltwin = false
@@ -317,7 +321,8 @@ function LockPort_UpdateList()
 		--团队列表
 		if (raidnum > 0) then
 			for raidmember = 1, raidnum do
-				local rName, rRank, rSubgroup, rLevel, rClass = GetRaidRosterInfo(raidmember)
+				local rName, rRank, rSubgroup, rLevel = GetRaidRosterInfo(raidmember)
+				local _, rClass = UnitClass("raid" .. raidmember)
 				--check raid data for LockPort data
 				for i, v in ipairs(LockPortDB) do
 					--if player is found fill BrowseDB
@@ -326,7 +331,7 @@ function LockPort_UpdateList()
 						entry.rName = rName
 						entry.rClass = rClass
 						entry.rIndex = i
-						if rClass == "Warlock" or rClass == "术士" or  rName == "Bennylava" then--20240623
+						if rClass == "WARLOCK" or rName == "Bennylava" then--20240623
 							entry.rVIP = true
 						else
 							entry.rVIP = false
@@ -371,7 +376,8 @@ function LockPort_UpdateList()
 		for i = 1, 10 do
 			if LockPort_BrowseDB[i] then
 				getglobal("LockPort_NameList" .. i .. "TextName"):SetText(LockPort_BrowseDB[i].rName)
-				local class = Classtoen[LockPort_BrowseDB[i].rClass] --20240623
+				local class = LockPort_BrowseDB[i].rClass
+				if class and not RAID_CLASS_COLORS[class] then class = Classtoen[class] end --20240623
 				local r,g,b = ACE_BC:GetColor(class)--20240623
 				getglobal("LockPort_NameList" .. i .. "TextName"):SetTextColor(r,g,b, 1)
 				getglobal("LockPort_NameList" .. i):Show()

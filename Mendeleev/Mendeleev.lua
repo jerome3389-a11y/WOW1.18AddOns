@@ -36,6 +36,13 @@ function Mendeleev:FindItemID(name)
 	if not name then return end
 	if self.linkcache[name] then return self.linkcache[name] end
 
+	-- Fast path: direct name lookup; falls through to the ID scan when uncached.
+	local _, link = GetItemInfo(name)
+	if link then
+		self.linkcache[name] = link
+		return link
+	end
+
 	local i, max = 1, 50000
 
 	repeat

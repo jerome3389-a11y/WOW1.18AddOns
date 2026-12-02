@@ -167,6 +167,16 @@ end
 -- Find the itemID for each item in the database
 -----------------------------------------------------------------------------
 function MI2_drFindItemID(index)
+	-- Fast path: direct name lookup via the game client cache.
+	-- Returns the numeric ID (as the table scans do); falls through when uncached.
+	local _, itemLink = GetItemInfo(index)
+	if itemLink then
+		local _, _, itemCode = string.find(itemLink, "item:(%d+)")
+		if itemCode then
+			return tonumber(itemCode), itemLink
+		end
+	end
+
 	-- Find item code from ItemSync
 	if ISyncDB_Names then
 		for ISItemID, ISItemName in pairs(ISyncDB_Names) do

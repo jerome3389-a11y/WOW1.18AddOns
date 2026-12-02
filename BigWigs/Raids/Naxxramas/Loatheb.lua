@@ -454,10 +454,13 @@ function module:CheckDebuff()
 
 		for i=0, 15 do
 			local id = GetPlayerBuff(i,"HARMFUL")
-			tooltip:SetOwner(UIParent, "ANCHOR_NONE");
-			tooltip:SetPlayerBuff(id);
-			buffName = textleft1:GetText();
-			tooltip:Hide();
+			buffName = GetPlayerBuffName(id)
+			if not buffName then
+				tooltip:SetOwner(UIParent, "ANCHOR_NONE");
+				tooltip:SetPlayerBuff(id);
+				buffName = textleft1:GetText();
+				tooltip:Hide();
+			end
 			if ( buffName and strfind(strlower(buffName), debuff )) then
 				local timeleft = GetPlayerBuffTimeLeft(id)
 				if timeleft < timer.getNextSpore then
@@ -466,7 +469,9 @@ function module:CheckDebuff()
 					self:TriggerEvent("BigWigs_HideWarningSign", icon.sieni)
 				end
 			elseif ( buffName==nil ) then
-				break;
+				if id < 0 then
+					break;
+				end
 			end
 		end
 	end

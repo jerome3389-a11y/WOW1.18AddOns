@@ -49,8 +49,12 @@ function BigWigsLoD:OnEnable()
 
 	self:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 	self:RegisterEvent("CHAT_MSG_SYSTEM")
+	self:RegisterEvent("RAID_ROSTER_UPDATE")
 	self:RegisterEvent("BigWigs_JoinedGroup")
 	self:RegisterEvent("BigWigs_LeftGroup")
+
+	-- Track current raid state so RAID_ROSTER_UPDATE only fires on flips
+	self.inRaid = GetNumRaidMembers() > 0
 
 	if AceLibrary("AceEvent-2.0"):IsFullyInitialized() then
 		self:ZONE_CHANGED_NEW_AREA()
@@ -111,6 +115,18 @@ function BigWigsLoD:CHAT_MSG_SYSTEM( msg )
 		self:TriggerEvent("BigWigs_LeftGroup")
 	elseif string.find(msg, ERR_RAID_YOU_JOINED) then
 		self:TriggerEvent("BigWigs_JoinedGroup")
+	end
+end
+
+function BigWigsLoD:RAID_ROSTER_UPDATE()
+	local inRaid = GetNumRaidMembers() > 0
+	if inRaid ~= self.inRaid then
+		self.inRaid = inRaid
+		if inRaid then
+			self:TriggerEvent("BigWigs_JoinedGroup")
+		else
+			self:TriggerEvent("BigWigs_LeftGroup")
+		end
 	end
 end
 

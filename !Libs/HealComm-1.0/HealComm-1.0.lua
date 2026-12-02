@@ -1556,14 +1556,24 @@ function HealComm:UNIT_AURA()
 	if self.Hots[name] and (self.Hots[name]["Regr"] or self.Hots[name]["Reju"] or self.Hots[name]["Renew"]) then
 		local regr,reju,renew
 		for i=1,32 do
-			if not UnitBuff(arg1,i) then
+			local buffTexture, _, buffSpellID = UnitBuff(arg1,i)
+			if not buffTexture then
 				break
 			end
-			healcommTip:ClearLines()
-			healcommTip:SetUnitBuff(arg1,i)
-			regr = regr or healcommTipTextLeft1:GetText() == L["Regrowth"]
-			reju = reju or healcommTipTextLeft1:GetText() == L["Rejuvenation"]
-			renew = renew or healcommTipTextLeft1:GetText() == L["Renew"]
+			-- Fast path (SuperWoW, same pattern as GetBuffSpellPower
+			-- above): name straight from the spell ID, no tooltip work.
+			local buffName
+			if buffSpellID and SpellInfo then
+				buffName = SpellInfo(buffSpellID)
+			end
+			if not buffName then
+				healcommTip:ClearLines()
+				healcommTip:SetUnitBuff(arg1,i)
+				buffName = healcommTipTextLeft1:GetText()
+			end
+			regr = regr or buffName == L["Regrowth"]
+			reju = reju or buffName == L["Rejuvenation"]
+			renew = renew or buffName == L["Renew"]
 		end
 		if not regr then
 			self.Hots[name]["Regr"] = nil

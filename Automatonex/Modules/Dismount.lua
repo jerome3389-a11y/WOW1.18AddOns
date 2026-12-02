@@ -99,6 +99,14 @@ scanner:SetOwner(UIParent, "ANCHOR_NONE")
 
 -- 核心下马逻辑
 local function SmartDismount(msg)
+    -- 未上马且无形态时不可能需要下马，免扫 32 槽；IsMounted 是
+    -- SuperWoW 2.0+ 的全局函数，缺失时守卫不触发，走原流程。
+    if IsMounted and not IsMounted() then
+        local form = GetShapeshiftForm()
+        if not form or form == 0 then
+            return
+        end
+    end
     -- 用游戏 API 读当前形态图标（覆盖全部形态，含枭兽/生命之树）
     local formTexture = nil
     local form = GetShapeshiftForm()

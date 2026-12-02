@@ -69,6 +69,7 @@ function AQ_OnLoad()
 	this:RegisterEvent("VARIABLES_LOADED")
 	this:RegisterEvent("CHAT_MSG_SYSTEM") -- ERR_QUEST_COMPLETE_S = "%s completed."
 	this:RegisterEvent("CHAT_MSG_ADDON")
+	this:RegisterEvent("QUEST_LOG_UPDATE")
 	this:SetFrameLevel(this:GetParent():GetFrameLevel() - 1)
 	AtlasQuestFrameStoryButton:SetText(L["Story"])
 	AtlasQuestFrameOptionsButton:SetText(L["Options"])
@@ -145,6 +146,8 @@ function AtlasQuest_OnEvent()
 			end
 		end
 		AtlasQuest_UpdateButtons()
+	elseif ( event == "QUEST_LOG_UPDATE" ) then
+		AtlasQuest_CheckCompletedQuests()
 	end
 end
 
@@ -231,6 +234,42 @@ function AtlasQuest_UpdateButtons()
 		end
 	end
 end
+end
+
+-- QUEST_LOG_UPDATE（任务目标完成即触发）：按任务日志 isComplete 标记完成。
+-- 与聊天处理器同样是"按标题标记完成"，幂等；聊天处理器保留作回退。
+-- 标题比对沿用 AtlasQuest_HasQuest 的前缀剥离（数据标题可能带前缀）。
+function AtlasQuest_CheckCompletedQuests()
+	if ( not AtlasQuest_CharData ) then
+		return
+	end
+	local marked = false
+	for i = 1, GetNumQuestLogEntries() do
+		local questLogTitle, _, _, isHeader, _, isComplete = GetQuestLogTitle(i)
+		if ( questLogTitle and not isHeader and isComplete ) then
+			for k, v in pairs(AtlasQuest.data) do
+				for k2, v2 in pairs(AtlasQuest.data[k]) do
+					if ( k2 == PlayerFaction and AtlasQuest.data[k][k2] ) then
+						for j = 1, getn(AtlasQuest.data[k][k2]) do
+							local dataTitle = AtlasQuest.data[k][k2][j].title
+							if ( dataTitle ) then
+								local cleanTitle = gsub(dataTitle, "^[%(%)T*W*%d%.]+ ", "")
+								if ( dataTitle == questLogTitle or cleanTitle == questLogTitle ) then
+									if ( AtlasQuest_CharData[k] and AtlasQuest_CharData[k][k2] and not AtlasQuest_CharData[k][k2][j] ) then
+										AtlasQuest_CharData[k][k2][j] = true
+										marked = true
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	if ( marked ) then
+		AtlasQuest_UpdateButtons()
+	end
 end
 
 function AtlasQuest_HasQuest(questName)

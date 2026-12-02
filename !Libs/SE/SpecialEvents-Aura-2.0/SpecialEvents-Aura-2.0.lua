@@ -285,14 +285,24 @@ function lib:AuraScan(targ)
 	else
 		for i=1,maxbuffs do
 			local txt
-			local texture, apps = UnitBuff (t, i)
+			local texture, _, spellID = UnitBuff(t, i)
 			if texture then
-				if not buffTextureCache[texture] then
-					gratuity:SetUnitBuff(t,i)
-					txt = gratuity:GetLine(1)
-					buffTextureCache[texture] = txt
-				else
-					txt = buffTextureCache[texture]
+				-- SuperWoW fast path (same as the player branch above):
+				-- name straight from the spell ID, no tooltip work.
+				if SpellInfo and spellID then
+					txt = SpellInfo(spellID)
+					if txt and not buffTextureCache[texture] then
+						buffTextureCache[texture] = txt
+					end
+				end
+				if not txt then
+					if not buffTextureCache[texture] then
+						gratuity:SetUnitBuff(t,i)
+						txt = gratuity:GetLine(1)
+						buffTextureCache[texture] = txt
+					else
+						txt = buffTextureCache[texture]
+					end
 				end
 				if txt then newb[txt] = i end
 			end
@@ -300,14 +310,24 @@ function lib:AuraScan(targ)
 		
 		for i=1,maxdebuffs do
 			local txt
-			local texture, apps, dbtype = UnitDebuff (t, i)
+			local texture, apps, dbtype, spellID = UnitDebuff(t, i)
 			if texture then
-				if not debuffTextureCache[texture] then
-					gratuity:SetUnitDebuff(t,i)
-					txt = gratuity:GetLine(1)
-					debuffTextureCache[texture] = txt
-				else
-					txt = debuffTextureCache[texture]
+				-- SuperWoW fast path (same as the player branch above):
+				-- name straight from the spell ID, no tooltip work.
+				if SpellInfo and spellID then
+					txt = SpellInfo(spellID)
+					if txt and not debuffTextureCache[texture] then
+						debuffTextureCache[texture] = txt
+					end
+				end
+				if not txt then
+					if not debuffTextureCache[texture] then
+						gratuity:SetUnitDebuff(t,i)
+						txt = gratuity:GetLine(1)
+						debuffTextureCache[texture] = txt
+					else
+						txt = debuffTextureCache[texture]
+					end
 				end
 				if txt then
 					local txtindex = txt .. texture
@@ -544,7 +564,10 @@ end
 -- applications count (>= 1; 1 for a single application). true only when the
 -- count is unavailable (weapon-enchant scan). nil when absent, false when
 -- a weapon-enchant scan finds nothing. A number is truthy, so `if
--- IsBuffActive(...) then` keeps working.
+-- IsBuffActive(...) then` keeps working. A numeric buffname is resolved
+-- once to a name (SpellInfo, else nampower GetSpellNameAndRankForId) for
+-- the slots the ID lookup cannot cover: a slot with no spellID, or no
+-- SuperWoW at all; the exact-ID match still runs first.
 -- 确保兼容无 XML 定义时的隐藏 Tooltip（仅在武器附魔或无 SuperWoW 降级时使用）
 local scanTip = IsBuffActiveTooltip or CreateFrame("GameTooltip", "IsBuffActiveTooltip", nil, "GameTooltipTemplate")
 
@@ -570,6 +593,22 @@ function IsBuffActive(buffname, unit)
 	unit = unit or "player"
 	local lowerUnit = string.lower(unit)
 
+	-- Numeric buffname (spellID): resolve it once to a name for the
+	-- slots the ID lookup cannot cover -- a slot with no spellID, or no
+	-- SuperWoW at all (where string.find with a number can never match
+	-- a name). The exact-ID match below still runs first; the name is
+	-- only a fallback. Resolution failure keeps existing behaviour.
+	local matchName = buffname
+	if type(buffname) == "number" then
+		matchName = nil
+		if SpellInfo then
+			matchName = SpellInfo(buffname)
+		end
+		if not matchName and GetSpellNameAndRankForId then
+			matchName = GetSpellNameAndRankForId(buffname)
+		end
+	end
+
 	-- 1. Weapon enchant (mainhand/offhand): scan the weapon tooltip.
 	if lowerUnit == "mainhand" or lowerUnit == "offhand" then
 		local slotName = (lowerUnit == "mainhand") and "MainHandSlot" or "SecondaryHandSlot"
@@ -581,7 +620,7 @@ function IsBuffActive(buffname, unit)
 		for i = 1, scanTip:NumLines() do
 			local line = getglobal("IsBuffActiveTooltipTextLeft" .. i)
 			local text = line and line:GetText()
-			if text and string.find(text, buffname, 1, true) then
+			if text and string.find(text, matchName or buffname, 1, true) then
 				return true
 			end
 		end
@@ -609,9 +648,10 @@ function IsBuffActive(buffname, unit)
 						return apps or true, i
 					end
 				end
-			elseif not isNum then
-				-- UnitBuff 没给 spellID：按原版逐槽读提示框
-				if IsBuffActiveTooltipMatch(unit, i, buffname, false) then
+			elseif matchName then
+				-- UnitBuff 没给 spellID：按原版逐槽读提示框（数字名已在上方
+				-- 解析为名；解析失败则 matchName 为 nil，保持原有跳过）
+				if IsBuffActiveTooltipMatch(unit, i, matchName, false) then
 					return apps or true, i
 				end
 			end
@@ -635,9 +675,10 @@ function IsBuffActive(buffname, unit)
 						return apps or true, i
 					end
 				end
-			elseif not isNum then
-				-- UnitDebuff 没给 spellID：按原版逐槽读提示框
-				if IsBuffActiveTooltipMatch(unit, i, buffname, true) then
+			elseif matchName then
+				-- UnitDebuff 没给 spellID：按原版逐槽读提示框（数字名已在上方
+				-- 解析为名；解析失败则 matchName 为 nil，保持原有跳过）
+				if IsBuffActiveTooltipMatch(unit, i, matchName, true) then
 					return apps or true, i
 				end
 			end
@@ -655,7 +696,7 @@ function IsBuffActive(buffname, unit)
 		scanTip:ClearLines()
 		scanTip:SetUnitBuff(unit, i)
 		local text = IsBuffActiveTooltipTextLeft1 and IsBuffActiveTooltipTextLeft1:GetText()
-		if text and string.find(text, buffname, 1, true) then
+		if text and string.find(text, matchName or buffname, 1, true) then
 			return apps or true, i
 		end
 		i = i + 1
@@ -667,7 +708,7 @@ function IsBuffActive(buffname, unit)
 		scanTip:ClearLines()
 		scanTip:SetUnitDebuff(unit, i)
 		local text = IsBuffActiveTooltipTextLeft1 and IsBuffActiveTooltipTextLeft1:GetText()
-		if text and string.find(text, buffname, 1, true) then
+		if text and string.find(text, matchName or buffname, 1, true) then
 			return apps or true, i
 		end
 		i = i + 1

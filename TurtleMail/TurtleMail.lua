@@ -295,6 +295,20 @@ function TurtleMail.MAIL_SEND_SUCCESS()
   end
 end
 
+-- 主题匹配回退：中文客户端的拍卖行发件人不是英文名，按邮件主题判定
+-- （与 log.add 的 5 个 AUCTION_*_MAIL_SUBJECT 模式一致；名表保留，OR 关系，只增不减）
+local function is_auction_mail_subject( subject )
+  if not subject then return false end
+  local function matches( pattern )
+    return pattern and string.find( subject, string.gsub( pattern, "%%s", "" ) )
+  end
+  return matches( m.api.AUCTION_SOLD_MAIL_SUBJECT )
+    or matches( m.api.AUCTION_REMOVED_MAIL_SUBJECT )
+    or matches( m.api.AUCTION_EXPIRED_MAIL_SUBJECT )
+    or matches( m.api.AUCTION_WON_MAIL_SUBJECT )
+    or matches( m.api.AUCTION_OUTBID_MAIL_SUBJECT )
+end
+
 function TurtleMail.MAIL_INBOX_UPDATE()
   if m.inbox_opening then
     m.inbox_update = true
@@ -303,8 +317,8 @@ function TurtleMail.MAIL_INBOX_UPDATE()
   for i = 1, 7 do
     local index = (i + (m.api.InboxFrame.pageNum - 1) * 7)
     if index <= m.api.GetInboxNumItems() then
-      local _, _, sender, _, _, _, _, _, _, was_returned = m.api.GetInboxHeaderInfo( index )
-      if INBOX_AUCTIONHOUSES[ sender ] then
+      local _, _, sender, subject, _, _, _, _, _, was_returned = m.api.GetInboxHeaderInfo( index )
+      if INBOX_AUCTIONHOUSES[ sender ] or is_auction_mail_subject( subject ) then
         m.api[ "TurtleMailAuctionIcon" .. i ]:Show()
       else
         m.api[ "TurtleMailAuctionIcon" .. i ]:Hide()

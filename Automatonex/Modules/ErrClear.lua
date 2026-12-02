@@ -19,7 +19,6 @@ local errlist = {
     ERR_ABILITY_COOLDOWN,
     ERR_SPELL_COOLDOWN,
     ERR_POTION_COOLDOWN,
-    "你还不能那么做",
     ERR_OUT_OF_RAGE,
     SPELL_FAILED_MOVING,
     ERR_NOEMOTEWHILERUNNING,
@@ -42,6 +41,17 @@ local errlist = {
     ERR_BADATTACKPOS,
     ERR_OUT_OF_MANA,
 }
+-- SPELL_FAILED_CASTER_AURASTATE / SPELL_FAILED_TARGET_AURASTATE 即"你还不能那么做"
+--（ChatMOD/ErrorList.lua:49/:63）；全局串缺失时保留字面串作回退。
+if SPELL_FAILED_CASTER_AURASTATE then
+    table.insert(errlist, SPELL_FAILED_CASTER_AURASTATE)
+end
+if SPELL_FAILED_TARGET_AURASTATE then
+    table.insert(errlist, SPELL_FAILED_TARGET_AURASTATE)
+end
+if not SPELL_FAILED_CASTER_AURASTATE and not SPELL_FAILED_TARGET_AURASTATE then
+    table.insert(errlist, "你还不能那么做")
+end
 function Automaton_ErrClear:OnInitialize()
 	self.db = Automaton:AcquireDBNamespace("ErrClear")
 	Automaton:RegisterDefaults("ErrClear", "profile", {

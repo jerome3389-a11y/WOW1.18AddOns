@@ -457,6 +457,16 @@ function NotGrid:CastHandle(spell, unitid)
 		end
 		return
 	end
+	if SpellInfo and unitid and UnitExists(unitid) then
+		-- SuperWoW ç´æ½: CastSpellByName(spell, unit) ç´æ¥å¯¹åä½æ½æ³, ä¸æ¢ç®æ ã
+		-- SpellCanTarget() ä¿çå¨ç´æ½ä¹å (æ å¾æ½æ³æ¯æ¶å®åé¨æ å¨ä½)ã
+		NotGrid:SpellCanTarget()
+		CastSpellByName(spell, unitid)
+		if SpellIsTargeting() then
+			SpellStopTargeting()
+		end
+		return
+	end
 	local LastTarget = UnitName("target") --used as boolean before using targetlasttarget
 	ClearTarget()
 	CastSpellByName(spell)

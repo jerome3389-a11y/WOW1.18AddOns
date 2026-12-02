@@ -297,22 +297,17 @@ end
 --      Event Handlers      --
 ------------------------------
 
--- 自身 debuff 获得/消失改走 PLAYER_AURAS_CHANGED + UnitDebuff 名比对
---（目录 §11 最优解；玩家自身 debuff，UnitDebuff 完全覆盖获得与消失）。
+-- 自身 debuff 获得/消失改走 PLAYER_AURAS_CHANGED + IsBuffActive。
+-- UnitDebuff 第 1 返回是贴图路径，永不等于中文名，名比对恒为假；
+-- IsBuffActive（!Libs/SE SpecialEvents-Aura-2.0）按名/法术 ID 匹配，
+-- 无 SuperWoW 时回退提示框扫描；未加载时本函数不执行。
 -- 区域门控与按键逻辑不变。
 function Automaton_LegionShackles:PLAYER_AURAS_CHANGED()
     if not self.isInAllowedZone then
         return
     end
-    local found = false
-    for i = 1, 32 do
-        local name = UnitDebuff("player", i)
-        if not name then break end
-        if name == debuffName or name == debuffNameEN then
-            found = true
-            break
-        end
-    end
+    if not IsBuffActive then return end
+    local found = IsBuffActive(debuffName, "player") or IsBuffActive(debuffNameEN, "player")
     if found and not self.hasShackles then
         self.hasShackles = true
         self:DebugMessage("检测到军团镣铐效果，禁用移动按键")

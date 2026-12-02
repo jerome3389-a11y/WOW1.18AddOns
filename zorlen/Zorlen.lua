@@ -6492,6 +6492,9 @@ function Zorlen_PrintAuraCache()
 	Zorlen_debug(string.format("Last updated: %.2f seconds ago", GetTime() - (Zorlen_BuffCache.lastUpdate or 0)), 1)
 end
 
+-- Cache for GetSpellRecField probe result (nil = not probed yet)
+local Zorlen_SpellRecFieldOk = nil
+
 -- /run print(Zorlen_SpellCastTime("Holy Light"))
 -- /run print(Zorlen_SpellCastTime("Consecration"))
 -- /run print(Zorlen_SpellCastTime("Redemption"))
@@ -6506,9 +6509,18 @@ function Zorlen_SpellCastTime(SpellName, SpellRank)
 	end
 
 	-- Nampower：有施法时间的法术直接读毫秒（瞬发/引导法术 castTime 为 0，走提示框回退）
-	if GetSpellRecField then
-		local ok, ms = pcall(GetSpellRecField, SpellID, "castTime")
-		if ok and ms and ms > 0 then
+	-- Probe once on first call and cache the result; call directly afterwards
+	if Zorlen_SpellRecFieldOk == nil then
+		if GetSpellRecField then
+			local ok = pcall(GetSpellRecField, SpellID, "castTime")
+			Zorlen_SpellRecFieldOk = ok
+		else
+			Zorlen_SpellRecFieldOk = false
+		end
+	end
+	if Zorlen_SpellRecFieldOk then
+		local ms = GetSpellRecField(SpellID, "castTime")
+		if ms and ms > 0 then
 			return ms / 1000
 		end
 	end
