@@ -4,8 +4,6 @@
 ## Version: 2.1.15-babelchrome62
 ## OptionalDeps: AtlasLoot
 ## SavedVariables: ATSW_Characters, ATSW_Profession, ATSW_SelectedRecipe, ATSW_SortBy, ATSW_SearchString, ATSW_SubClassFilter, ATSW_InvSlotFilter, ATSW_ScrollOffset, ATSW_PreviousRecipes, ATSW_Tasks, ATSW_TimeCost, ATSW_NecessaryReagents, ATSW_ContractedCategories, ATSW_Amount, ATSW_Bags, ATSW_Bank, ATSW_Merchant, ATSW_Options, ATSW_CustomCategories, ATSW_CSOpenCategory, ATSW_CSSelected, ATSW_Attributes, ATSW_Debug
-## Title-zhTW: |CFF00CD00[商業]|R 擴展商業製作框體 |cffFFCC66(巴別美化版)
-## Notes-zhTW: 插件完善·巴别美化版：介面與操作優化；基於 AdvancedTradeSkillWindow 2。
 ## X-Repple: 商业
 ## X-ReleaseDate: $Date: 01/02/2026 $
 ## X-Email: shellyoung@protonmail.com

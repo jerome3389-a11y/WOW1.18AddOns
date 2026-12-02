@@ -5,6 +5,5 @@
 ## Version: 1.21
 ## SavedVariables: MI2BSave
 ## Dependencies: MobInfo2
-## Notes-ruRU: Позволяет вам просматривать множество данных с вашей базы данных MobInfo.
 ## X-Repple: 辅助
 MobInfo2_Browser.xml

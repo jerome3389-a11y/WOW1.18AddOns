@@ -5,11 +5,6 @@
 ## Version: 1.13.9
 ## SavedVariables: AtlasOptions
 ## OptionalDeps: Titan, myAddOns, EarthFeatureFrame
-## Notes-zhTW: 副本地圖集, 瀏覽各副本、戰場地圖以及飛行地圖
-## Notes-deDE: Instanzkarten-Browser.
-## Notes-frFR: Navigateur de cartes d'instances.
-## Notes-esES: Navegador de Mapas de Mazmorras.
-## Notes-ruRU: Обозреватель подземелий.
 ## X-Date: 22.01.2024
 ## X-Email: m4r3lk4@gmail.com
 ## X-Website: https://forum.turtle-wow.org/viewtopic.php?t=7958

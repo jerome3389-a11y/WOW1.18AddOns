@@ -8,10 +8,6 @@
 ## Dependencies: Atlas
 ## OptionalDeps: AlphaMap, myAddOns, AtlasLoot
 ## LoadOnDemand: 0
-## Notes-ruRU: Показывает задания в подземельях и рейдах.
-## Notes-deDE: Zeigt die Quests, die es f\195\188r die jeweiligen Instanzen gibt.
-## Notes-koKR: Shows the Quests for the instance.
-## Notes-esES: Muestra las Misiones para la instancia.
 ## Updated by: Shahopriest
 ## CLI by:
 ## X-eMail: m4r3lk4@gmail.com

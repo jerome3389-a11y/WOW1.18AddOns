@@ -4,7 +4,6 @@
 ## Author: Nahoom, Sunelegy, 德兔
 ## Version: 1.7
 ## SavedVariablesPerCharacter: ArchiTotem_TotemData, ArchiTotem_Options
-## Notes-ruRU: Все тотемы в 4 ячейках!
 ## X-Repple: 职业
 ## X-Credits: RoadBlock cleanup, Lichery - added localization, cleanup
 Locale\Localization.xml
