@@ -6,5 +6,7 @@
 ## SavedVariables: LockPortOptions lpupdateavailable
 ## Dependencies: !Libs
 ## DefaultState: disabled
+## Title-zhCN: |cffFF4500[职业]|r[|cff9482c9术士|r] LockPort召唤助手
+## Notes-zhCN: 术士召唤助手：队友在队伍、团队频道或密语里发关键字即可申请召唤，术士在列表里点一下就能拉人；命令 /lockport，改关键字用 /lockport key 关键字。依赖：!Libs。
 LockPort.xml
 LockPort_Settings.xml

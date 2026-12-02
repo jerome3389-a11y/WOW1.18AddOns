@@ -3,4 +3,6 @@
 ## Notes: 宏用判定函数：目标正在施法且在射程内、无遮挡时返回 true，否则返回 nil；示例 /script if GTCT(5) then CastSpellByName("盾击") end。依赖：无。
 ## Author: Custom
 ## Version: 2.1
+## Title-zhCN: GTCT 目标施法与打断条件判定
+## Notes-zhCN: 宏用判定函数：目标正在施法且在射程内、无遮挡时返回 true，否则返回 nil；示例 /script if GTCT(5) then CastSpellByName("盾击") end。依赖：无。
 GTCT.lua

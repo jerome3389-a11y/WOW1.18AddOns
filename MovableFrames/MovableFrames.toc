@@ -4,4 +4,6 @@
 ## Author: 吊儿啷当
 ## Version: 1.0
 ## SavedVariables: MovableFramesDB
+## Title-zhCN: |CFF33AAFF[辅助]|R|cffffffffMovableFrames 窗口拖动
+## Notes-zhCN: 让默认界面窗口可以拖动：人物、背包、技能书、天赋、任务日志、邮箱、银行、商人等，拖到顺手的位置，位置会自动保存；命令 /mf。依赖：无。
 MovableFrames.lua
