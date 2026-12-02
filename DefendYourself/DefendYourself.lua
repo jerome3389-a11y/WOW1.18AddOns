@@ -673,13 +673,12 @@ function DefendYourself_Attack()
 end
 
 function DYBattle()
+	-- 修复:原版在战斗中只清 once 不攻击,但 attack 成立要求 hate(进战斗才
+	-- 置位),两者永不同时成立,导致默认设置下永远不攻击。once 本身就是
+	-- 一次性触发,去掉战斗分支后,满足 Trip 条件即攻击当前目标。
 	if DYVar.once then
-		if DYVar.combat then
-			DYVar.once = nil;
-		else
-			AttackTarget();
-			DYVar.once = nil;
-		end
+		AttackTarget();
+		DYVar.once = nil;
 	end
 end
 

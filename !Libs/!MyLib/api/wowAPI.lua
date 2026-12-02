@@ -606,26 +606,24 @@ function EnableAutohide(frame, timeout)
 	end)
 end
 
--- 光环时间替换
+-- 光环时间替换：与 DebuffTimers 统一（roy 定）：<=60 秒显示秒，>60 秒只显示分钟（向下取整），不显示小时。
+-- 旧版三处错：61 秒向上取整成 2m、60 秒掉进 else 成 1h、3600 秒成 2h。f 参数（m:s 格式）保留，当前无调用者传 f。
 function SecondsToTimeAbbrev(time, f)
-	local h, m, s, text
+	local m, s, text
 	if time <= 0 then
 		text = ""
-	elseif time < 3600 and time > 60 then
-		h = floor(time / 3600)
-		m = (f ~= nil) and floor(mod(time, 3600) / 60) or floor(mod(time, 3600) / 60 + 1)
-		s = mod(time, 60)
-		text = (f ~= nil) and format("|cffffffff%d|r:|cffffffff%02d|r", m, s) or format("|cffffffff%d|rm", m)
-	elseif 1 < time and time < 60 then
-		m = floor(time / 60)
-		s = mod(time, 60)
-		text = m == 0 and format("|cffffffff%d|rs", s)
 	elseif time < 1 then
 		s = mod(time, 60)
 		text = format("|cffff0000%.1f|r", Round(s, 1))
 	else
-		h = floor(time / 3600 + 1)
-		text = format("|cffffffff%d|rh", h)
+		local sec = floor(time + 0.5)
+		if sec <= 60 then
+			text = format("|cffffffff%d|rs", sec)
+		else
+			m = floor(sec / 60)
+			s = mod(sec, 60)
+			text = (f ~= nil) and format("|cffffffff%d|r:|cffffffff%02d|r", m, s) or format("|cffffffff%d|rm", m)
+		end
 	end
 	return text
 end

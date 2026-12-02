@@ -204,6 +204,7 @@ MTSL_LOGIC_SKILL = {
     -- returns          Array       The skills
     ------------------------------------------------------------------------------------------------
     GetSkillForProfessionByItemId = function(self, item_id, profession_name)
+        if profession_name == nil then return nil end
         if skillIndexByItemId[profession_name] == nil then BuildSkillIndexes(profession_name) end
         return skillIndexByItemId[profession_name][item_id]
     end,
@@ -217,6 +218,7 @@ MTSL_LOGIC_SKILL = {
     -- returns          Skill       The skill
     ------------------------------------------------------------------------------------------------
     GetSkillForProfessionById = function(self, skill_id, profession_name)
+        if profession_name == nil then return nil end
         if skillIndexById[profession_name] == nil then BuildSkillIndexes(profession_name) end
         return skillIndexById[profession_name][skill_id]
     end,

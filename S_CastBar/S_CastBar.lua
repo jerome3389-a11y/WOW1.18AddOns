@@ -25,17 +25,6 @@ local Clique_Click_Frame = {
 	"NotGridContainer",
 }
 
--- 施法条外框：位置与拖动都挂在外框上，CastingBarFrame 只做内容显示，不再覆盖 SetPoint/ClearAllPoints
-local S_CastBar_Wrapper = CreateFrame("Frame", "S_CastBarWrapper", UIParent)
-S_CastBar_Wrapper:SetMovable(true)
-S_CastBar_Wrapper:EnableMouse(true)
-S_CastBar_Wrapper:RegisterForDrag("LeftButton")
-S_CastBar_Wrapper:SetScript("OnDragStart", function()
-	if not UnitAffectingCombat("player") then
-		this:StartMoving()
-	end
-end)
-S_CastBar_Wrapper:SetScript("OnDragStop", function() this:StopMovingOrSizing() end)
 
 --引导法术增加跳数（表里 4 条是核实过的值，优先用；表外的引导法术从 DBC 算）
 SpellToTicks = {
@@ -214,16 +203,23 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 	end
 		
 	if event == "VARIABLES_LOADED" then
-		--默认位置：外框定位置，施法条挂在外框中央；不再覆盖 SetPoint/ClearAllPoints
-		S_CastBar_Wrapper:SetFrameStrata(CastingBarFrame:GetFrameStrata())
-		S_CastBar_Wrapper:SetWidth(CastingBarFrame:GetWidth())
-		S_CastBar_Wrapper:SetHeight(CastingBarFrame:GetHeight())
-		S_CastBar_Wrapper:ClearAllPoints()
-		S_CastBar_Wrapper:SetPoint("BOTTOM", UIParent, "BOTTOM", 15, 140)
-		CastingBarFrame:SetParent(S_CastBar_Wrapper)
+		--默认位置：恢复原版直接拖动。外框方案（S_CastBar_Wrapper）实测拖不动：
+		-- CastingBarFrame 重设父框后鼠标事件落不到外框上。原版把拖动直接挂
+		-- 在 CastingBarFrame 上，并用空函数挡住暴雪重定位，实测可拖。
 		CastingBarFrame:ClearAllPoints()
-		CastingBarFrame:SetPoint("CENTER", S_CastBar_Wrapper, "CENTER")
-		CastingBarFrame:EnableMouse(false)
+		CastingBarFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", 15, 140)
+		CastingBarFrame.SetPoint = function() end
+		CastingBarFrame.ClearAllPoints = function() end
+		--可移动施法条
+		CastingBarFrame:RegisterForDrag("LeftButton")
+		CastingBarFrame:SetMovable(true)
+		CastingBarFrame:EnableMouse(true)
+		CastingBarFrame:SetScript("OnDragStart", function()
+			if not UnitAffectingCombat("player") then
+				this:StartMoving()
+			end
+		end)
+		CastingBarFrame:SetScript("OnDragStop", function() this:StopMovingOrSizing() end)
 	end
 
 	if CastingBarFrame.casting or CastingBarFrame.channeling then

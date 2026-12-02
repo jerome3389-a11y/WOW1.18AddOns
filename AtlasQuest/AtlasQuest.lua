@@ -101,10 +101,10 @@ local function AtlasQuest_BuildIndex()
 	end
 	for k, v in pairs(AtlasQuest.data) do
 		for k2, v2 in pairs(AtlasQuest.data[k]) do
-			if type(AtlasQuest.data[k][k2]) == "table" then
+			if type(k2) == "number" and type(AtlasQuest.data[k][k2]) == "table" then
 				for i = 1, getn(AtlasQuest.data[k][k2]) do
 					local q = AtlasQuest.data[k][k2][i]
-					if q then
+					if type(q) == "table" then
 						local pos = { dungeon = k, faction = k2, index = i }
 						addTitle(q.title, pos)
 						local clean = gsub(q.title or "", "^[%(%)T*W*%d%.]+ ", "")

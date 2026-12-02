@@ -243,8 +243,10 @@ function zBarFrame_OnEvent()
 		-- 的登录页。
 		-- 三重保障:(1)登录时无条件置 1;(2)置 1 后逐个刷新主条 12 个
 		-- 按钮,不依赖 ChangeActionBarPage 的函数体是否重算按钮;
-		-- (3)登录后 2 秒一次性复查,页码若又不是 1 再置 1 并刷新。
-		-- 复查帧到时自停,游玩中翻页、进出形态均不受干预。
+		-- (3)姿态系统加载后一次性再纠:UPDATE_SHAPESHIFT_FORMS 在 PEW
+		-- 之后才触发,暴雪按姿态重算页码会把错值 2 写回来,2 秒定时
+		-- 复查抓不住这个点;改成事件驱动,姿态第一次加载即纠一次,
+		-- 仅战斗姿态/无姿态时强制 1,防御/狂暴不碰。纠完即注销。
 		-- 逐个刷新主条 12 个按钮:1.12 的 ActionButton_Update 读 this
 		-- (它就是按钮的 OnShow 处理函数,调用时不带参数),把按钮当
 		-- 参数传进去会被忽略,反而按 this(zBarFrame)去刷新;所以轮流
@@ -262,23 +264,23 @@ function zBarFrame_OnEvent()
 		end
 		ChangeActionBarPage()
 		refreshMainBar()
-		-- 登录后 2 秒一次性复查:只跑一次,到时自停;若页码又不是 1
-		-- 再置 1 并刷新。2 秒窗口之后不再碰页码。
-		local recheck = CreateFrame("Frame")
-		local recheckElapsed = 0
-		recheck:SetScript("OnUpdate", function()
-			recheckElapsed = recheckElapsed + arg1
-			if ( recheckElapsed >= 2 ) then
-				recheck:SetScript("OnUpdate", nil)
-				recheck:Hide()
-				if ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
-					CURRENT_ACTIONBAR_PAGE = 1
-					ChangeActionBarPage()
-					refreshMainBar()
-				end
+		-- 姿态系统加载后一次性再纠:只跑一次,纠完即注销。UPDATE_SHAPESHIFT_FORMS
+		-- 在 PEW 之后触发,暴雪按姿态重算页码;若此时页码又不是 1 且当前是
+		-- 战斗姿态(1)/无姿态(0),再置 1 并刷新。防御(2)/狂暴(3)不碰。
+		local stanceFix = CreateFrame("Frame")
+		stanceFix:RegisterEvent("UPDATE_SHAPESHIFT_FORMS")
+		stanceFix:SetScript("OnEvent", function()
+			stanceFix:UnregisterAllEvents()
+			stanceFix:SetScript("OnEvent", nil)
+			stanceFix:Hide()
+			local form = GetShapeshiftForm()
+			if ( form == 0 or form == 1 ) and ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
+				CURRENT_ACTIONBAR_PAGE = 1
+				ChangeActionBarPage()
+				refreshMainBar()
 			end
 		end)
-		recheck:Show()
+		stanceFix:Show()
 		DEFAULT_CHAT_FRAME:AddMessage(
 			"zBar written by "..ZBAR_AUTHOR.." Version: "..ZBAR_VERSION.." Loaded, type /zbar",0.0,1.0,0.0)
 		this:UnregisterAllEvents()

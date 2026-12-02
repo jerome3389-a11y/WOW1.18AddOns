@@ -479,8 +479,17 @@ function TB_RefreshTargetAuras()
 		return
 	end
 
-	tb_hide_native_target_buffs()
-	tb_hide_native_target_debuffs()
+	-- 修复（2026-12-02）：不再隐藏原生 Buff/Debuff。TargetBuffs 自己的按钮组未正常出图标，
+	-- 且暴雪 TargetFrame_UpdateAuras 会反复 Show 回原生按钮，只剩 SetAlpha(0)（看不见但可点），
+	-- 造成首行 Buff 无图标可点、目标 Debuff 全无。先恢复原生显示（DebuffTimers 计时仍挂原生锚点），
+	-- 本插件按钮组隐藏、不重复显示；插件保留，显示逻辑暂停。
+	-- （return 须是块内最后一条语句，故包在 if 块里；删掉本块即恢复 TargetBuffs 自身显示。）
+	if true then
+		tb_restore_native_target_auras()
+		tb_hide_group("TargetAuraBuff")
+		tb_hide_group("TargetAuraDebuff")
+		return
+	end
 
 	-- 目标切换时清空跟踪（旧目标的计时对新目标无效）
 	local tid = tb_target_id()

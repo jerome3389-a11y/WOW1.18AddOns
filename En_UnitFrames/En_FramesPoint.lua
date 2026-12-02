@@ -18,7 +18,7 @@ function EUF_Frame_DefaultPoint()
 	TargetFrame:ClearAllPoints()
 	TargetFrame:SetPoint("LEFT", "PlayerFrame", "RIGHT", x + 130, 1)
 	TargetofTargetFrame:ClearAllPoints()
-	TargetofTargetFrame:SetPoint("TOPLEFT", "TargetFrame", "BOTTOM", x + 38, -2)
+	TargetofTargetFrame:SetPoint("TOPRIGHT", "TargetFrame", "BOTTOMRIGHT", -2, -2)
 end
 
 --移动框架,战斗状态禁止移动

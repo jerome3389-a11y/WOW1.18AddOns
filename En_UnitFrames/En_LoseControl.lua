@@ -168,6 +168,7 @@ local spellFound, En_LoseControl_DebuffTexture, En_Debuff_Duration
 --是否显示
 function En_LCPlayer_OnEvent()
 	spellFound = false
+	En_Debuff_Duration = nil
 	for i=1, 16 do
 		-- A5: DLL-first name (SuperWoW UnitDebuff returns the spellID;
 		-- SpellInfo gives the name with no tooltip read), tooltip fallback;
@@ -206,9 +207,10 @@ end
 
 --刷新DEBUFF时间
 En_DebuffCooldownText:SetScript("OnUpdate", function()
+	if not spellFound or not En_Debuff_Duration then return end
 	local En_LoseControl_Time = tonumber(GetPlayerBuffTimeLeft(En_Debuff_Duration))
 					
-	if spellFound and En_LoseControl_Time > 0 then
+	if En_LoseControl_Time and En_LoseControl_Time > 0 then
 		local r, g, b = WaringTime(math.floor(En_LoseControl_Time))
 		En_DebuffCooldownText.text:SetText(math.modf(En_LoseControl_Time + 1))
 		En_DebuffCooldownText.text:SetTextColor(r, g, b)
