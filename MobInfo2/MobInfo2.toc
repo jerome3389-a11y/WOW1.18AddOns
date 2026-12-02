@@ -1,15 +1,13 @@
 ## Interface: 11800
 ## Title: MobInfo2 怪物数据库
 ## Notes: 怪物数据库：鼠标悬停显示血量、法力、掉落、出现地点、抗性和免疫，目标框里也显示血量；提供 MI2_GetMobData("拉格纳罗斯", 60) 查怪物数据；命令 /mi2。依赖：无；可选依赖：myAddOns、MobHealth、MobHealth2、Informant、Auctioneer、RDbItems、pfUI、KC_Items、LootLink、ItemSync、Khaos。
+## Author: Skeeve & Dizzarian
 ## Version: 3.12
 ## SavedVariables: MobInfoConfig, MobInfoDB, MobHealthDB, MobHealthPlayerDB, MI2_ItemNameTable, MI2_CharTable, MI2_ZoneTable
 ## Dependencies:
 ## OptionalDeps: myAddOns, MobHealth, MobHealth2, Informant, Auctioneer, RDbItems, pfUI, KC_Items, LootLink, ItemSync, Khaos
-## Author: Skeeve & Dizzarian
-## X-Repple: 辅助
 MobInfo2.xml
 MI2_Config.xml
 
 
 
-## X-Turtle-Shell-Version: 1693798364

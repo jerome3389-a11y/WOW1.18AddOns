@@ -4,12 +4,7 @@
 ## Author: Cogwheel
 ## Version: 2.2
 ## Dependencies: !Libs
-## X-Repple: 商业
-## Url: http://cogwheel.wowinterface.com
-## eMail: mcogwheel@gmail.com
-## X-Category: Interface Enhancements
 localization.lua
 BuyEmAll.lua
 BuyEmAll.xml
 
-## X-Turtle-Shell-Version: 1693782609

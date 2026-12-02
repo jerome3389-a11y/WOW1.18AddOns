@@ -5,11 +5,6 @@
 ## Version: 1.13.9
 ## SavedVariables: AtlasOptions
 ## OptionalDeps: Titan, myAddOns, EarthFeatureFrame
-## X-Date: 22.01.2024
-## X-Email: m4r3lk4@gmail.com
-## X-Website: https://forum.turtle-wow.org/viewtopic.php?t=7958
-## X-Category: Map
-## X-OptionsFrame: AtlasOptionsFrame
 Libs\AceLibrary\AceLibrary.lua
 Libs\AceOO-2.0\AceOO-2.0.lua
 Libs\AceAddon-2.0\AceAddon-2.0.lua

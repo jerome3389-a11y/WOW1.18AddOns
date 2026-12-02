@@ -5,12 +5,6 @@
 ## Version: 2.0.$Revision: 13687 $
 ## SavedVariables: OneViewDB, OneViewButtonDB
 ## Dependencies: OneBag, !Libs
-## X-Repple: 界面
-## X-Date: $Date: 2006-10-12 00:13:04 -0400 (Thu, 12 Oct 2006) $
-## X-Category: Inventory
-## X-eMail: kaelten@gmail.com
-## X-Website: http://www.wowace.com
-## X-Embeds: OneStorage, TabletLib
 locals.lua
 OneView.xml
 OneView.lua

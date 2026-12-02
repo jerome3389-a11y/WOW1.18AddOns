@@ -4,7 +4,5 @@
 ## Author: prozhong, 1.12 modify by 狗血编剧男
 ## Version: 1.00
 ## Dependencies: !Libs
-## X-Repple: 辅助
 S_ActionCount.lua
 
-## X-Turtle-Shell-Version: 1693801185

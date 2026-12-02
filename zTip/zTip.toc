@@ -5,4 +5,3 @@
 ## Version: 1.19
 zTip.lua
 
-## X-Turtle-Shell-Version: 1693798104

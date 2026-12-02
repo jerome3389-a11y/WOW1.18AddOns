@@ -5,8 +5,6 @@
 ## Version: 1.2.0
 ## SavedVariables:
 ## OptionalDeps:
-## X-Repple: 辅助
 XGuild.lua
 
 
-## X-Turtle-Shell-Version: 1693816480

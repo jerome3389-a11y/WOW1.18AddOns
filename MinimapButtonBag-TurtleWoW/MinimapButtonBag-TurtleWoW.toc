@@ -4,8 +4,6 @@
 ## Author: Tunhadil, LaYt (+McPewPew)
 ## Version: 0.508
 ## SavedVariablesPerCharacter: MBB_Exclude, MBB_Options
-## X-Website: https://github.com/McPewPew/MinimapButtonBag-TurtleWoW
-## X-Date: 2021-02-21
 localization-zhCN.lua
 # localization-enGB.lua
 MBB.xml

@@ -4,15 +4,9 @@
 ## Author: Nimbal
 ## SavedVariables: BuffaloDB
 ## Dependencies: !Libs
-## X-Repple: 界面
-## X-Category: Buffs
-## X-Embeds: !Libs, DewdropLib, Abacus
-## X-Date: 10/18/2006
-## X-eMail: nimbal@audacia-gilde.de
 Buffalo-zhCN.lua
 Buffalo.xml
 BuffaloOptions.lua
 BuffaloDefaults.lua
 Buffalo.lua
 
-## X-Turtle-Shell-Version: 1693782388

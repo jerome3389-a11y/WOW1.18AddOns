@@ -3,7 +3,6 @@
 ## Notes: SuperWoWhook.dll 的配套插件：提供法术链接、物品提示与动作条点击等函数，示例：SuperAPI.GetSpellLink(133)，需配合 SuperWoWhook.dll 使用。依赖：无。
 ## Author: balake
 ## SavedVariablesPerCharacter: SuperAPIDB SuperAPIOptionsDB
-## X-Embeds: Ace2, FuBarPlugin-2.0, CompostLib, DewDropLib, TabletLib
 libs\AceLibrary\AceLibrary.lua
 
 libs\AceOO-2.0\AceOO-2.0.lua

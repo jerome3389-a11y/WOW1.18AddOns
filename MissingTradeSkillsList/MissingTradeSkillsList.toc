@@ -3,9 +3,8 @@
 ## Notes: 显示本专业还缺哪些配方和技能，以及在哪学、哪买、哪个怪掉、什么声望换；多个角色的数据分开记录查看；命令 /mtsl。依赖：无；可选依赖：TomTom。
 ## Author: Thumbkin
 ## Version: 1.13.7
-## OptionalDeps: TomTom
 ## SavedVariables: MTSL_PLAYERS, MTSLUI_PLAYER
-## X-Repple: 商业
+## OptionalDeps: TomTom
 #
 # Load all global variables, saved variables & locale
 #
@@ -100,4 +99,3 @@ MissingTradeSkillsList.lua
 
 
 
-## X-Turtle-Shell-Version: 1700102828

@@ -1,14 +1,10 @@
 ## Interface: 11800
 ## Title: AdvancedTradeSkillWindow2 扩展商业制作面板
 ## Notes: 强化专业制造窗口：配方排队批量制作，自动算材料缺口，列出背包、银行、小号与商人处的材料来源，缺的材料可生成购物清单并看拍卖价，支持自定义排序与搜索。依赖：无；可选依赖：AtlasLoot。
+## Author: Rene Schneider
 ## Version: 2.1.15-babelchrome62
-## OptionalDeps: AtlasLoot
 ## SavedVariables: ATSW_Characters, ATSW_Profession, ATSW_SelectedRecipe, ATSW_SortBy, ATSW_SearchString, ATSW_SubClassFilter, ATSW_InvSlotFilter, ATSW_ScrollOffset, ATSW_PreviousRecipes, ATSW_Tasks, ATSW_TimeCost, ATSW_NecessaryReagents, ATSW_ContractedCategories, ATSW_Amount, ATSW_Bags, ATSW_Bank, ATSW_Merchant, ATSW_Options, ATSW_CustomCategories, ATSW_CSOpenCategory, ATSW_CSSelected, ATSW_Attributes, ATSW_Debug
-## X-Repple: 商业
-## X-ReleaseDate: $Date: 01/02/2026 $
-## X-Email: shellyoung@protonmail.com
-## X-Category: Tradeskill
-## X-Website: https://github.com/Shellyoung/AdvancedTradeSkillWindow2
+## OptionalDeps: AtlasLoot
 Localization.lua
 AdvancedTradeSkillWindow2.lua
 ATSW_BabelChrome.lua
@@ -17,6 +13,4 @@ CustomSorting.lua
 CustomSorting.xml
 
 
-## X-Turtle-Shell-Version: 1791651870
 
-## X-Turtle-Shell-Project-ID: PJ_njxbw760

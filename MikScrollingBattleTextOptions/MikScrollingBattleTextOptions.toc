@@ -1,6 +1,7 @@
 ## Interface: 11800
 ## Title: MikScrollingBattleTextOptions 设置界面
 ## Notes: MikScrollingBattleText 的设置界面，按需加载：调滚动位置、字体、显示内容和触发条件；主插件加载后才能打开。依赖：MikScrollingBattleText。
+## Author: Mik
 ## Version: 4.43
 ## Dependencies: MikScrollingBattleText
 ## LoadOnDemand: 1

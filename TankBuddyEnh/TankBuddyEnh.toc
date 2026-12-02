@@ -1,9 +1,9 @@
 ## Interface: 11800
 ## Title: TankBuddyEnh 坦克助手
 ## Notes: 坦克助手：嘲讽、惩戒痛击被抵抗时向队伍发消息，破斧、盾墙、生命宝石、群嘲开启后也发消息，可自动移除指定增益（常开或仅限防御姿态/熊形态），命令 /tb。依赖：!Libs。
+## Author: Kolthor
 ## Version: 3.0
 ## SavedVariables: TBSettings
 ## Dependencies: !Libs
 ## DefaultState: disabled
-## X-Repple: 职业
 TankBuddyEnh.xml

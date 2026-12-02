@@ -1,6 +1,8 @@
 ## Interface: 11800
 ## Title: Accountant 账本
 ## Notes: 记录金币收支明细：打怪、任务、卖东西的收入，修理、买东西的支出，组队分到的金币也记，点小地图图标查看账本，金币去向随时可查，帮你管住花销。依赖：无。
+## Author: Sabaki
+## Version: 2.3
 ## SavedVariables: Accountant_SaveData,Accountant_Options
 Accountant.xml
 AccountantButton.xml
@@ -8,4 +10,3 @@ AccountantOptions.xml
 
 
 
-## X-Turtle-Shell-Version: 1693779387

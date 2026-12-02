@@ -3,10 +3,8 @@
 ## Notes: 鼠标悬停物品时，在提示里显示配方出处、商人售价和声望物品信息，帮你避开拍卖行高价配方；命令 /adspace、/ads。依赖：无；可选依赖：ItemsMatrix、AllInOneInventory、MyInventory、LootLink。
 ## Author: Gazmik Fizzwidget
 ## Version: 11200.4
-## OptionalDeps: ItemsMatrix, AllInOneInventory, MyInventory, LootLink
 ## SavedVariables: FAS_Config
-## X-Repple: 辅助
-## X-Credits: Roadblock (LightsHope changes)
+## OptionalDeps: ItemsMatrix, AllInOneInventory, MyInventory, LootLink
 GFWUtils.lua
 GFWTable.lua
 GFWTooltip.lua
@@ -16,4 +14,3 @@ AdSpace_Vendors.lua
 AdSpace.lua
 AdSpace.xml
 
-## X-Turtle-Shell-Version: 1693790890

@@ -4,9 +4,7 @@
 ## Author: Renew, based on: shirsig - aurae
 ## SavedVariablesPerCharacter: AUF_settings
 ## OptionalDeps: DPSMate, pfUI, LunaUnitFrames, XPerl_Target, DiscordUnitFrames, modui, UnitFramesImproved_Vanilla
-## X-Repple: 战斗
 Debuffs.lua
 
 DebuffTimers.lua
 
-## X-Turtle-Shell-Version: 1693787317

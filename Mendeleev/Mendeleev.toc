@@ -5,8 +5,6 @@
 ## Version: 1.1
 ## SavedVariables: MendeleevDB
 ## OptionalDeps: !!!Libs, Ace2, Babble-2.2, PeriodicTable, KC_Items, !Libs
-## X-Repple: 界面
-## X-Category: Inventory
 MendeleevGlobals.lua
 MendeleevGlobals.zhCN.lua
 Mendeleev.lua
@@ -16,4 +14,3 @@ MendeleevCats.lua
 
 
 
-## X-Turtle-Shell-Version: 1699430004

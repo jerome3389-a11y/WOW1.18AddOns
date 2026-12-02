@@ -4,9 +4,6 @@
 ## Author: Zero Fire
 ## Version: 1.15
 ## SavedVariablesPerCharacter: zBar
-## X-Repple: 界面
-## eMail: zero.flamy@gmail.com
-## Url: http://bbs.game.mop.com/viewthread.php?tid=1185724
 localization.cn.lua
 localization.en.lua
 
@@ -15,4 +12,3 @@ QuickBind.lua
 zBarOption.xml
 
 
-## X-Turtle-Shell-Version: 1693512828

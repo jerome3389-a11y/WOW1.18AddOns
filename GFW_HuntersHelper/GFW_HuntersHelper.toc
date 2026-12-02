@@ -5,7 +5,5 @@
 ## Version: 11200.1
 ## SavedVariables: FHH_Config, FHH_AbilityInfo, FHH_NewInfo
 ## DefaultState: disabled
-## X-Repple: 职业
 HuntersHelper.xml
 
-## X-Turtle-Shell-Version: 1693791031

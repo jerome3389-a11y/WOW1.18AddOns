@@ -4,7 +4,6 @@
 ## Author: Shagu
 ## Version: 2.0
 ## SavedVariablesPerCharacter: ShaguDPS_Config
-## X-Repple: 团队
 # main
 core.lua
 
@@ -17,4 +16,3 @@ window.lua
 settings.lua
 
 
-## X-Turtle-Shell-Version: 1706762598

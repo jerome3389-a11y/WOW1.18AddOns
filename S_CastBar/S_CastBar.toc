@@ -7,4 +7,3 @@
 S_Border.lua
 S_CastBar.lua
 
-## X-Turtle-Shell-Version: 1695027473

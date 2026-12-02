@@ -4,7 +4,5 @@
 ## Author: 1.12 modify by 狗血编剧男
 ## Version: 0.5
 ## DefaultState: disabled
-## X-Repple: 职业
 S_EasyWeaponBuff.lua
 
-## X-Turtle-Shell-Version: 1693801428

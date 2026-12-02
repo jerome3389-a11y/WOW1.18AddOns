@@ -6,13 +6,6 @@
 ## SavedVariables: XLootDB
 ## Dependencies: !Libs
 ## OptionalDeps: !Libs
-## X-Repple: 辅助
-## X-Category: Loot
-## X-AceForum: 2278
-## X-eMail: sky.shell@gmail.com
-## X-Website: http://wowace.com/index.php/XLoot
-## X-Credits: Arm of Aman Thul on Argent Dawn for testing, the authors of all the embeds XLoot uses, #wowace on Freenode.net for being my support group and helping fix bugs, fenlis for koKR translation, Cinedelle for frFR translation
-## X-Embeds: Ace2, DewdropLib, Deformat, AnchorsAway
 XLoot.lua
 XLootSkin.lua
 XLootOptions.lua
@@ -23,4 +16,3 @@ XLootRowTools.lua
 localization.enUS.lua
 localization.zhCN.lua
 
-## X-Turtle-Shell-Version: 1693816541

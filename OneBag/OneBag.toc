@@ -6,9 +6,6 @@
 ## SavedVariables: OneBagDB
 ## Dependencies: !Libs
 ## OptionalDeps: LootFilter, MrPlow
-## X-Repple: 界面
-## X-Category: Inventory
-## X-Date: $Date: 2006-10-12 00:15:03 -0400 (Thu, 12 Oct 2006) $
 localizations\locals.xml
 templates.xml
 OneCore.lua
@@ -18,4 +15,3 @@ OneBag.lua
 OneBagButton.lua
 SortBags.lua
 
-## X-Turtle-Shell-Version: 1695725170

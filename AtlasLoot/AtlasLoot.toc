@@ -5,7 +5,6 @@
 ## Version: 3.2.8
 ## SavedVariablesPerCharacter: AtlasLootCharDB
 ## OptionalDeps: Alphamap, AtlasLoader, LootLink, ItemSync, HewdropLib, Ace2, EquipCompare, EQCompare, Atlas
-## LegacyAuthor: Daviesh（最初作者）, Pompa（Turtle WoW 世界首领）, Xerron（Turtle WoW 世界首领）, Gurky（Turtle WoW 1.16/1.16.1 副本）
 Libs\AceLibrary\AceLibrary.lua
 Libs\AceOO\AceOO-2.0.lua
 Libs\AceEvent\AceEvent-2.0.lua

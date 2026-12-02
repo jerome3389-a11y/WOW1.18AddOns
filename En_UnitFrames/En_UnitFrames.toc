@@ -5,7 +5,6 @@
 ## SavedVariablesPerCharacter: En_HideText
 ## Dependencies: !Libs
 ## OptionalDeps: MobInfo2
-## X-Repple: 界面
 En_Info.xml
 En_Buff.lua
 En_FrameTips.lua

@@ -6,4 +6,3 @@
 ## DefaultState: disabled
 Attackbar.xml
 
-## X-Turtle-Shell-Version: 1697020114

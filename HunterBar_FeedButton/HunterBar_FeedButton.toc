@@ -2,13 +2,11 @@
 ## Title: HunterBar_FeedButton 猎人宠物喂食按钮
 ## Notes: 猎人宠物喂食按钮：一键喂选定的食物，宠物快乐度低时自动喂食；命令 /feedpetbutton、/fpb。依赖：无；可选依赖：Khaos。
 ## Author: Original version by Zuban, modified by Ragz
+## Version: 1.0.1
 ## SavedVariables: FeedPetButton_Config
 ## Dependencies:
 ## OptionalDeps: Khaos
 ## DefaultState: disabled
-## X-Repple: 职业
-## Version: 1.0.1
 ZubanLib.xml
 HunterBar_FeedButton.xml
 
-## X-Turtle-Shell-Version: 1693791938

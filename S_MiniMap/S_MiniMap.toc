@@ -4,8 +4,6 @@
 ## Author: 1.12 modify
 ## SavedVariablesPerCharacter: S_MiniMapDB
 ## Dependencies: !Libs
-## X-Repple: 辅助
-## X-Category: Map
 S_MiniMap.lua
 Modules\Alpha.lua
 Modules\Border.lua
@@ -13,4 +11,3 @@ Modules\Scale.lua
 Modules\pftrackingUI.lua
 Modules\WhoPing.lua
 
-## X-Turtle-Shell-Version: 1693801717

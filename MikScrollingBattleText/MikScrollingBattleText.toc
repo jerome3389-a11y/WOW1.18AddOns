@@ -1,6 +1,7 @@
 ## Interface: 11800
 ## Title: MikScrollingBattleText 战斗事件数值增强
 ## Notes: 战斗信息滚动显示：在人物周围滚动显示伤害、治疗、增益等数字和事件；其他插件可调 MikSBT.DisplayMessage("提示", 3) 发通知。依赖：无。
+## Author: Mik
 ## Version: 4.43
 ## SavedVariables: MikSBT_Save
 Libs\AceLibrary\AceLibrary.lua
@@ -18,4 +19,3 @@ MikScrollingBattleText.lua
 MikCombatEventHelper.xml
 MikScrollingBattleText.xml
 
-## X-Turtle-Shell-Version: 1697524284

@@ -5,5 +5,4 @@
 ## Version: 1.192.sm11b
 ## SavedVariables: SI_Save
 ## OptionalDeps: SuperInspect_UI
-## X-Repple: 界面
 SuperInspect.xml

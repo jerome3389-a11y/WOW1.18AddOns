@@ -4,7 +4,5 @@
 ## Author: Baudzilla, wolftankk, Affli@RU-Howling Fjord, 1.12by狗血编剧男
 ## Version: 1.5
 ## SavedVariables: BaudErrorFrameConfig
-## X-Repple: 界面
 BaudErrorFrame.xml
 
-## X-Turtle-Shell-Version: 1693781089

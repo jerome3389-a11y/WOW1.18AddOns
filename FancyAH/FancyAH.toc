@@ -4,7 +4,5 @@
 ## Author: Anaron
 ## Version: 1.0.0
 ## Dependencies:
-## X-Repple: 辅助
 FancyAH.lua
 
-## X-Turtle-Shell-Version: 1693789937

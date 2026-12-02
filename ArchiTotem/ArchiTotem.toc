@@ -4,8 +4,6 @@
 ## Author: Nahoom, Sunelegy, 德兔
 ## Version: 1.7
 ## SavedVariablesPerCharacter: ArchiTotem_TotemData, ArchiTotem_Options
-## X-Repple: 职业
-## X-Credits: RoadBlock cleanup, Lichery - added localization, cleanup
 Locale\Localization.xml
 
 Data\Data.lua

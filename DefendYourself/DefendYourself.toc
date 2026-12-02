@@ -5,7 +5,6 @@
 ## Version: v4.2
 ## SavedVariables: DefendYourselfKey
 ## OptionalDeps: myAddOns, UltimateUI
-## X-Turtle-Shell-Version: 1692243407
 # http://www.curse-gaming.com/en/wow/addons-213-1-defendyourself.html
 DefendYourself.xml
 menu.xml

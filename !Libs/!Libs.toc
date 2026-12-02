@@ -5,10 +5,6 @@
 ## Version: 2.22
 ## SavedVariables: PTTradeskillsDB, ItemInfoByNameDB
 ## OptionalDeps: Warmup, BugGrabber
-## X-Repple: 核心
-## X-Category: Library
-## X-Credits: Maus & Co. (Updating, localizing libraries)
-## X-Website: https://vk.com/wowruru
 # SE\SpecialEvents-Mail-2: bigfix in ruRU (1.0.1); Babble-Item-2.0 added (1.0.2) by CFM; Babble-Spell-2.2 added more neutral and bosses spells (1.0.3)
 !MyLib\api\api.xml
 !MyLib\libs\libs.xml

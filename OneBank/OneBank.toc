@@ -6,13 +6,6 @@
 ## SavedVariables: OneBankDB
 ## Dependencies: OneBag, !Libs
 ## LoadOnDemand: 1
-## $Id: OneBank.toc 12749 2006-10-03 02:19:17Z kergoth $
-## X-Repple: 界面
-## X-Date: $Date: 2006-10-02 22:19:17 -0400 (Mon, 02 Oct 2006) $
-## X-Category: Inventory
-## X-eMail: kaelten@gmail.com
-## X-Website: http://www.wowace.com
- 
 locals.lua
 OneBank.xml
 OneBank.lua  

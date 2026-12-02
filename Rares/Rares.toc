@@ -22,4 +22,3 @@ RaresModel.lua
 Rares.lua
 RaresFu.lua
 
-## X-Turtle-Shell-Version: 1693800830

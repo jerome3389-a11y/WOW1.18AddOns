@@ -5,9 +5,7 @@
 ## Version: 6.8.30
 ## SavedVariables: OmniCC
 ## Dependencies:
-## X-Repple: 界面
 cooldown.lua
 main.lua
 
 
-## X-Turtle-Shell-Version: 1692243375

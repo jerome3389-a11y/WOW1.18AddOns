@@ -4,8 +4,6 @@
 ## Author: 家雀、狗血编剧男、冰メ雨
 ## SavedVariablesPerCharacter: EzTCONFIG, DQB, LotFilter_Options
 ## OptionalDeps: Informant, LootLink, SellValue, PackRat
-## X-Repple: 辅助
-## X-Turtle-Shell-Version: 1697248426
 LootFilter.xml
 EzT.lua
 EzTUI.lua

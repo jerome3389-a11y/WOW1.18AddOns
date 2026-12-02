@@ -5,8 +5,6 @@
 ## SavedVariablesPerCharacter: S_CountDB
 ## Dependencies: !Libs
 ## OptionalDeps: StatCompare
-## X-Repple: 辅助
 ItemSocre.lua
 ItemCount.lua
 
-## X-Turtle-Shell-Version: 1703840536

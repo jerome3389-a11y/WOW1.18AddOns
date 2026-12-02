@@ -6,7 +6,4 @@
 ## SavedVariables: ZorlenConfig
 ## SavedVariablesPerCharacter: Zorlen_SpellInfo
 ## OptionalDeps: myAddOns
-## X-TocFileBuildNumber: 700
-## X-Category: MYADDONS_CATEGORY_OTHERS
-## X-OptionsFrame: ZorlenOptionsFrame
 Zorlen.xml

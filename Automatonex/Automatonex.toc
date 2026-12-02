@@ -5,12 +5,6 @@
 ## Version: 1.1.2
 ## SavedVariables: AutomatonDB, AutomatonFubarDB,CHATITEMDB
 ## OptionalDeps: !Libs, Ace2, AbacusLib, GratuityLib, SpecialEventsEmbed, pfQuest, SuperIgnore
-## X-Category: Interface Enhancements
-## X-Credits: gxam (co-author), ssayclub (koKR translations), Lichery (ruRU translations)
-## X-Embeds: Ace2, AbacusLib, GratuityLib, SpecialEventsEmbed
-## X-RelSite-WoWI: 5610
-## X-AceForum: 2887
-## X-Commands: /auto, /automaton
 Core.lua
 Locale\T.lua
 Modules\KeepOnline.lua
