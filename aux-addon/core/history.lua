@@ -21,6 +21,7 @@ local persistence = require 'aux.util.persistence'
 local history_schema = {'tuple', '#', {next_push='number'}, {daily_min_buyout='number'}, {data_points={'list', ';', {'tuple', '@', {value='number'}, {time='number'}}}}}
 
 local value_cache = {}
+local market_value_cache = {}
 
 function aux.handle.LOAD2()
 	data = aux.faction_data.history
@@ -56,6 +57,10 @@ function write_record(item_key, record)
 	if value_cache[item_key] then
 		T.release(value_cache[item_key])
 		value_cache[item_key] = nil
+	end
+	if market_value_cache[item_key] then
+		T.release(market_value_cache[item_key])
+		market_value_cache[item_key] = nil
 	end
 end
 
@@ -158,7 +163,11 @@ function M.value(item_key)
 end
 
 function M.market_value(item_key)
-	return read_record(item_key).daily_min_buyout
+	if not market_value_cache[item_key] or market_value_cache[item_key].next_push <= time() then
+		local item_record = read_record(item_key)
+		market_value_cache[item_key] = T.map('value', item_record.daily_min_buyout, 'next_push', item_record.next_push)
+	end
+	return market_value_cache[item_key].value
 end
 
 function weighted_median(list)

@@ -24,6 +24,28 @@ UnitPopupMenus["PLAYER"] = {"WHISPER", "INVITE", "PROMOTE",  "LOOT_PROMOTE", "RP
                             "RAID_TARGET_ICON", "CANCEL"};
 
 
+-- A30: raid roster cache. One scan of GetNumRaidMembers() fills both the
+-- name -> {rank, index} map and the all-officer flag, so ple_UnitInfo and
+-- ple_IsAllRaidOfficer stop re-scanning the roster on every call. The
+-- locals are declared here, before OnLoad: the roster-change frame created
+-- in OnLoad closes over them, and a closure can only capture locals that
+-- are declared before the function literal that uses them.
+local ple_RaidCache = nil
+local ple_RaidAllOfficer = nil
+local function ple_BuildRaidCache()
+    if ple_RaidCache then return ple_RaidCache end
+    ple_RaidCache = {}
+    ple_RaidAllOfficer = true
+    for i = 1, GetNumRaidMembers() do
+        local name, rank = GetRaidRosterInfo(i)
+        if name then
+            ple_RaidCache[name] = { rank = rank, index = i }
+            if rank == 0 then ple_RaidAllOfficer = false end
+        end
+    end
+    return ple_RaidCache
+end
+
 function PlayerLinkEnhance_OnLoad()
     ori_unitpopup = UnitPopup_OnClick;
     UnitPopup_OnClick = ple_unitpopup;
@@ -42,34 +64,33 @@ function PlayerLinkEnhance_OnLoad()
             break
         end
     end
+
+    -- A30: the raid roster cache is dropped whenever the roster changes.
+    local ple_CacheFrame = CreateFrame("Frame")
+    ple_CacheFrame:RegisterEvent("RAID_ROSTER_UPDATE")
+    ple_CacheFrame:RegisterEvent("PARTY_MEMBERS_CHANGED")
+    ple_CacheFrame:SetScript("OnEvent", function()
+        ple_RaidCache = nil
+        ple_RaidAllOfficer = nil
+    end)
 end
 
 local lootMasterRaidName
 
 local function ple_IsAllRaidOfficer()
-    local isOfficer = true
-    for i=1,40 do
-        local name, rank = GetRaidRosterInfo(i);
-        if name and rank == 0 then
-            isOfficer = false
-            break
-        end
-    end
-    return isOfficer
+    ple_BuildRaidCache()
+    return ple_RaidAllOfficer
 end
 
 local function ple_UnitInfo(unitName)
     local raidRank = 0
     local unitIsInRaid = false
     local index = 0
-    for i = 1, GetNumRaidMembers() do
-        local name, rank = GetRaidRosterInfo(i);
-        if name == unitName then
-            unitIsInRaid = true
-            raidRank = rank
-            index = i
-            break
-        end
+    local entry = unitName and ple_BuildRaidCache()[unitName] or nil
+    if entry then
+        unitIsInRaid = true
+        raidRank = entry.rank
+        index = entry.index
     end
     return unitIsInRaid, raidRank, index
 end

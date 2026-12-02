@@ -153,6 +153,7 @@
 				SCCN_Highlight_Text[1] = getglobal("SCCN_highlightBOX1"):GetText();
 				SCCN_Highlight_Text[2] = getglobal("SCCN_highlightBOX2"):GetText();
 				SCCN_Highlight_Text[3] = getglobal("SCCN_highlightBOX3"):GetText();
+				SCCN_RebuildHighlightCache();
 				SCCN_Highlight_Form:Hide();
 				SCCNConfigForm:Show();
 			</OnClick>

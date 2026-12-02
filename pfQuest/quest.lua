@@ -159,9 +159,11 @@ pfQuest:SetScript("OnEvent", function()
     if skills ~= skillstate then
       pfQuest.updateQuestGivers = true
       skillstate = skills
+      pfDatabase:ClearPlayerSkillCache()
     end
   elseif event == "PLAYER_LEVEL_UP" or event == "PLAYER_ENTERING_WORLD" then
     pfQuest.updateQuestGivers = true
+    pfDatabase:ClearPlayerSkillCache()
   else
     pfQuest.updateQuestLog = true
   end

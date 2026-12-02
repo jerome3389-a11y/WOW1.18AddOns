@@ -414,7 +414,18 @@ end -- MI2_DecodeItemList()
 -- Store the mob basic info in the mob database. Basic info includes the
 -- mob loot quality overview counters.
 -----------------------------------------------------------------------------
+-- B3: database version counter. MI2B_RefreshBrowseList caches its filtered
+-- list under a key that includes this version, so every MobInfoDB write
+-- must bump it. The five Store functions below are the write paths (the
+-- report's :421/:455/:473/:491/:527 are the create-record lines inside
+-- them, which only fire for NEW mobs -- bumping there would leave the
+-- cache stale on every update to a known mob, so the bump is at each
+-- Store function's entry instead). MI2_DeleteAllMobData bumps too.
+MI2_DBVersion = 0
+local function MI2_BumpDBVersion() MI2_DBVersion = MI2_DBVersion + 1 end
+
 local function MI2_StoreBasicInfo( mobIndex, mobData )
+	MI2_BumpDBVersion()
 	local mobInfo = MobInfoDB[mobIndex]
 	if not mobInfo then
 		mobInfo = {}
@@ -443,6 +454,7 @@ end -- MI2_StoreBasicInfo()
 -- Store the mob location data in the mob database.
 -----------------------------------------------------------------------------
 function MI2_StoreLocation( mobIndex, loc )
+	MI2_BumpDBVersion()
 	-- never store an incomplete location: the decoder discards records
 	-- without coordinates, continent or zone, so writing one would only
 	-- create a record that crashes the tooltip when it is read back
@@ -467,6 +479,7 @@ end -- MI2_StoreLocation()
 -- Store the char specific mob data in the mob database.
 -----------------------------------------------------------------------------
 local function MI2_StoreCharData( mobIndex, mobData, playerName )
+	MI2_BumpDBVersion()
 	local mobInfo = MobInfoDB[mobIndex]
 	if not mobInfo then
 		mobInfo = {}
@@ -485,6 +498,7 @@ end -- MI2_StoreCharData()
 -- Store a mobs loot items list in mob database.
 -----------------------------------------------------------------------------
 local function MI2_StoreLootItems( mobIndex, mobData )
+	MI2_BumpDBVersion()
 	local mobInfo = MobInfoDB[mobIndex]
 	if not mobInfo then
 		mobInfo = {}
@@ -516,6 +530,7 @@ end -- MI2_StoreLootItems()
 -- resistances exist.
 -----------------------------------------------------------------------------
 function MI2_StoreResistData( mobIndex )
+	MI2_BumpDBVersion()
 	local mobData = MI2_FetchMobData( mobIndex )
 	resData = mobData.resists
 
@@ -666,6 +681,7 @@ function MI2_DeleteItemFromDB( itemID )
 		end
 	end
 	MI2_ItemNameTable[itemID] = nil
+	MI2_UpdateItemNameLower(itemID)
 end  -- MI2_DeleteItemFromDB()
 
 -----------------------------------------------------------------------------
@@ -701,8 +717,10 @@ end -- MI2_ClearMobCache
 -----------------------------------------------------------------------------
 function MI2_DeleteAllMobData()
 	MobInfoDB = { ["DatabaseVersion:0"] = { ver = MI2_DB_VERSION, loc=GetLocale() } }
+	MI2_BumpDBVersion()
 	MI2_CharTable = { charCount = 0 }
 	MI2_ItemNameTable = {}
+	MI2_ItemNameLower = {}
 	MI2_XRefItemTable = {}
 	MI2_SetPlayerName()
 	MI2_ClearMobCache()
@@ -1435,6 +1453,7 @@ local function MI2_RecordLootSlotData( mobIndex, mobData, slotID )
 		if not mobData.itemList then mobData.itemList = {} end
 		mobData.itemList[itemID] = (mobData.itemList[itemID] or 0) + quantity
 		MI2_ItemNameTable[itemID] = itemName.."/"..quality
+		MI2_UpdateItemNameLower(itemID)
 		MI2_AddItemToXRefTable( mobIndex, itemName, quantity )
 	end
 
@@ -1590,6 +1609,19 @@ end -- MI2_CheckForCorpseReopen()
 -- The loot item is identified by its item ID.
 -- The color for the string is returned as well
 -----------------------------------------------------------------------------
+-- A25: maintain the lowercase item-name index for the item search.
+-- The stored value is "name/quality"; the index holds the lowercased
+-- name part only, exactly what MI2_SearchForItems matches against.
+function MI2_UpdateItemNameLower( itemID )
+	local itemString = MI2_ItemNameTable[itemID];
+	if (itemString) then
+		local _, _, namePart = string.find( itemString, "^(.-)/%d*$" );
+		MI2_ItemNameLower[itemID] = string.lower( namePart or itemString );
+	else
+		MI2_ItemNameLower[itemID] = nil;
+	end
+end
+
 function MI2_GetLootItemString( itemID )
 	local itemString = MI2_ItemNameTable[itemID] or tostring(itemID)
 	local color

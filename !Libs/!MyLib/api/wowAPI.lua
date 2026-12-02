@@ -246,8 +246,15 @@ function FindItemInfo(item)
 end
 
 --返回带词缀物品的ID
-local LAST_ITEM_ID = 24283
-local itemInfoDB = {}
+-- A12/B8: cap raised 24283 -> 200000 (LibItem-enUS already lists IDs up to
+-- 92079, so the old cap made every high Turtle item unfindable). The scan
+-- resumes from a cursor instead of restarting at 1; itemInfoDB is backed
+-- by the ItemInfoByNameDB SavedVariables (only names actually found are
+-- stored, never a "not found" negative).
+local LAST_ITEM_ID = 200000
+local itemInfoDB = ItemInfoByNameDB or {}
+ItemInfoByNameDB = itemInfoDB
+local itemInfoScanCursor = 1
 
 function GetItemInfoByName(itemName)
 	if type(itemName) ~= "string" then
@@ -305,7 +312,8 @@ function GetItemInfoByName(itemName)
 
 	if not itemInfoDB[itemName] then
 		local name
-		for itemID = 1, LAST_ITEM_ID do
+		for itemID = itemInfoScanCursor, LAST_ITEM_ID do
+			itemInfoScanCursor = itemID + 1
 			name = GetItemInfo(itemID)
 
 			if name ~= nil and name ~= "" then
@@ -316,6 +324,7 @@ function GetItemInfoByName(itemName)
 				end
 			end
 		end
+		if itemInfoScanCursor > LAST_ITEM_ID then itemInfoScanCursor = 1 end
 	end
 
 	if not itemInfoDB[itemName] then return end

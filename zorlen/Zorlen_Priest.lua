@@ -7,7 +7,44 @@ local SpellIdsByRankbySpellName = {}
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
+f:RegisterEvent("LEARNED_SPELL_IN_TAB")
 f:SetScript("OnEvent", function()
+	-- A16: incremental add on LEARNED_SPELL_IN_TAB: only spells not already
+	-- in Zorlen_SpellInfo get a tooltip parse; existing entries are kept.
+	if event == "LEARNED_SPELL_IN_TAB" then
+		if not Zorlen_SpellInfo then return end
+		local B = Book or BOOKTYPE_SPELL
+		for i = 1, GetNumSpellTabs() do
+			local name, _, offset, numSpells = GetSpellTabInfo(i)
+			for j = 1, numSpells do
+				local spellIndex = offset + j
+				local spellName, rank = GetSpellName(spellIndex, B)
+				local found, _, Rank = string.find(rank or "", "(%d+)")
+				local RankNum
+				if found then
+					RankNum = tonumber(Rank)
+				else
+					RankNum = 1
+				end
+				if spellName then
+					local spellID = Zorlen_GetSpellID(spellName, RankNum)
+					if spellID and not Zorlen_SpellInfo[spellID] then
+						local spellInfo = ExtractSpellInfo(spellName, RankNum)
+						if spellInfo then
+							Zorlen_SpellInfo[spellInfo.id] = spellInfo
+							if Zorlen_SpellIdsByRankbySpellName then
+								if not Zorlen_SpellIdsByRankbySpellName[spellName] then
+									Zorlen_SpellIdsByRankbySpellName[spellName] = {}
+								end
+								Zorlen_SpellIdsByRankbySpellName[spellName][spellInfo.rank] = spellInfo.id
+							end
+						end
+					end
+				end
+			end
+		end
+		return
+	end
 	SpellInfo = {}
 
 	local B = Book or BOOKTYPE_SPELL
@@ -25,7 +62,15 @@ f:SetScript("OnEvent", function()
 			end
 			if spellName then
 				--print(spellIndex .. " Spell Name: " .. spellName .. ", Rank: " .. RankNum)
-				local spellInfo = ExtractSpellInfo(spellName, RankNum)
+				-- B9: reuse a persisted entry when this spell was already parsed
+				-- in an earlier session (SavedVariablesPerCharacter); only parse
+				-- spells with no saved entry. Spells no longer in the book are
+				-- still dropped by the rebuild below (Zorlen_SpellInfo = SpellInfo).
+				local spellID = Zorlen_GetSpellID(spellName, RankNum)
+				local spellInfo = spellID and Zorlen_SpellInfo[spellID] or nil
+				if (not spellInfo) then
+					spellInfo = ExtractSpellInfo(spellName, RankNum)
+				end
 				if spellInfo then
 					SpellInfo[spellInfo.id] = spellInfo
 				end

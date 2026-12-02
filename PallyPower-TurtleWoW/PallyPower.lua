@@ -429,11 +429,14 @@ function PallyPower_ScanSpells()
     local i = 1
     local nameTalent, icon, iconx, icony, currRank, maxRank
     local  _, class = UnitClass("player");
+    -- ScanInventory reads only the Symbol of Kings count; it does not
+    -- depend on the spell being examined, so once per scan is enough
+    -- (it also runs again at the end of this function).
+    PallyPower_ScanInventory()
     while true do
         local spellName, spellRank = GetSpellName(i, BOOKTYPE_SPELL)
         local spellTexture = GetSpellTexture(i, BOOKTYPE_SPELL)
         if not spellName then do break end end
-        PallyPower_ScanInventory()
         if not spellRank or spellRank == "" then
 			spellRank = PallyPower_Rank1
         end
@@ -1029,8 +1032,17 @@ end
 -- SuperWoW 快路: UnitBuff 第 3 返回为光环 spellID, SpellInfo 读名后用
 -- PallyPower_BlessingSpellSearch 匹配祝福名, 大小祝福由名字区分, 不再依赖贴图。
 -- 无 SuperWoW / 无 spellID / 读名失败 / 非祝福光环时回退贴图表 (BuffIcon 表保留)。
+-- A24: spellID -> blessing id memo. Spell data is static within a
+-- session, so the verdict for one spellID never changes; the texture
+-- fallback result is cached under the same key as well (a buff without
+-- a spellID is keyed by its texture instead).
+PallyPower_BlessingIDCache = {};
 function PallyPower_GetBuffBlessingID(unit, index)
     local buffIcon, _, spellID = UnitBuff(unit, index, true)
+    local key = spellID or ("TEX:" .. tostring(buffIcon));
+    local cached = PallyPower_BlessingIDCache[key];
+    if (cached ~= nil) then return cached; end
+    local result;
     if SpellInfo and spellID then
         local buffName = SpellInfo(spellID)
         if buffName then
@@ -1038,13 +1050,16 @@ function PallyPower_GetBuffBlessingID(unit, index)
             if bless then
                 for id, name in PallyPower_BlessingID do
                     if name == bless then
-                        return id
+                        result = id;
+                        break
                     end
                 end
             end
         end
     end
-    return PallyPower_GetBuffTextureID(buffIcon)
+    if (result == nil) then result = PallyPower_GetBuffTextureID(buffIcon); end
+    PallyPower_BlessingIDCache[key] = result;
+    return result
 end
 
 function PallyPower_GetBuffTextureID(text)

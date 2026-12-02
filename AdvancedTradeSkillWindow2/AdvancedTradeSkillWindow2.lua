@@ -611,14 +611,21 @@ end
 
 local ITEM_MIN_LEVEL_PATTERN = string.gsub(ITEM_MIN_LEVEL,'%%d', '(%%d+)')
 
+-- A21: itemID -> min level memo (tooltip scan once per item per login).
+-- Only non-nil results are cached: an empty scan means the client item
+-- data was not loaded yet, and must be retried next time.
+local ItemMinLevelCache = {}
 local function GetItemMinLevel(ID, Reagent)
+	if ID and ItemMinLevelCache[ID] ~= nil then return ItemMinLevelCache[ID] end
 	local Stats = {GetTradeSkillItemStats(ID)}
 
 	for I, V in pairs(Stats) do
 		local _, _, Level = string.find(V, ITEM_MIN_LEVEL_PATTERN)
 
 		if Level then
-			return tonumber(Level)
+			local minLevel = tonumber(Level)
+			if ID then ItemMinLevelCache[ID] = minLevel end
+			return minLevel
 		end
 	end
 end
@@ -6304,23 +6311,47 @@ function ATSW_SaveBag(Bag)
 	end
 end
 
+-- A14: read the bag snapshot ATSW_SaveBag already maintains (and that
+-- ATSW_GetBankAmount already uses on the bank side) instead of re-scanning
+-- every bag per material. Falls back to a live scan if any bag snapshot is
+-- missing.
 function ATSW_GetBagsAmount(Name)
     local Total = 0
-	
+
 	if Name then
-		for Bag = 0, 4 do
-			for Slot = 1, GetContainerNumSlots(Bag) do
-				local ItemName = LinkToName(GetContainerItemLink(Bag, Slot))
-				
-				if ItemName and ItemName == Name then
-					local _, Amount = GetContainerItemInfo(Bag, Slot)
-					
-					Total = Total + Amount
+		local haveSnapshot = ATSW_Bags[realm] and ATSW_Bags[realm][player]
+		local complete = haveSnapshot
+		if haveSnapshot then
+			for Bag = 0, 4 do
+				local BagData = ATSW_Bags[realm][player][Bag]
+				if BagData then
+					for Slot in pairs(BagData) do
+						local Amount = BagData[Slot][Name]
+						if Amount then
+							Total = Total + Amount
+						end
+					end
+				else
+					complete = false
+				end
+			end
+		end
+		if not complete then
+			Total = 0
+			for Bag = 0, 4 do
+				for Slot = 1, GetContainerNumSlots(Bag) do
+					local ItemName = LinkToName(GetContainerItemLink(Bag, Slot))
+
+					if ItemName and ItemName == Name then
+						local _, Amount = GetContainerItemInfo(Bag, Slot)
+
+						Total = Total + Amount
+					end
 				end
 			end
 		end
 	end
-	
+
     return Total
 end
 

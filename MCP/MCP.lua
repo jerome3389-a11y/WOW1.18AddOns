@@ -183,29 +183,43 @@ function MCP_AddonList_LoadNow(index)
   MCP_AddonList_OnShow();
 end
 
-local function MCP_GetFilteredAddons()
-  local list = {}
+-- A31: haystack cache. The {ref, hay} list (numbered non-blizzard addons
+-- first, then MCP_BLIZZARD_ADDONS, display order preserved) only changes
+-- when the addon count changes, so it is rebuilt when GetNumAddOns()
+-- changes. The per-row enabled/loaded state is still read live in
+-- MCP_AddonList_OnShow via GetAddOnInfo(entry.ref).
+local MCP_Haystack = nil
+local MCP_HaystackCount = nil
+local function MCP_BuildHaystack()
+  local n = GetNumAddOns()
+  if MCP_Haystack and MCP_HaystackCount == n then return MCP_Haystack end
+  local haystack = {}
   local blizzardSet = {}
   for _, bName in ipairs(MCP_BLIZZARD_ADDONS) do
     blizzardSet[bName] = true
   end
-  local origNumAddons = GetNumAddOns()
-  for i = 1, origNumAddons do
+  for i = 1, n do
     local name, title = GetAddOnInfo(i)
     if name and not blizzardSet[name] then
-      local hay = string.lower((title or "") .. " " .. name)
-      if MCP_SearchFilter == "" or string.find(hay, MCP_SearchFilter, 1, true) then
-        table.insert(list, { ref = i })
-      end
+      table.insert(haystack, { ref = i, hay = string.lower((title or "") .. " " .. name) })
     end
   end
   for _, bName in ipairs(MCP_BLIZZARD_ADDONS) do
     local name, title = GetAddOnInfo(bName)
     if name then
-      local hay = string.lower((title or "") .. " " .. name)
-      if MCP_SearchFilter == "" or string.find(hay, MCP_SearchFilter, 1, true) then
-        table.insert(list, { ref = bName })
-      end
+      table.insert(haystack, { ref = bName, hay = string.lower((title or "") .. " " .. name) })
+    end
+  end
+  MCP_Haystack = haystack
+  MCP_HaystackCount = n
+  return haystack
+end
+
+local function MCP_GetFilteredAddons()
+  local list = {}
+  for _, entry in ipairs(MCP_BuildHaystack()) do
+    if MCP_SearchFilter == "" or string.find(entry.hay, MCP_SearchFilter, 1, true) then
+      table.insert(list, { ref = entry.ref })
     end
   end
   return list

@@ -275,15 +275,41 @@ function Rares:ApplySettings()
 	end
 end
 
-function Rares:GetRareByName(name)
-	if name == nil or name == "" then return nil end
-	local db = self.db.profile
-	for _, rares in pairs(db.rares) do
-		for k, v in pairs(rares) do
-			if k == name then return v end
+-- A29: lazy indexes. RaresNameSet is name -> true over the static defaults
+-- (IsTargetRare's source); RaresProfileIndex is name -> entry over the
+-- profile copy (GetRareByName's source). The two sources must not be
+-- mixed: the profile may be an AceDB copy. UpdateDatabase only mutates
+-- entry fields in place, so the index holds the same table references and
+-- stays valid; no new profile keys are added at runtime. The profile index
+-- is rebuilt if a different profile table shows up.
+local RaresNameSet = nil
+local RaresProfileIndex = nil
+local RaresProfileIndexDB = nil
+local function Rares_BuildNameSet()
+	if RaresNameSet then return RaresNameSet end
+	RaresNameSet = {}
+	for _, rares in pairs(RaresDatabaseDefaults) do
+		for k, _ in pairs(rares) do
+			RaresNameSet[k] = true
 		end
 	end
-	return nil
+	return RaresNameSet
+end
+local function Rares_BuildProfileIndex(db)
+	if RaresProfileIndex and RaresProfileIndexDB == db then return RaresProfileIndex end
+	RaresProfileIndex = {}
+	RaresProfileIndexDB = db
+	for _, rares in pairs(db.rares) do
+		for k, v in pairs(rares) do
+			RaresProfileIndex[k] = v
+		end
+	end
+	return RaresProfileIndex
+end
+
+function Rares:GetRareByName(name)
+	if name == nil or name == "" then return nil end
+	return Rares_BuildProfileIndex(self.db.profile)[name]
 end
 
 function Rares:Scan(zone)
@@ -411,12 +437,8 @@ function Rares:IsZoneDungeon(zone)
 end
 
 function Rares:IsTargetRare(name)
-	for _, rares in pairs(RaresDatabaseDefaults) do
-		for k, _ in pairs(rares) do
-			if k == name then return true end
-		end
-	end
-	return false
+	if name == nil then return false end
+	return Rares_BuildNameSet()[name] == true
 end
 
 function Rares:RaresRadarAlert(rare)

@@ -156,6 +156,7 @@ function TB_SetTab(id)
 		if (TankBuddyEnhFrame.selectedTab == 1) then
 			TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffs = TB_EditboxAlwaysRemoveBuffs:GetText();
 			TBSettings[TBSettingsCharRealm].RemoveBuffsInDefensiveBear = TB_EditboxRemoveBuffsInDefensiveBear:GetText();
+			TB_RebuildRemoveBuffCaches();
 		else
 			TBSettings[TBSettingsCharRealm].Announcements[TB_Tabs[TankBuddyEnhFrame.selectedTab][1]]["Text"] = TB_EditboxText:GetText();
 		end
@@ -220,6 +221,55 @@ function TB_Channels_OnClick()
 			end
 		end
 	end
+end
+
+-- A42: parsed remove-buff lists + per-event buff snapshot.
+-- TB_strsplit ran on every PLAYER_AURAS_CHANGED, and TB_PlayerBuff
+-- re-scanned every buff slot (a GetPlayerBuffName call per check) for every
+-- list item. The parsed lists are cached and rebuilt only when the raw
+-- setting string changes (TB_SetTab save + VARIABLES_LOADED); the getter
+-- revalidates against the raw setting as a safety net. Each branch takes
+-- one snapshot of the player's buff names and consumes matches from it,
+-- which matches the old live rescan: once a buff is cancelled it is gone,
+-- so a second list item matching the same buff finds nothing. The snapshot
+-- is taken per branch, not shared: the DefensiveBear branch runs after the
+-- Always branch's cancels, as a live rescan would.
+TB_RemoveBuffsCache = {}
+function TB_RebuildRemoveBuffCaches()
+	TB_RemoveBuffsCache.AlwaysRemoveBuffs = TB_strsplit(",+%s*", TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffs or "");
+	TB_RemoveBuffsCache.AlwaysRemoveBuffsRaw = TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffs;
+	TB_RemoveBuffsCache.RemoveBuffsInDefensiveBear = TB_strsplit(",+%s*", TBSettings[TBSettingsCharRealm].RemoveBuffsInDefensiveBear or "");
+	TB_RemoveBuffsCache.RemoveBuffsInDefensiveBearRaw = TBSettings[TBSettingsCharRealm].RemoveBuffsInDefensiveBear;
+end
+local function TB_GetRemoveBuffs(which)
+	local raw = TBSettings[TBSettingsCharRealm][which];
+	if (not TB_RemoveBuffsCache[which] or TB_RemoveBuffsCache[which .. "Raw"] ~= raw) then
+		TB_RebuildRemoveBuffCaches();
+	end
+	return TB_RemoveBuffsCache[which];
+end
+local function TB_BuildBuffNameList()
+	local names = {};
+	local i = 0;
+	if (not GetPlayerBuffName(i)) then
+		i = 1;
+	end
+	while (GetPlayerBuffName(i)) do
+		names[getn(names) + 1] = GetPlayerBuffName(i);
+		i = i + 1;
+	end
+	return names;
+end
+local function TB_TakeBuffBySubstring(names, buff)
+	if (not buff or buff == "") then return nil end
+	for i = 1, getn(names), 1 do
+		local name = names[i];
+		if (name and string.find(name, buff, 1, 1)) then
+			names[i] = false;
+			return name;
+		end
+	end
+	return nil;
 end
 
 function TB_OnEvent(event)
@@ -355,9 +405,10 @@ function TB_OnEvent(event)
 			tbDefensiveSeen = present
 		end
 		if (TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffstatus) then
-			local TB_Buffs = TB_strsplit(",+%s*",TBSettings[TBSettingsCharRealm].AlwaysRemoveBuffs);
+			local TB_Buffs = TB_GetRemoveBuffs("AlwaysRemoveBuffs");
+			local TB_BuffNames = TB_BuildBuffNameList();
 			for i = 1, getn(TB_Buffs), 1 do
-				local TB_Buff = TB_PlayerBuff(TB_Buffs[i]);
+				local TB_Buff = TB_TakeBuffBySubstring(TB_BuffNames, TB_Buffs[i]);
 				if (TB_Buff) then
 					CancelPlayerBuff(TB_Buff);					--Cancel it
 					TB_Sendmsg('"' .. TB_Buff .. '"' .. TB_output_buffremoved .. '"' .. TB_Buffs[i] .. '"');
@@ -367,9 +418,10 @@ function TB_OnEvent(event)
 		if (TBSettings[TBSettingsCharRealm].DefensiveBearBuffstatus) then
 			local _, _, active, _ = GetShapeshiftFormInfo(TB_TankForm);
 			if (active) then
-				local TB_Buffs = TB_strsplit(",+%s*",TBSettings[TBSettingsCharRealm].RemoveBuffsInDefensiveBear);
+				local TB_Buffs = TB_GetRemoveBuffs("RemoveBuffsInDefensiveBear");
+				local TB_BuffNames = TB_BuildBuffNameList();
 				for i = 1, getn(TB_Buffs), 1 do
-						local TB_Buff = TB_PlayerBuff(TB_Buffs[i]);
+						local TB_Buff = TB_TakeBuffBySubstring(TB_BuffNames, TB_Buffs[i]);
 						if (TB_Buff) then
 							CancelPlayerBuff(TB_Buff);					--Cancel it
 							TB_Sendmsg('"' .. TB_Buff .. '" removed, matched "' .. TB_Buffs[i] .. '"');
@@ -459,6 +511,7 @@ function TB_OnEvent(event)
 		TB_DisableInBGCheckButton:SetChecked(TBSettings[TBSettingsCharRealm].BGStatus);
 		
 		TB_SetTab(1);			--Set default tab
+		TB_RebuildRemoveBuffCaches();
 	end
 	
 	if (TBAbility and TBAbility ~= "") then

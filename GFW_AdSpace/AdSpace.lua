@@ -53,6 +53,117 @@ local lClass, myClass = UnitClass("player")
 local r,g,b = RAID_CLASS_COLORS[myClass].r, RAID_CLASS_COLORS[myClass].g, RAID_CLASS_COLORS[myClass].b
 local coloredClass = string.format("|cff%02x%02x%02x%s|r", r*255, g*255, b*255, lClass)
 
+-- B5: token tooltip lines, computed once per key and cached. The
+-- helper is the old token branch + faction-token-sets loop with the
+-- frame:AddLine calls collected into a list instead; it returns the
+-- list, or false when the item has no token lines at all (so a
+-- repeat hover skips the sets loop too). The hook replays the list.
+local FAS_TokenCache = {}
+local FAS_TokenCacheCount = 0
+local FAS_TOKEN_CACHE_MAX = 1000
+-- Cache key: every input the computation reads -- the item, the
+-- player's class and faction, and every FAS_Config switch that
+-- gates the token branch or the faction-token-sets loop.
+local function FAS_TokenCacheKey(itemID)
+	local key = itemID .. "|" .. myClass .. "|" .. UnitFactionGroup("player")
+	for _, k in ipairs({ "ZG", "AQ20", "AQ40", "AD", "ZGPreNx", "ShowCost" }) do
+		key = key .. "|" .. tostring(FAS_Config[k])
+	end
+	return key
+end
+
+local function FAS_ComputeTokenLines(itemID)
+	local tokenLines = {};
+	local tokenInfo = FAS_TokenInfo[itemID];
+	if ((FAS_Config.ZG or FAS_Config.AQ20 or FAS_Config.AQ40) and  tokenInfo) then
+		local color = FAS_SPECIAL_VENDOR_COLOR;
+		local addedLines;
+		for _, faction in FAS_TokenFactions do
+			local _, _, factionAbbrev = string.find(faction, "(.-)_FACTION");
+			if (FAS_Config[factionAbbrev]) then
+				local reportLines = {};
+				for _, class in FAS_AllClasses do
+					if (not (class == "SHAMAN" and UnitFactionGroup("player") == "Alliance") and 
+					    not (class == "PALADIN" and UnitFactionGroup("player") == "Horde")) then
+						for _, rewardID in tokenInfo do
+							local reward = FAS_TokenRewards[rewardID];
+							if (reward and reward.class == class and reward.faction == faction) then
+								local repNeeded;
+								if (reward.rep) then
+									repNeeded = getglobal("FACTION_STANDING_LABEL"..reward.rep);
+								end
+								local reportLine = "";
+								local reward_type;
+								if reward.type == ENSCRIBE then
+									reward_type = string.format("|cff7fffd4%s|r",ENSCRIBE)
+								else
+									reward_type = reward.type
+								end
+								reportLine = reportLine .. reward_type;
+								if (repNeeded) then
+									reportLine = reportLine .. " ("..repNeeded..")";
+								end
+								reportLine = reportLine .. ", ";
+								if (reportLines[class]) then
+									reportLines[class] = reportLines[class] .. reportLine;
+								else
+									reportLines[class] = reportLine;
+								end
+							end
+						end
+						if (reportLines[class]) then
+							reportLines[class] = string.gsub(reportLines[class], ", $", "");
+						end
+					end
+				end
+				if (GFWTable.Count(reportLines) > 0) then
+					table.insert(tokenLines, { string.format(FAS_FACTION_REWARDS, getglobal(faction)), color.r, color.g, color.b });
+					addedLines = true;
+					for class, reportLine in reportLines do
+						local class_name = getglobal(class);
+						if class == myClass then
+							class_name = coloredClass
+						end
+						if class_name then
+							table.insert(tokenLines, { "  "..class_name..": "..reportLine, color.r, color.g, color.b });
+						end
+					end
+				end
+			end
+		end
+		if (addedLines) then
+			return tokenLines;
+		end
+	end
+
+	for key, tokenSetList in FAS_FactionTokenSets do
+		if (FAS_Config[key]) then
+			for _, coinSet in tokenSetList do
+				local found;
+				local otherCoins = {};
+				for _, coinID in coinSet do
+					if (itemID == coinID) then
+						found = true;
+					else
+						local itemText = FAS_TokenNames[coinID];
+						itemText = FAS_Localized[itemText] or itemText;
+						table.insert(otherCoins, itemText);
+					end
+				end
+				if (found) then
+					local color = FAS_SPECIAL_VENDOR_COLOR;
+					table.insert(tokenLines, { FAS_TURNIN.." "..getglobal(key.."_FACTION"), color.r, color.g, color.b });
+					if (table.getn(otherCoins) > 0) then
+						table.insert(tokenLines, { FAS_WITH.." "..table.concat(otherCoins, ", "), color.r, color.g, color.b });
+					end
+					return tokenLines;
+				end
+			end
+		end
+	end
+	return false;
+end
+
 local function FAS_Tooltip_Hook(frame, name, link, source)
 	
 	if (link) then
@@ -140,92 +251,25 @@ local function FAS_Tooltip_Hook(frame, name, link, source)
 			return true;
 		end
 
-		local tokenInfo = FAS_TokenInfo[itemID];
-		if ((FAS_Config.ZG or FAS_Config.AQ20 or FAS_Config.AQ40) and  tokenInfo) then
-			local color = FAS_SPECIAL_VENDOR_COLOR;
-			local addedLines;
-			for _, faction in FAS_TokenFactions do
-				local _, _, factionAbbrev = string.find(faction, "(.-)_FACTION");
-				if (FAS_Config[factionAbbrev]) then
-					local reportLines = {};
-					for _, class in FAS_AllClasses do
-						if (not (class == "SHAMAN" and UnitFactionGroup("player") == "Alliance") and 
-						    not (class == "PALADIN" and UnitFactionGroup("player") == "Horde")) then
-							for _, rewardID in tokenInfo do
-								local reward = FAS_TokenRewards[rewardID];
-								if (reward and reward.class == class and reward.faction == faction) then
-									local repNeeded;
-									if (reward.rep) then
-										repNeeded = getglobal("FACTION_STANDING_LABEL"..reward.rep);
-									end
-									local reportLine = "";
-									local reward_type;
-									if reward.type == ENSCRIBE then
-										reward_type = string.format("|cff7fffd4%s|r",ENSCRIBE)
-									else
-										reward_type = reward.type
-									end
-									reportLine = reportLine .. reward_type;
-									if (repNeeded) then
-										reportLine = reportLine .. " ("..repNeeded..")";
-									end
-									reportLine = reportLine .. ", ";
-									if (reportLines[class]) then
-										reportLines[class] = reportLines[class] .. reportLine;
-									else
-										reportLines[class] = reportLine;
-									end
-								end
-							end
-							if (reportLines[class]) then
-								reportLines[class] = string.gsub(reportLines[class], ", $", "");
-							end
-						end
-					end
-					if (GFWTable.Count(reportLines) > 0) then
-						frame:AddLine(string.format(FAS_FACTION_REWARDS, getglobal(faction)), color.r, color.g, color.b);
-						addedLines = true;
-						for class, reportLine in reportLines do
-							local class_name = getglobal(class);
-							if class == myClass then
-								class_name = coloredClass
-							end
-							if class_name then
-								frame:AddLine("  "..class_name..": "..reportLine, color.r, color.g, color.b);
-							end
-						end
-					end
-				end
+		-- B5: cached token lines (see FAS_ComputeTokenLines). The cache
+		-- value is a list, or false when computed empty (nil = not
+		-- computed yet for this key). Whole-table drop at 1000 keys.
+		local tokenCacheKey = FAS_TokenCacheKey(itemID)
+		local tokenLines = FAS_TokenCache[tokenCacheKey]
+		if (tokenLines == nil) then
+			tokenLines = FAS_ComputeTokenLines(itemID)
+			if (FAS_TokenCacheCount >= FAS_TOKEN_CACHE_MAX) then
+				FAS_TokenCache = {}
+				FAS_TokenCacheCount = 0
 			end
-			if (addedLines) then
-				return true;
-			end
+			FAS_TokenCache[tokenCacheKey] = tokenLines
+			FAS_TokenCacheCount = FAS_TokenCacheCount + 1
 		end
-
-		for key, tokenSetList in FAS_FactionTokenSets do
-			if (FAS_Config[key]) then
-				for _, coinSet in tokenSetList do
-					local found;
-					local otherCoins = {};
-					for _, coinID in coinSet do
-						if (itemID == coinID) then
-							found = true;
-						else
-							local itemText = FAS_TokenNames[coinID];
-							itemText = FAS_Localized[itemText] or itemText;
-							table.insert(otherCoins, itemText);
-						end
-					end
-					if (found) then
-						local color = FAS_SPECIAL_VENDOR_COLOR;
-						frame:AddLine(FAS_TURNIN.." "..getglobal(key.."_FACTION"), color.r, color.g, color.b);
-						if (table.getn(otherCoins) > 0) then
-							frame:AddLine(FAS_WITH.." "..table.concat(otherCoins, ", "), color.r, color.g, color.b);
-						end
-						return true;
-					end
-				end
+		if (tokenLines) then
+			for _, line in ipairs(tokenLines) do
+				frame:AddLine(line[1], line[2], line[3], line[4])
 			end
+			return true
 		end
 	end
 	
@@ -249,6 +293,10 @@ function FAS_OnLoad()
 end
 
 local function ToggleZGPatch(num) -- 1 = prenaxx, 2 = postnaxx
+	-- B5: the patch rewrites FAS_TokenInfo / FAS_LibramInfo in place, so
+	-- the cached token lines are stale after it runs.
+	FAS_TokenCache = {}
+	FAS_TokenCacheCount = 0
 	for token,data in pairs(FAS_TokenInfoPreNx[num]) do
 		FAS_TokenInfo[token] = data and data or nil
 	end
@@ -712,6 +760,10 @@ function FAS_OptionsClick()
 	local button = this:GetName();
 	local option = string.gsub(button, "FAS_OptionsButton_", "");
 	FAS_Config[option] = this:GetChecked();
+	-- B5: any config change can change the token lines; drop the cache.
+	-- (ZGPreNx additionally clears it inside ToggleZGPatch below.)
+	FAS_TokenCache = {}
+	FAS_TokenCacheCount = 0
 	if option == "ZGPreNx" then
 		if (FAS_Config[option]) then
 			ToggleZGPatch(1)

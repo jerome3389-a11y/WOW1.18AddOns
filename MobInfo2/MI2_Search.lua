@@ -22,6 +22,11 @@ MI2_SearchOptions.SortMode = "profit"
 
 local MI2_SearchResultList = {}
 local MI2_ItemsIdxList = ":"
+-- A25: item id -> lowercased item name, for the per-keystroke item
+-- search. Memory-only derived index; lazily filled from the item text
+-- on first use and maintained at the three write points + the delete
+-- point (see MI2_UpdateItemNameLower in MobInfo2.lua).
+MI2_ItemNameLower = {}
 MI2_NumMobsFound = 0
 
 
@@ -39,11 +44,19 @@ local function MI2_SearchForItems( itemName, enterItemsIntoList )
 	end
 
 	if itemName ~= "" or enterItemsIntoList then
+		-- A25: lower(itemName) once; per-item lowercase comes from the
+		-- index (pattern-find semantics unchanged, no plain flag added).
+		local lowerSearch = string.lower(itemName)
 		for idx in pairs(MI2_ItemNameTable) do
 			local itemFound = true
 			local itemText, itemColor = MI2_GetLootItemString( idx )
 			if itemName ~= "*" then
-				itemFound = string.find( string.lower(itemText), string.lower(itemName) ) ~= nil
+				local lowerText = MI2_ItemNameLower[idx]
+				if (not lowerText) then
+					lowerText = string.lower(itemText)
+					MI2_ItemNameLower[idx] = lowerText
+				end
+				itemFound = string.find( lowerText, lowerSearch ) ~= nil
 			end
 			if itemFound then
 				MI2_ItemsIdxList = MI2_ItemsIdxList..idx..":"

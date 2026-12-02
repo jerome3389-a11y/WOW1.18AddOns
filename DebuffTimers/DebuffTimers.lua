@@ -76,23 +76,35 @@ local DR_CLASS = {
 
 local timers = {}
 
+-- A37: ResolveEffectKey memo. The result only depends on the static
+-- _G.AUFdebuff.EFFECT table, so it is cleared in AUF:UpdateDatabase.
+local resolvedKeyCache = {}
+
 local function ResolveEffectKey(name)
 	if not name then return nil end
+	local cached = resolvedKeyCache[name]
+	if cached ~= nil then
+		if cached == false then return nil end
+		return cached
+	end
 	local effMap = _G.AUFdebuff and _G.AUFdebuff.EFFECT
 	if not effMap then return nil end
-	if effMap[name] then return name end
-
-	local stripped = string.gsub(name, "效果$", "")
-	if stripped ~= name and effMap[stripped] then
-		return stripped
+	local result = nil
+	if effMap[name] then
+		result = name
+	else
+		local stripped = string.gsub(name, "效果$", "")
+		if stripped ~= name and effMap[stripped] then
+			result = stripped
+		else
+			local withEffect = name .. "效果"
+			if effMap[withEffect] then
+				result = withEffect
+			end
+		end
 	end
-
-	local withEffect = name .. "效果"
-	if effMap[withEffect] then
-		return withEffect
-	end
-
-	return nil
+	resolvedKeyCache[name] = result or false
+	return result
 end
 
 local function GetSafeEffectInfo(name)
@@ -840,9 +852,13 @@ function AUF:UpdateDebuffs()
 
 	-- Scan the target's debuffs once (16 tooltip reads max), then match timers
 	-- against the lookup. Was: up to 16 tooltip reads per timer, every 0.1 s.
+	-- A37: anchors fetched once per slot; slotByEffect inverts the scan so
+	-- each timer is one table lookup instead of a 16-slot loop.
+	local anchors = {}
 	local debuffBySlot = {}
 	for i = 1, 16 do
 		local dAnchor = getglobal(AUF.DebuffAnchor .. i)
+		anchors[i] = dAnchor
 		if dAnchor then
 			local debuffName = UnitDebuffText("target", i)
 			if debuffName then
@@ -850,14 +866,19 @@ function AUF:UpdateDebuffs()
 			end
 		end
 	end
+	local slotByEffect = {}
+	for i, key in pairs(debuffBySlot) do
+		if not slotByEffect[key] then slotByEffect[key] = i end
+	end
 
 	for _, timer in pairs(timers) do
 		if not timer.DR and timer.END and timer.END > now and targetName == timer.UNIT then
 			local effInfo, resolvedKey = GetSafeEffectInfo(timer.EFFECT)
 			local matchKey = resolvedKey or timer.EFFECT
-			for i = 1, 16 do
-				local dAnchor = getglobal(AUF.DebuffAnchor .. i)
-				if dAnchor and debuffBySlot[i] == matchKey and not AUF.DoubleCheck[matchKey] then
+			local i = slotByEffect[matchKey]
+			if i then
+				local dAnchor = anchors[i]
+				if dAnchor and not AUF.DoubleCheck[matchKey] then
 					if matchKey ~= "破胆怒吼" then
 						AUF.DoubleCheck[matchKey] = true
 					end
@@ -914,6 +935,7 @@ function AUF:UpdateSavedVariables()
 end
 
 function AUF:UpdateDatabase()
+	resolvedKeyCache = {}
 	_G.AUFdebuff = { SPELL = {}, EFFECT = {} }
 	if type(_G.AUF_Debuff) ~= "table" then return end
 

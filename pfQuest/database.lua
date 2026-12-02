@@ -501,17 +501,29 @@ function pfDatabase:ShowExtendedTooltip(id, tooltip, parent, anchor, offx, offy)
   tooltip:Show()
 end
 
+-- A41: player skill-line cache (skill-line name -> rank), built once and
+-- reused for the whole quest scan; cleared on SKILL_LINES_CHANGED and
+-- PLAYER_ENTERING_WORLD (see quest.lua).
+local playerSkillCache = nil
+function pfDatabase:ClearPlayerSkillCache()
+  playerSkillCache = nil
+end
+
 -- GetPlayerSkill
 -- Returns false if the player doesn't have the required skill, or their rank if they do
 function pfDatabase:GetPlayerSkill(skill)
   if not professions[skill] then return false end
 
-  for i=0,GetNumSkillLines() do
-    local skillName, _, _, skillRank = GetSkillLineInfo(i)
-    if skillName == professions[skill] then
-      return skillRank
+  if not playerSkillCache then
+    playerSkillCache = {}
+    for i=0,GetNumSkillLines() do
+      local skillName, _, _, skillRank = GetSkillLineInfo(i)
+      if skillName then playerSkillCache[skillName] = skillRank end
     end
   end
+
+  local rank = playerSkillCache[professions[skill]]
+  if rank then return rank end
 
   return false
 end
@@ -1774,7 +1786,7 @@ pfDatabase.lastSearchResults = {["items"] = {}, ["quests"] = {}, ["objects"] = {
 -- E.g.: {{[5] = "Some Name", [231] = "Another Name"}, 2}
 -- If the query doesn't satisfy the minimum search length requiered for its
 -- type (number/string), the favourites for the `searchType` are returned.
-function pfDatabase:BrowserSearch(query, searchType)
+function pfDatabase:BrowserSearch(query, searchType, server)
   local queryLength = strlen(query) -- needed for some checks
   local queryNumber = tonumber(query) -- if nil, the query is NOT a number
   local results = {} -- save results
@@ -1783,9 +1795,13 @@ function pfDatabase:BrowserSearch(query, searchType)
   -- Set the DB to be searched
   local minChars = 3
   local minInts = 1
-  if (queryLength >= minChars) or (queryNumber and (queryLength >= minInts)) then -- make sure this is no fav display
+  -- A13: `server` (custom: prefix) bypasses the min-length gate, matching
+  -- the old direct GetIDByName call from the browser, which had no gate.
+  if server or (queryLength >= minChars) or (queryNumber and (queryLength >= minInts)) then -- make sure this is no fav display
     if ((queryLength > minChars) or (queryNumber and (queryLength > minInts)))
        and (pfDatabase.lastSearchQuery ~= "" and queryLength > strlen(pfDatabase.lastSearchQuery))
+       and (string.find(query, pfDatabase.lastSearchQuery, 1, true) == 1)
+       and (pfDatabase.lastSearchServer == server)
     then
       -- there are previous search results to use
       local searchDatabase = pfDatabase.lastSearchResults[searchType]
@@ -1807,24 +1823,42 @@ function pfDatabase:BrowserSearch(query, searchType)
               compare = strlower(dbLocale)
             end
           end
-          -- search and save on match
-          if (strfind(compare, search)) then
-            results[id] = dbLocale
+          -- same custom-server filter as GetIDByName
+          local custom = server and pfQuest_server[searchType] and pfQuest_server[searchType][id] or not server
+          -- search and save on match (plain find: user input may contain
+          -- Lua pattern characters; store the same shape GetIDByName
+          -- returns, i.e. the quest title string, not the whole loc table)
+          if custom and (strfind(compare, search, 1, true)) then
+            if (searchType == "quests") then
+              results[id] = dbLocale["T"]
+            else
+              results[id] = dbLocale
+            end
             resultCount = resultCount + 1
           end
         end
       end
+      -- A13: write back so the next keystroke can use the incremental path
+      pfDatabase.lastSearchQuery = query
+      pfDatabase.lastSearchResults[searchType] = results
+      pfDatabase.lastSearchServer = server
       return results, resultCount
     else
       -- no previous results, search whole DB
       if (queryNumber) then
         results = pfDatabase:GetIDByIDPart(query, searchType)
       else
-        results = pfDatabase:GetIDByName(query, searchType, true)
+        results = pfDatabase:GetIDByName(query, searchType, true, server)
       end
       local resultCount = 0
       for _,_ in pairs(results) do
         resultCount = resultCount + 1
+      end
+      -- A13: write back so the next keystroke can use the incremental path
+      if results then
+        pfDatabase.lastSearchQuery = query
+        pfDatabase.lastSearchResults[searchType] = results
+        pfDatabase.lastSearchServer = server
       end
       return results, resultCount
     end
@@ -1847,6 +1881,11 @@ local function LoadCustomData(always)
     end
     DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccpf|cffffffffQuest: |cff33ffcc" .. icount .. "|cffffffff " .. pfQuest_Loc["custom items loaded."])
   end
+  -- A13: custom server data changed the database; drop the incremental
+  -- browser-search cache so the next search scans the full tables.
+  pfDatabase.lastSearchQuery = ""
+  pfDatabase.lastSearchServer = nil
+  pfDatabase.lastSearchResults = {["items"] = {}, ["quests"] = {}, ["objects"] = {}, ["units"] = {}}
 end
 
 local pfServerScan = CreateFrame("Frame", "pfServerItemScan", UIParent)

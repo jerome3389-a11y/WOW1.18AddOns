@@ -42,7 +42,6 @@ SI_BG_Other = {
 	[24] = "WarlockSummoning",
 };
 
-SI_LOCAL_ITEM_CACHE = {};
 SI_LOCAL_USERS_ITEM_CACHE = {};
 
 SI_INFOTEXT_COLOR = "|cffe5cccc";
@@ -437,18 +436,7 @@ function SuperInspect_InspectPaperDollItemSlotButton_Update(button)
 			SI_AddMessage("itemCode="..itemCode);
 			hasfounditemonslot = true;
 			
-			local line_scan = getglobal("SuperInspectTTScanTextLeft1");
-			local iname = line_scan:GetText();
-			if (not iname) then
-				iname = "";
-			end
 			SuperInspectTTScan:Hide();
-
-			-- do local cache!
-			if (SI_LOCAL_ITEM_CACHE) then
-				SI_LOCAL_ITEM_CACHE[iname] = itemCode;
-				--SI_AddMessage("cache "..iname.." with "..link);
-			end
 			--SI_AddMessage("link");
 			--SI_AddMessage(link);
 			--r, g, b = line:GetTextColor() 
@@ -846,8 +834,63 @@ function SuperInspectItemBonuses_GetSetBonuses()
 	end
 end
 
+-- A18: memo for the per-line pattern matching in ScanPassive /
+-- ScanGeneric / ScanOther. The pattern tables are static, so one line's
+-- parsed bonus additions never change; only the accumulation differs.
+-- Snapshot the bonuses table, parse once, store the numeric delta keyed
+-- by line text, and replay the delta on later hits. Set bookkeeping
+-- (sets, coh/use tables, currentset) lives in ScanLine and is NOT
+-- cached: it depends on how many set pieces are worn, so it still runs
+-- live on every inspect. B9: the cache is persisted as a SavedVariable
+-- (see the toc) and capped at 500 entries with a whole-table drop; the
+-- count is lazily initialised from the loaded table on the first store.
+SI_BonusLineCache = SI_BonusLineCache or {};
+local SI_BonusLineCacheCount = nil;
+local SI_BonusLineCacheMax = 500;
+local function SI_StoreBonusLine(key, value)
+	if (SI_BonusLineCacheCount == nil) then
+		SI_BonusLineCacheCount = 0;
+		for _ in pairs(SI_BonusLineCache) do SI_BonusLineCacheCount = SI_BonusLineCacheCount + 1; end
+	end
+	if (SI_BonusLineCacheCount >= SI_BonusLineCacheMax) then
+		SI_BonusLineCache = {};
+		SI_BonusLineCacheCount = 0;
+	end
+	SI_BonusLineCache[key] = value;
+	SI_BonusLineCacheCount = SI_BonusLineCacheCount + 1;
+end
+local function SI_SnapshotBonuses()
+	local snap = {};
+	for k, v in pairs(SuperInspect_ItemBonuses_bonuses or {}) do snap[k] = v; end
+	return snap;
+end
+local function SI_BonusDelta(snap)
+	local delta = {};
+	for k, v in pairs(SuperInspect_ItemBonuses_bonuses) do
+		local old = snap[k] or 0;
+		if (v ~= old) then table.insert(delta, { k, v - old }); end
+	end
+	return delta;
+end
+local function SI_ApplyBonusDelta(delta)
+	for _, entry in ipairs(delta) do
+		SuperInspectItemBonuses_AddValue(entry[1], entry[2]);
+	end
+end
+
 -- Scans passive bonuses like "Set: " and "Equip: "
+local SI_ScanPassiveUncached;
 function SuperInspectItemBonuses_ScanPassive(line)
+	local cached = SI_BonusLineCache["P:" .. line];
+	if (cached) then
+		SI_ApplyBonusDelta(cached);
+		return;
+	end
+	local snap = SI_SnapshotBonuses();
+	SI_ScanPassiveUncached(line);
+	SI_StoreBonusLine("P:" .. line, SI_BonusDelta(snap));
+end
+SI_ScanPassiveUncached = function(line)
 	local i, p, value, found;
 
 	found = nil;
@@ -865,7 +908,19 @@ end
 
 
 -- Scans generic bonuses like "+3 Intellect" or "Arcane Resistance +4"
+local SI_ScanGenericUncached;
 function SuperInspectItemBonuses_ScanGeneric(line)
+	local cached = SI_BonusLineCache["G:" .. line];
+	if (cached) then
+		SI_ApplyBonusDelta(cached.delta);
+		return cached.found;
+	end
+	local snap = SI_SnapshotBonuses();
+	local found = SI_ScanGenericUncached(line);
+	SI_StoreBonusLine("G:" .. line, { found = found, delta = SI_BonusDelta(snap) });
+	return found;
+end
+SI_ScanGenericUncached = function(line)
 	local value, token, pos, tmpStr, found;
 
 	-- split line at "/" for enchants with multiple effects
@@ -904,7 +959,18 @@ function SuperInspectItemBonuses_ScanGeneric(line)
 end
 
 -- Scans last fallback for not generic enchants, like "Mana Regen x per 5 sec."
+local SI_ScanOtherUncached;
 function SuperInspectItemBonuses_ScanOther(line)
+	local cached = SI_BonusLineCache["O:" .. line];
+	if (cached) then
+		SI_ApplyBonusDelta(cached);
+		return;
+	end
+	local snap = SI_SnapshotBonuses();
+	SI_ScanOtherUncached(line);
+	SI_StoreBonusLine("O:" .. line, SI_BonusDelta(snap));
+end
+SI_ScanOtherUncached = function(line)
 	local i, p, value, start, found;
 
 	found = nil;

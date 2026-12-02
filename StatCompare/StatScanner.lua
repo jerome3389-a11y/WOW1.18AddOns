@@ -49,7 +49,62 @@ function StatScanner_AddBaseStatsFromAPI(link)
 	return added;
 end
 
+-- A17: single-item tooltip parse cache, keyed by the full item link
+-- (enchant/suffix included, so two versions of one item never share).
+-- A scan starts from empty tables, so a cached entry is restored by
+-- replacement, never merged. Buff scanning stays outside this cache.
+StatScanner_ScanCache = {};
+local StatScanner_ScanCacheCount = 0;
+local STATSCANNER_SCAN_CACHE_MAX = 200;
+-- B9: adopt the persisted scan cache (SavedVariable StatCompare_ScanCacheDB,
+-- see the toc). Same reference, so later stores write through to the SV.
+-- Called once from StatCompare_OnEvent on VARIABLES_LOADED, after the SVs
+-- have loaded. Entries are plain tables of strings/numbers, serializable.
+function StatScanner_AdoptPersistedCache()
+	if (StatCompare_ScanCacheDB) then
+		StatScanner_ScanCache = StatCompare_ScanCacheDB;
+		StatScanner_ScanCacheCount = 0;
+		for _ in pairs(StatScanner_ScanCache) do StatScanner_ScanCacheCount = StatScanner_ScanCacheCount + 1; end
+	else
+		StatCompare_ScanCacheDB = StatScanner_ScanCache;
+	end
+end
+local function StatScanner_CopyFlat(src)
+	local dst = {};
+	for k, v in pairs(src) do dst[k] = v; end
+	return dst;
+end
+local function StatScanner_CopySetcount(src)
+	local dst = {};
+	for k, v in pairs(src) do
+		if (type(v) == "table") then
+			local entry = {};
+			for k2, v2 in pairs(v) do entry[k2] = v2; end
+			dst[k] = entry;
+		else
+			dst[k] = v;
+		end
+	end
+	return dst;
+end
+function StatScanner_ClearScanCache()
+	StatScanner_ScanCache = {};
+	StatScanner_ScanCacheCount = 0;
+	-- B9: keep the persisted copy pointing at the live table.
+	if (StatCompare_ScanCacheDB) then StatCompare_ScanCacheDB = StatScanner_ScanCache; end
+end
+
 function StatScanner_Scan(link)
+	local cached = link and StatScanner_ScanCache[link];
+	if (cached) then
+		StatScanner_bonuses = StatScanner_CopyFlat(cached.bonuses);
+		StatScanner_sets = StatScanner_CopyFlat(cached.sets);
+		StatScanner_setcount = StatScanner_CopySetcount(cached.setcount);
+		StatScanner_currentset = cached.currentset;
+		StatScanner_currentsetcount = cached.currentsetcount;
+		StatScanner_APIAdded = StatScanner_CopyFlat(cached.apiAdded);
+		return;
+	end
 	StatScanner_bonuses = {};
 	StatScanner_sets = {};
 	StatScanner_setcount = {};
@@ -74,8 +129,25 @@ function StatScanner_Scan(link)
 		val = nil;
 		if (tmpText:GetText()) then
 			tmpStr = tmpText:GetText();
-			StatScanner_ScanLine(tmpStr,1);
+				StatScanner_ScanLine(tmpStr,1);
+			end
 		end
+	if (link) then
+		if (StatScanner_ScanCacheCount >= STATSCANNER_SCAN_CACHE_MAX) then
+			StatScanner_ScanCache = {};
+			StatScanner_ScanCacheCount = 0;
+			-- B9: the SV must follow the rebind, or the next login reloads the dropped entries.
+			if (StatCompare_ScanCacheDB) then StatCompare_ScanCacheDB = StatScanner_ScanCache; end
+		end
+		StatScanner_ScanCache[link] = {
+			bonuses = StatScanner_CopyFlat(StatScanner_bonuses),
+			sets = StatScanner_CopyFlat(StatScanner_sets),
+			setcount = StatScanner_CopySetcount(StatScanner_setcount),
+			currentset = StatScanner_currentset,
+			currentsetcount = StatScanner_currentsetcount,
+			apiAdded = StatScanner_CopyFlat(StatScanner_APIAdded),
+		};
+		StatScanner_ScanCacheCount = StatScanner_ScanCacheCount + 1;
 	end
 end
 

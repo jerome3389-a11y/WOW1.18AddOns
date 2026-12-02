@@ -1,6 +1,9 @@
 DYKey = nil;
 local pre_UseAction;
 DYVar = { init, attack, once, combat, hate, shot = true, crazy = true, cast = true, target, dead, friend, yellow, class, mount, buff, debuff, use = true, aiminit, dk = true, invul = true, panic, usetimer = 0; };
+-- A4: DK ("Civilian") result cache, keyed by target name; cleared on
+-- PLAYER_TARGET_CHANGED (see DefendYourself_OnEvent).
+local DY_DKCacheTarget, DY_DKCacheIsDK = nil, nil
 function DefendYourself_OnLoad()
 	SlashCmdList["DEFENDSLASH"] = DefendYourself_Main_ChatCommandHandler;
 	SLASH_DEFENDSLASH1 = "/defendyourself";
@@ -66,6 +69,7 @@ function DefendYourself_OnEvent(event, arg1, arg2, arg3)
 		if DYturn_Event then DYturn_Event(event, arg1, arg2, arg3); end
 		if event == "PLAYER_TARGET_CHANGED" then
 			DYVar.once = true;
+			DY_DKCacheTarget = nil;
 		elseif event == "PLAYER_ENTER_COMBAT" then
 			DYVar.combat = true;
 		elseif event == "PLAYER_LEAVE_COMBAT" then
@@ -522,23 +526,34 @@ debuff support toggled on.]]
 function DefendYourself_buff()
 	local pow = 0;
 	DYVar.mount = nil;
-	DefendYourselfTip:ClearLines();
-	for i = 1, getn(DefendYourself_selfbuff), 1 do
-		if pow == 1 then break; end
-		local j = 1;
-		while UnitBuff("player", j) do
+	-- A4: scan the player's buffs once into a name set (DLL-first: with
+	-- SuperWoW, UnitBuff returns the spellID and SpellInfo gives the
+	-- localized name with zero tooltip work; without the DLL fall back to
+	-- the tooltip, as before). Was: 9 self-buffs x every buff slot, one
+	-- tooltip read per cell, every frame.
+	local buffNames = {};
+	local j = 1;
+	local texture, _, _, spellID = UnitBuff("player", j);
+	while texture do
+		local msg;
+		if SpellInfo and spellID then msg = SpellInfo(spellID); end
+		if not msg then
+			DefendYourselfTip:ClearLines();
 			DefendYourselfTip:SetUnitBuff("player", j);
-			local msg = DefendYourselfTipTextLeft1:GetText();
-			local texture = UnitBuff("player", j);
-			if (string.find(texture,"Spell_Nature_Swiftness") or -- Summon Felsteed, Summon Warhorse
-				string.find(texture,"Ability_Mount") or string.find(texture,"INV_Misc_Foot_Kodo")) then
-					DYVar.mount = true;
-			end
-			if (msg == DefendYourself_selfbuff[i]) then
-				pow = 1;
-				break;
-			end
-			j = j + 1;
+			msg = DefendYourselfTipTextLeft1:GetText();
+		end
+		if msg then buffNames[msg] = true; end
+		if (string.find(texture,"Spell_Nature_Swiftness") or -- Summon Felsteed, Summon Warhorse
+			string.find(texture,"Ability_Mount") or string.find(texture,"INV_Misc_Foot_Kodo")) then
+				DYVar.mount = true;
+		end
+		j = j + 1;
+		texture, _, _, spellID = UnitBuff("player", j);
+	end
+	for i = 1, getn(DefendYourself_selfbuff), 1 do
+		if buffNames[DefendYourself_selfbuff[i]] then
+			pow = 1;
+			break;
 		end
 	end
 	if pow == 0 then
@@ -556,18 +571,28 @@ end
 
 function DefendYourself_debuff()
 	local pow = 0;
-	DefendYourselfTip:ClearLines();
-	for i = 1, getn(DefendYourself_noattack), 1 do
-		if pow == 1 then break; end
-		local j = 1;
-		while UnitDebuff("target", j) do
+	-- A4: scan the target's debuffs once into a name set (DLL-first, tooltip
+	-- fallback as before). Was: 19 no-attack names x up to 16 debuff slots,
+	-- one tooltip read per cell, every frame.
+	local debuffNames = {};
+	local j = 1;
+	local texture, _, _, spellID = UnitDebuff("target", j);
+	while texture do
+		local msg;
+		if SpellInfo and spellID then msg = SpellInfo(spellID); end
+		if not msg then
+			DefendYourselfTip:ClearLines();
 			DefendYourselfTip:SetUnitDebuff("target", j);
-			local msg = DefendYourselfTipTextLeft1:GetText();
-			if (msg == DefendYourself_noattack[i]) then
-				pow = 1;
-				break;
-			end
-			j = j + 1;
+			msg = DefendYourselfTipTextLeft1:GetText();
+		end
+		if msg then debuffNames[msg] = true; end
+		j = j + 1;
+		texture, _, _, spellID = UnitDebuff("target", j);
+	end
+	for i = 1, getn(DefendYourself_noattack), 1 do
+		if debuffNames[DefendYourself_noattack[i]] then
+			pow = 1;
+			break;
 		end
 	end
 	if pow == 0 then
@@ -585,6 +610,13 @@ function DefendYourself_debuff()
 end
 
 function DefendYourself_DK()
+	-- A4: the "Civilian" result only depends on the target itself, so cache
+	-- it per target name (cleared on PLAYER_TARGET_CHANGED).
+	local targetName = UnitName("target");
+	if targetName and targetName == DY_DKCacheTarget then
+		if DY_DKCacheIsDK then DYVar.dk = true; else DYVar.dk = nil; end
+		return;
+	end
 	DefendYourselfTip:ClearLines();
 	DefendYourselfTip:SetUnit("target");
 	DYVar.dk = true;
@@ -594,6 +626,10 @@ function DefendYourself_DK()
 			DYVar.dk = nil;
 			break;
 		end
+	end
+	if targetName then
+		DY_DKCacheTarget = targetName;
+		DY_DKCacheIsDK = DYVar.dk;
 	end
 end
 

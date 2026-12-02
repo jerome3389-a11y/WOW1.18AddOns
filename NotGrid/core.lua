@@ -322,6 +322,12 @@ function NotGrid:UNIT_AURA(unitid)
 	self.Compost:Reclaim(auratable)
 end
 
+-- A23: spellID -> aura name memo. Spell data is static within a session,
+-- so a resolved name never expires and needs no invalidation. Only
+-- successful SpellInfo results are stored; a nil result falls through to
+-- the Gratuity tooltip path below every time (never cached as "unknown").
+local NotGrid_AuraNameCache = {}
+
 -- Get one aura's name. Fast path (SuperWoW): the spell ID comes straight
 -- from UnitBuff/UnitDebuff and SpellInfo turns it into a name, no tooltip
 -- work. Fallback (no SuperWoW, or an aura without a spell ID): the
@@ -339,7 +345,12 @@ function NotGrid:GetAuraName(unitid, index, isDebuff)
 			spellID = sid
 		end
 		if spellID then
-			local name = SpellInfo(spellID)
+			-- A23: memoize the DLL lookup; only successful names are stored.
+			local name = NotGrid_AuraNameCache[spellID]
+			if (name == nil) then
+				name = SpellInfo(spellID)
+				if (name) then NotGrid_AuraNameCache[spellID] = name end
+			end
 			if name then
 				return name
 			end

@@ -626,6 +626,10 @@ function Zorlen_OnLoad()
 	ZorlenFrame:RegisterEvent("BAG_UPDATE")
 	ZorlenFrame:RegisterEvent("UNIT_INVENTORY_CHANGED")
 	ZorlenFrame:RegisterEvent("LEARNED_SPELL_IN_TAB")
+	ZorlenFrame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+	ZorlenFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
+	ZorlenFrame:RegisterEvent("UPDATE_MACROS")
+	ZorlenFrame:RegisterEvent("CHARACTER_POINTS_CHANGED")
 	ZorlenFrame:RegisterEvent("CHAT_MSG_COMBAT_HOSTILE_DEATH")
 	ZorlenFrame:RegisterEvent("UNIT_AURA")
 	SlashCmdList["Zorlen"] = Zorlen_SlashHandler
@@ -1175,6 +1179,7 @@ function Zorlen_InventoryScan_timer_function()
 end
 
 function Zorlen_BagScan_timer_function()
+	Zorlen_BuildBagIndex()
 	Zorlen_UpdateEatItemInfo()
 	Zorlen_UpdateDrinkItemInfo()
 end
@@ -1375,6 +1380,7 @@ function Zorlen_OnEvent(event, arg1, arg2, arg3)
 			
 			--------------------------------------------------------------------------------------------------------
 	elseif (event == "BAG_UPDATE") then
+			Zorlen_BagIndexDirty = true
 			---------------------------
 			
 			if not ZorlenConfig[ZORLEN_ZPN][ZORLEN_FOODOFF] then
@@ -1454,7 +1460,18 @@ function Zorlen_OnEvent(event, arg1, arg2, arg3)
 
 			Zorlen_ClearSpellIDCache()
 			Zorlen_Button_MaxRank = {}
+			Zorlen_ActionButtonCache = {}
+			Zorlen_TalentRankCache = nil
 			Zorlen_RegisterButtons()
+			
+			--------------------------------------------------------------------------------------------------------
+	elseif (event == ("ACTIONBAR_SLOT_CHANGED")) or (event == ("ACTIONBAR_PAGE_CHANGED")) or (event == ("UPDATE_MACROS")) or (event == ("CHARACTER_POINTS_CHANGED")) then
+			---------------------------
+			
+			-- B4/B6: action-bar contents or talent points changed; the
+			-- slot -> spell cache and the talent-rank cache are stale.
+			Zorlen_ActionButtonCache = {}
+			Zorlen_TalentRankCache = nil
 			
 			--------------------------------------------------------------------------------------------------------
 	elseif (event == ("ACTIONBAR_HIDEGRID")) then
@@ -2621,19 +2638,30 @@ end
 -- Returns the the value of how many talent points that have been spent on a talent.
 -- Example: Zorlen_GetTalentRank("Talent Name") == 1
 -- Example above will return true if the named talent has only one point spent in it.
+-- B6: talent name -> invested points, built on first use per talent;
+-- cleared on LEARNED_SPELL_IN_TAB / CHARACTER_POINTS_CHANGED (see OnEvent).
+Zorlen_TalentRankCache = Zorlen_TalentRankCache or {}
 function Zorlen_GetTalentRank(TalentName)
   if not TalentName then return 0 end
+  local cached = Zorlen_TalentRankCache[TalentName]
+  if cached ~= nil then return cached end
+  local rank = 0
+  local found = false
   local tabs = GetNumTalentTabs()
   for tab = 1, tabs do
     local talents = GetNumTalents(tab)
     for idx = 1, talents do
-      local name, _, _, _, rank = GetTalentInfo(tab, idx)
+      local name, _, _, _, r = GetTalentInfo(tab, idx)
       if name == TalentName then
-        return rank
+        rank = r
+        found = true
+        break
       end
     end
+    if found then break end
   end
-  return 0
+  Zorlen_TalentRankCache[TalentName] = rank
+  return rank
 end
 
 function Zorlen_GetSpellTextureByName(SpellName, Book)
@@ -4500,6 +4528,7 @@ function Zorlen_InventoryScan(Healing, ShadowDamage, SpellDamage)
   Zorlen_PlusHealingMin, Zorlen_PlusHealingMax = 0, 0
   Zorlen_VariableHealing = 0
   Zorlen_SpellDamage, Zorlen_ShadowDamage = 0, 0
+  Zorlen_InventorySlotCache = Zorlen_InventorySlotCache or {}
 
   local needHeal, needSpell, needShadow = Healing, SpellDamage, ShadowDamage
 
@@ -4508,6 +4537,10 @@ function Zorlen_InventoryScan(Healing, ShadowDamage, SpellDamage)
   local getg = getglobal
   local sfind = string.find
   local SetsWorn = {}
+  -- A15: per-slot parse cache (link + which bonuses are wanted -> the
+  -- slot's contributions); acc holds the current slot's contributions
+  -- while parsing, then is committed to the globals + cache at slot end.
+  local acc = nil
 
   -- helpers (no extra tables created)
   local function parseBonus(text)
@@ -4547,13 +4580,13 @@ function Zorlen_InventoryScan(Healing, ShadowDamage, SpellDamage)
 
   local function addHealingMinMax(minp, maxp)
     if not minp then return end
-    Zorlen_PlusHealingMin = Zorlen_PlusHealingMin + minp
-    Zorlen_PlusHealingMax = Zorlen_PlusHealingMax + (maxp or minp)
+    acc.healMin = acc.healMin + minp
+    acc.healMax = acc.healMax + (maxp or minp)
   end
 
   local function addSpellAndShadow(val)
-    if needSpell then Zorlen_SpellDamage = Zorlen_SpellDamage + val end
-    if needShadow then Zorlen_ShadowDamage = Zorlen_ShadowDamage + val end
+    if needSpell then acc.spell = acc.spell + val end
+    if needShadow then acc.shadow = acc.shadow + val end
   end
 
   local function tryWizardOils(text)
@@ -4566,7 +4599,23 @@ function Zorlen_InventoryScan(Healing, ShadowDamage, SpellDamage)
   end
 
   for slot = 0, 23 do repeat
-    if not GetInventoryItemLink("player", slot) then break end
+    local slotLink = GetInventoryItemLink("player", slot)
+    if not slotLink then break end
+    -- A15: unchanged link + same wanted bonuses -> reuse the cached
+    -- per-slot contributions, no tooltip scan. The link itself is the
+    -- invalidation (enchant changes the link, so it is re-scanned).
+    local needsKey = (needHeal and "H" or "") .. (needSpell and "S" or "") .. (needShadow and "D" or "")
+    local slotCache = Zorlen_InventorySlotCache[slot]
+    if slotCache and slotCache.link == slotLink and slotCache.needs == needsKey then
+      Zorlen_PlusHealingMin = Zorlen_PlusHealingMin + slotCache.healMin
+      Zorlen_PlusHealingMax = Zorlen_PlusHealingMax + slotCache.healMax
+      Zorlen_VariableHealing = Zorlen_VariableHealing + slotCache.varHeal
+      Zorlen_SpellDamage = Zorlen_SpellDamage + slotCache.spell
+      Zorlen_ShadowDamage = Zorlen_ShadowDamage + slotCache.shadow
+      if slotCache.setName then SetsWorn[slotCache.setName] = true end
+      break
+    end
+    acc = { healMin = 0, healMax = 0, varHeal = 0, spell = 0, shadow = 0 }
 
 	Tooltip:SetInventoryItem("player", slot)
 	local lines = Tooltip:NumLines()
@@ -4604,7 +4653,7 @@ function Zorlen_InventoryScan(Healing, ShadowDamage, SpellDamage)
 				addSpellAndShadow(minp or 0); handled = true
 			elseif needShadow
 				and inArray(LOCALIZATION_ZORLEN.ShadowDamageBonusWordsArray, bonusName) then
-				if minp then Zorlen_ShadowDamage = Zorlen_ShadowDamage + minp end
+				if minp then acc.shadow = acc.shadow + minp end
 				handled = true
 			end
 			end
@@ -4613,13 +4662,13 @@ function Zorlen_InventoryScan(Healing, ShadowDamage, SpellDamage)
 		if not handled then
 			if needHeal then
 			local v = findPhraseNumber(text, LOCALIZATION_ZORLEN.HealingBonusPhraseArray)
-			if v then Zorlen_VariableHealing = Zorlen_VariableHealing + v; handled = true end
+			if v then acc.varHeal = acc.varHeal + v; handled = true end
 			end
 
 			if not handled and (needSpell or needHeal or needShadow) then
 			local v = findPhraseNumber(text, LOCALIZATION_ZORLEN.SpellDamageAndHealingBonusPhraseArray)
 			if v then
-				if needHeal then Zorlen_VariableHealing = Zorlen_VariableHealing + v end
+				if needHeal then acc.varHeal = acc.varHeal + v end
 				addSpellAndShadow(v); handled = true
 			end
 			end
@@ -4632,12 +4681,19 @@ function Zorlen_InventoryScan(Healing, ShadowDamage, SpellDamage)
 
 			if not handled and needShadow then
 			local v = findPhraseNumber(text, LOCALIZATION_ZORLEN.ShadowDamageBonusPhraseArray)
-			if v then Zorlen_ShadowDamage = Zorlen_ShadowDamage + v; handled = true end
+			if v then acc.shadow = acc.shadow + v; handled = true end
 			end
 		end
 	end
 
 	until true end
+  -- A15: commit this slot's contributions to the totals and the cache.
+  Zorlen_PlusHealingMin = Zorlen_PlusHealingMin + acc.healMin
+  Zorlen_PlusHealingMax = Zorlen_PlusHealingMax + acc.healMax
+  Zorlen_VariableHealing = Zorlen_VariableHealing + acc.varHeal
+  Zorlen_SpellDamage = Zorlen_SpellDamage + acc.spell
+  Zorlen_ShadowDamage = Zorlen_ShadowDamage + acc.shadow
+  Zorlen_InventorySlotCache[slot] = { link = slotLink, needs = needsKey, healMin = acc.healMin, healMax = acc.healMax, varHeal = acc.varHeal, spell = acc.spell, shadow = acc.shadow, setName = setNameSeen }
   until true end
 
   -- Summary (optional)
@@ -4835,6 +4891,35 @@ function Zorlen_useContainerItemBySlotNumber(bag, slot, name)
 	return false
 end
 
+-- A6: shared bag index: one scan per bag change, shared by every by-name /
+-- by-tooltip bag lookup (eat/drink, useItem, trinkets, ...). Rebuilt lazily
+-- when dirty (BAG_UPDATE sets the flag) and eagerly by the 1s bag-scan
+-- timer. Entries are {bag, slot, name, id, count}, in bag/slot order.
+Zorlen_BagIndex = nil
+Zorlen_BagIndexDirty = true
+function Zorlen_BuildBagIndex()
+	if Zorlen_BagIndex and not Zorlen_BagIndexDirty then return Zorlen_BagIndex end
+	local index = {}
+	for bag = 0, NUM_BAG_FRAMES do
+		local bagslots = GetContainerNumSlots(bag)
+		if bagslots and bagslots > 0 then
+			for slot = 1, bagslots do
+				local link = GetContainerItemLink(bag, slot)
+				if link then
+					local n, d = Zorlen_DecodeItemLink(link)
+					if n then
+						local _, count = GetContainerItemInfo(bag, slot)
+						table.insert(index, { bag = bag, slot = slot, name = n, id = d, count = count })
+					end
+				end
+			end
+		end
+	end
+	Zorlen_BagIndex = index
+	Zorlen_BagIndexDirty = false
+	return index
+end
+
 function Zorlen_GiveContainerItemSlotNumberWithLowestCountByName(name, find, notname, id)
 	return Zorlen_GiveContainerItemSlotNumberByName(name, find, notname, "LowestCount", id)
 end
@@ -4852,14 +4937,17 @@ function Zorlen_GiveContainerItemSlotNumberByName(name, find, notname, mode, id)
 		local link = nil
 		local bagslots = nil
 		local PlayerLevel = UnitLevel("player")
-		for bag=0,NUM_BAG_FRAMES do
-			bagslots = GetContainerNumSlots(bag)
-			if bagslots and bagslots > 0 then
-				for slot=1,bagslots do
-					link = GetContainerItemLink(bag, slot)
-					if link then
-						local n, d = Zorlen_DecodeItemLink(link)
+		-- A6: iterate the shared bag index (one scan per bag change);
+		-- match on the stored name/id instead of re-decoding every link.
+		for _, entry in ipairs(Zorlen_BuildBagIndex()) do
+			local bag, slot = entry.bag, entry.slot
+			local n, d = entry.name, entry.id
 						if (id and d and (d == id or ""..d == id or "item:"..d..":0:0:0" == id or "item:"..d == id or d..":0:0:0" == id)) or (n and find and string.find(n, name) and (not notname or not string.find(n, notname))) or (not find and n == name) then
+							-- A6: live-verify the indexed slot before trusting it
+							link = GetContainerItemLink(bag, slot)
+							if link then
+								local vn, vd = Zorlen_DecodeItemLink(link)
+								if vn == n and vd == d then
 							local RequiredLevelNumberToHigh = nil
 							if PlayerLevel ~= Zorlen_MaxPlayerLevel then
 								local RequiredLevelNumber = nil
@@ -4921,10 +5009,9 @@ function Zorlen_GiveContainerItemSlotNumberByName(name, find, notname, mode, id)
 									s = slot
 								end
 							end
+								end
+							end
 						end
-					end
-				end
-			end
 		end
 		if b and s then
 			return b, s, fullcount
@@ -4953,13 +5040,13 @@ function Zorlen_GiveContainerItemSlotNumberByToolTipLineText(name, find, notname
 		local c = 0
 		local b = nil
 		local s = nil
-		local bagslots = nil
 		local PlayerLevel = UnitLevel("player")
-		for bag=0,NUM_BAG_FRAMES do
-			bagslots = GetContainerNumSlots(bag)
-			if bagslots and bagslots > 0 then
-				for slot=1,bagslots do
-					if GetContainerItemLink(bag, slot) then
+		-- A6: enumerate occupied slots from the shared bag index; the
+		-- per-slot tooltip read itself is unchanged (tooltip text cannot
+		-- come from the link index).
+		for _, entry in ipairs(Zorlen_BuildBagIndex()) do
+			local bag, slot = entry.bag, entry.slot
+			if GetContainerItemLink(bag, slot) then
 						local RequiredLevelNumberToHigh = nil
 						local lt = nil
 						local lefttext = nil
@@ -5064,8 +5151,6 @@ function Zorlen_GiveContainerItemSlotNumberByToolTipLineText(name, find, notname
 							end
 						end
 					end
-				end
-			end
 		end
 		if b then
 			return b, s, fullcount
@@ -6242,10 +6327,20 @@ function Zorlen_RegisterButtons(show)
 	end
 end
 
+-- B4: slot -> (spell name, rank, rank name, macro text) cache, filled by
+-- Zorlen_RegisterButtons' 120-slot scan and by cache misses here; cleared
+-- on ACTIONBAR_SLOT_CHANGED / ACTIONBAR_PAGE_CHANGED / UPDATE_MACROS /
+-- LEARNED_SPELL_IN_TAB. A miss falls back to the tooltip scan below.
+Zorlen_ActionButtonCache = Zorlen_ActionButtonCache or {}
 function Zorlen_GiveActionButtonToolTipFirstLineInfo(slot)
+	if slot and Zorlen_ActionButtonCache[slot] then
+		local cached = Zorlen_ActionButtonCache[slot]
+		return cached[1], cached[2], cached[3], cached[4]
+	end
 	if slot and HasAction(slot) then
 		local text = GetActionText(slot)
 		if text then
+			Zorlen_ActionButtonCache[slot] = { nil, nil, nil, text }
 			return nil, nil, nil, text
 		end
 		local lt = nil
@@ -6286,6 +6381,7 @@ function Zorlen_GiveActionButtonToolTipFirstLineInfo(slot)
 				RankName = ""
 				SpellRank = 1
 			end
+			Zorlen_ActionButtonCache[slot] = { SpellName, SpellRank, RankName, nil }
 			return SpellName, SpellRank, RankName, nil
 		end
 	end	

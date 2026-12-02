@@ -389,6 +389,7 @@ function MI2_SlashAction_ImportMobData()
 	for itemId, itemInfo in MI2_ItemNameTable_Import do
 		if not MI2_ItemNameTable[itemId] then
 			MI2_ItemNameTable[itemId] = itemInfo
+			MI2_UpdateItemNameLower(itemId)
 			newItems = newItems + 1
 		end
 	end

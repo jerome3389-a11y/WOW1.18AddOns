@@ -4,6 +4,7 @@
 ## Author: Marcus S. Zarra / BigRedBrent / Xii
 ## Version: 5.0.9
 ## SavedVariables: ZorlenConfig
+## SavedVariablesPerCharacter: Zorlen_SpellInfo
 ## OptionalDeps: myAddOns
 ## X-TocFileBuildNumber: 700
 ## X-Category: MYADDONS_CATEGORY_OTHERS

@@ -12,6 +12,34 @@ CT_ShowHealthPercentage = 1
 CT_HealthTextSize = 10
 CT_HealthTextColor = { r = 1, g = 1, b = 1 }
 
+-- A2: settings persist in a per-character SavedVariables table.
+-- SavedVariables load after this file runs, so the saved values are
+-- applied on VARIABLES_LOADED, not here; /pb is the only writer.
+local function PartyBuffs_SaveSettings()
+    PartyBuffsDB = PartyBuffsDB or {};
+    PartyBuffsDB.showParty = CT_ShowPartyBuffs;
+    PartyBuffsDB.showPet = CT_ShowPetBuffs;
+    PartyBuffsDB.showHealth = CT_ShowHealthPercentage;
+    PartyBuffsDB.healthSize = CT_HealthTextSize;
+    PartyBuffsDB.healthColor = { r = CT_HealthTextColor.r, g = CT_HealthTextColor.g, b = CT_HealthTextColor.b };
+    PartyBuffsDB.numShown = CT_NUM_SHOWN_PARTY_BUFFS;
+end
+local PartyBuffs_Frame = CreateFrame("Frame");
+PartyBuffs_Frame:RegisterEvent("VARIABLES_LOADED");
+PartyBuffs_Frame:SetScript("OnEvent", function()
+    if (PartyBuffsDB) then
+        if (PartyBuffsDB.showParty ~= nil) then CT_ShowPartyBuffs = PartyBuffsDB.showParty; end
+        if (PartyBuffsDB.showPet ~= nil) then CT_ShowPetBuffs = PartyBuffsDB.showPet; end
+        if (PartyBuffsDB.showHealth ~= nil) then CT_ShowHealthPercentage = PartyBuffsDB.showHealth; end
+        if (PartyBuffsDB.healthSize ~= nil) then CT_HealthTextSize = PartyBuffsDB.healthSize; end
+        if (PartyBuffsDB.healthColor) then CT_HealthTextColor = { r = PartyBuffsDB.healthColor.r, g = PartyBuffsDB.healthColor.g, b = PartyBuffsDB.healthColor.b }; end
+        if (PartyBuffsDB.numShown ~= nil) then
+            CT_NUM_SHOWN_PARTY_BUFFS = PartyBuffsDB.numShown;
+            CT_NUM_SHOWN_PET_BUFFS = math.min(PartyBuffsDB.numShown, CT_NUM_PET_BUFFS);
+        end
+    end
+end);
+
 -- === 工具函数 ===
 local function pb_msg(text)
     if DEFAULT_CHAT_FRAME then
@@ -171,9 +199,11 @@ SlashCmdList["PARTYBUFFS"] = function(msg)
     if cmd == "party" or cmd == "队友" then
         if arg == "on" or arg == "开" or arg == "启用" then
             CT_ShowPartyBuffs = 1
+            PartyBuffs_SaveSettings();
             pb_msg("队友增益：|cff00ff00已开启|r")
         elseif arg == "off" or arg == "关" or arg == "禁用" then
             CT_ShowPartyBuffs = 0
+            PartyBuffs_SaveSettings();
             pb_msg("队友增益：|cffff0000已关闭|r")
         else
             pb_msg("用法：/pb party on|off （开/关队友增益）")
@@ -182,9 +212,11 @@ SlashCmdList["PARTYBUFFS"] = function(msg)
     elseif cmd == "pet" or cmd == "宠物" then
         if arg == "on" or arg == "开" or arg == "启用" then
             CT_ShowPetBuffs = 1
+            PartyBuffs_SaveSettings();
             pb_msg("宠物增益：|cff00ff00已开启|r")
         elseif arg == "off" or arg == "关" or arg == "禁用" then
             CT_ShowPetBuffs = 0
+            PartyBuffs_SaveSettings();
             pb_msg("宠物增益：|cffff0000已关闭|r")
         else
             pb_msg("用法：/pb pet on|off （开/关宠物增益）")
@@ -194,6 +226,7 @@ SlashCmdList["PARTYBUFFS"] = function(msg)
         local n = tonumber(arg)
         if n and n >= 4 and n <= CT_NUM_PARTY_BUFFS then
             CT_NUM_SHOWN_PARTY_BUFFS = n
+            PartyBuffs_SaveSettings();
             CT_NUM_SHOWN_PET_BUFFS = math.min(n, CT_NUM_PET_BUFFS)
             local rows = math.ceil(n / 7)
             pb_msg("每个队友最多显示 |cffffff00" .. n .. "|r 个增益（" .. rows .. "行，每行最多7个，宠物最多9个）")
@@ -204,12 +237,14 @@ SlashCmdList["PARTYBUFFS"] = function(msg)
     elseif cmd == "health" or cmd == "hp" or cmd == "血量" then
         if arg == "on" or arg == "开" or arg == "启用" then
             CT_ShowHealthPercentage = 1
+            PartyBuffs_SaveSettings();
             pb_msg("血量百分比：|cff00ff00已开启|r")
             for i = 1, 4 do
                 CT_PartyBuffs_UpdateHealthText(i)
             end
         elseif arg == "off" or arg == "关" or arg == "禁用" then
             CT_ShowHealthPercentage = 0
+            PartyBuffs_SaveSettings();
             pb_msg("血量百分比：|cffff0000已关闭|r")
             for i = 1, 4 do
                 local healthText = getglobal("PartyMemberFrame"..i.."HealthText")
@@ -225,6 +260,7 @@ SlashCmdList["PARTYBUFFS"] = function(msg)
         local n = tonumber(arg)
         if n and n >= 8 and n <= 20 then
             CT_HealthTextSize = n
+            PartyBuffs_SaveSettings();
             pb_msg("血量文字大小已设置为 |cffffff00" .. n .. "|r")
             for i = 1, 4 do
                 CT_PartyBuffs_UpdateHealthText(i)
@@ -238,6 +274,7 @@ SlashCmdList["PARTYBUFFS"] = function(msg)
         r, g, b = tonumber(r), tonumber(g), tonumber(b)
         if r and g and b and r >= 0 and r <= 1 and g >= 0 and g <= 1 and b >= 0 and b <= 1 then
             CT_HealthTextColor = { r = r, g = g, b = b }
+            PartyBuffs_SaveSettings();
             pb_msg(string.format("血量文字颜色已设置为 |cff%02x%02x%02x●|r", r*255, g*255, b*255))
             for i = 1, 4 do
                 CT_PartyBuffs_UpdateHealthText(i)

@@ -2,6 +2,12 @@
 -- Contains all functions for a profession --
 ---------------------------------------------
 
+-- A8: GetAllAvailableSkillsForProfession result cache, keyed by
+-- (profession, max_phase, class). All three inputs are session constants,
+-- so the cache never expires. Callers get a shallow copy of the list:
+-- SortArrayByProperty sorts in place, and one caller re-sorts by id.
+local availableSkillsCache = {}
+
 MTSL_LOGIC_PROFESSION = {
     RACIAL_BONUS = 15,
 
@@ -170,6 +176,13 @@ MTSL_LOGIC_PROFESSION = {
     -- return               Array       All the skills for one profession sorted by name or minimim skill
     ------------------------------------------------------------------------------------------------
     GetAllAvailableSkillsForProfession = function(self, profession_name, max_phase, class_name)
+        local cache_key = profession_name .. "|" .. tostring(max_phase) .. "|" .. tostring(class_name)
+        local cached = availableSkillsCache[cache_key]
+        if cached then
+            local copy = {}
+            for _, v in ipairs(cached) do table.insert(copy, v) end
+            return copy
+        end
         local profession_skills = {}
 
         if MTSL_DATA["skills"][profession_name] ~= nil then
@@ -183,8 +196,10 @@ MTSL_LOGIC_PROFESSION = {
         end
         -- sort the array by minimum skill
         MTSL_TOOLS:SortArrayByProperty(profession_skills, "min_skill")
-
-        return profession_skills
+        availableSkillsCache[cache_key] = profession_skills
+        local copy = {}
+        for _, v in ipairs(profession_skills) do table.insert(copy, v) end
+        return copy
     end,
 
     -----------------------------------------------------------------------------------------------

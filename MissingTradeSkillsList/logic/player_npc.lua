@@ -628,13 +628,20 @@ MTSL_LOGIC_PLAYER_NPC = {
     UpdateMissingSkillsForTradeSkillCurrentPlayer = function(self, profession_name, amount_specs_learned)
         -- get the list of learned skills
         local known_skill_names = MTSL_LOGIC_PROFESSION:GetSkillNamesCurrentTradeSkill()
+        -- A8: learned names as a normalised set, built once per scan; was
+        -- ListContainsKeyIgnoreCasingAndSpaces (linear scan + re-normalising
+        -- both sides on every comparison) per available skill.
+        local known_skill_names_set = {}
+        for _, n in pairs(known_skill_names) do
+            known_skill_names_set[MTSL_TOOLS:StripSpacesAndLower(n)] = true
+        end
 
         -- get the list of available skills in the current phase for the profession,
         local available_skills = MTSL_LOGIC_PROFESSION:GetAllAvailableSkillsForProfession(profession_name, MTSL_DATA.CURRENT_PATCH_LEVEL, MTSL_CURRENT_PLAYER.CLASS)
 
         for _, skill in pairs(available_skills) do
             --We learned the skill
-            if MTSL_TOOLS:ListContainsKeyIgnoreCasingAndSpaces(known_skill_names, MTSLUI_TOOLS:GetLocalisedData(skill)) then
+            if known_skill_names_set[MTSL_TOOLS:StripSpacesAndLower(MTSLUI_TOOLS:GetLocalisedData(skill))] then
                  table.insert(MTSL_CURRENT_PLAYER.TRADESKILLS[profession_name].LEARNED_SKILLS, skill.id)
                  MTSL_CURRENT_PLAYER.TRADESKILLS[profession_name].AMOUNT_LEARNED = MTSL_CURRENT_PLAYER.TRADESKILLS[profession_name].AMOUNT_LEARNED + 1
              else

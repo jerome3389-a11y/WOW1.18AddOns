@@ -129,22 +129,37 @@ local function ExtendTooltip(tooltip)
 	end
 end
 
-local lastSearchName
-local lastSearchID
-
+-- A11/B8: name -> itemID memory table (every GetItemInfo result found
+-- during a scan is stored, so any later name hits the table). Backed by
+-- AtlasLootCharDB.ItemNameToID (SavedVariablesPerCharacter) so names found
+-- in an earlier session need no scan. Names never found are NOT stored as
+-- a negative (the ID cap / uncached-item problem in the report). Cap raised
+-- 99999 -> 200000: LibItem-enUS already lists IDs up to 92079.
+local itemIDByName = nil
 local function GetItemIDByName(name)
 	if not name then return nil end
-	if name ~= lastSearchName then
-		for itemID = 1, 99999 do
-			local itemName = GetItemInfo(itemID)
-			if itemName and itemName == name then
-				lastSearchID = itemID
-				break
-			end
+	if not itemIDByName then
+		itemIDByName = {}
+		if AtlasLootCharDB and AtlasLootCharDB.ItemNameToID then
+			for k, v in pairs(AtlasLootCharDB.ItemNameToID) do itemIDByName[k] = v end
 		end
-		lastSearchName = name
 	end
-	return lastSearchID
+	local id = itemIDByName[name]
+	if id then return id end
+	for itemID = 1, 200000 do
+		local itemName = GetItemInfo(itemID)
+		if itemName and itemName ~= "" then
+			if not itemIDByName[itemName] then
+				itemIDByName[itemName] = itemID
+				if AtlasLootCharDB then
+					AtlasLootCharDB.ItemNameToID = AtlasLootCharDB.ItemNameToID or {}
+					AtlasLootCharDB.ItemNameToID[itemName] = itemID
+				end
+			end
+			if itemName == name then return itemID end
+		end
+	end
+	return nil
 end
 
 local function HookTooltip(tooltip)

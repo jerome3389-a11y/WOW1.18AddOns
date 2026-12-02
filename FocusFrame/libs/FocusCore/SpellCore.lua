@@ -4,6 +4,22 @@
 if FSPELLCASTINGCOREgetBuffs then return end -- was FSPELLCASTINGCOREgetDebuffs, which is never defined
 
 local Cast          = {}        local casts     = {}
+local castsByCaster = {}
+-- B2: caster -> current cast index for the per-frame focus cast bar.
+-- Rebuilt, not incrementally maintained: the removal paths (the
+-- positional tremove in tableMaintenance / removeDoubleCast /
+-- forceHideTableItem) all share the same pattern, so an incremental update
+-- at any one of them can disagree with what was actually removed. Rebuilds
+-- happen at the few mutation points below and are O(len(casts)), which is
+-- tiny next to the per-frame scan they replace. Two casts of one caster
+-- (only possible for channel casts of different spells) resolve to the
+-- latest one; the old scan returned the first in pairs order.
+local function rebuildCastsByCaster()
+	castsByCaster = {}
+	for _, v in pairs(casts) do
+		castsByCaster[v.caster] = v
+	end
+end
 local InstaBuff     = {}        local iBuffs    = {}
 local buff          = {}        local buffList  = {}
 Cast.__index        = Cast
@@ -143,6 +159,9 @@ local forceHideTableItem = function(tab, caster, spell, debuffsOnly)
 		-- triggers UNIT_AURA for focus
 		Focus:SetData("auraUpdate", 1)
 	end
+	-- B2: this remover also serves casts (see the call sites); keep the
+	-- index in sync when it is the casts table that changed.
+	if tab == casts then rebuildCastsByCaster() end
 end
 
 local lastCleared = GetTime()
@@ -151,6 +170,7 @@ local tableMaintenance = function(reset)
 		casts = {}
 		iBuffs = {}
 		buffList = {}
+		castsByCaster = {}
 		return
 	end
 
@@ -164,6 +184,9 @@ local tableMaintenance = function(reset)
 		end
 		i = i + 1
 	end
+	-- B2: the sweep above removes by position; rebuild instead of guessing
+	-- which caster was removed.
+	rebuildCastsByCaster()
 
 	removeExpiredTableEntries(getTime, iBuffs) -- casting speed buffs
 
@@ -195,6 +218,8 @@ local removeDoubleCast = function(caster)
 		if j.caster == caster then tremove(casts, k) end
 		k = k + 1
 	end
+	-- B2
+	rebuildCastsByCaster()
 end
 
 local checkForChannels = function(caster, spell)
@@ -265,6 +290,8 @@ local newCast = function(caster, spell, channel)
 			if tMod > 0 then
 				local n = Cast.create(caster, spell, info, tMod, getTime, channel)
 				tinsert(casts, n)
+				-- B2
+				rebuildCastsByCaster()
 			end
 		end
 	end
@@ -804,11 +831,7 @@ end]]
 
 FSPELLCASTINGCOREgetCast = function(caster)
 	if caster then
-		for k, v in pairs(casts) do
-			if v.caster == caster then
-				return v
-			end
-		end
+		return castsByCaster[caster]
 	end
 
 	return nil

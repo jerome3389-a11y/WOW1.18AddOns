@@ -796,7 +796,7 @@ pfBrowser.input:SetScript("OnTextChanged", function()
   for _, caption in ipairs({"Units","Objects","Items","Quests"}) do
     local searchType = strlower(caption)
 
-    local data = (strlen(text) >= 3 or custom) and pfDatabase:GetIDByName(text, searchType, true, custom) or pfBrowser_fav[searchType]
+    local data = (strlen(text) >= 3 or custom) and pfDatabase:BrowserSearch(text, searchType, custom) or pfBrowser_fav[searchType]
 
     local i = 0
     for id, text in pairs(data) do

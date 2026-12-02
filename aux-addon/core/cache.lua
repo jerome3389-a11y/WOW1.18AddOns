@@ -155,9 +155,16 @@ end
 function merchant_sell_scan()
 	for slot in inventory() do
 		T.temp(slot)
-		local item_info = T.temp-container_item(unpack(slot))
-		if item_info then
-			aux.account_data.merchant_sell[item_info.item_id] = item_info.tooltip_money / item_info.aux_quantity
+		-- A33: merchant_sell is already persisted; only tooltip-scan the
+		-- slots whose item ID is not in it yet. The ID comes from the
+		-- bag link (cheap), before container_item's tooltip scan.
+		local link = GetContainerItemLink(unpack(slot))
+		local item_id = link and parse_link(link)
+		if not (item_id and aux.account_data.merchant_sell[item_id]) then
+			local item_info = T.temp-container_item(unpack(slot))
+			if item_info then
+				aux.account_data.merchant_sell[item_info.item_id] = item_info.tooltip_money / item_info.aux_quantity
+			end
 		end
 	end
 end

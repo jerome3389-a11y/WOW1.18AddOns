@@ -1369,14 +1369,34 @@ function StatCompare_SpellStats_GetTotalValue(effect)
 	return value;
 end;
 
+-- A20: talent-coefficient cache, keyed by talent id. The result depends
+-- only on the matched talent's rank, so a hit re-checks just that one
+-- talent with a single GetTalentInfo call; CHARACTER_POINTS_CHANGED
+-- clears the table (respec / point changes all go through it).
+local SC_TalentCoeffCache = {};
+local SC_TalentCoeffFrame = CreateFrame("Frame");
+SC_TalentCoeffFrame:RegisterEvent("CHARACTER_POINTS_CHANGED");
+SC_TalentCoeffFrame:SetScript("OnEvent", function()
+	SC_TalentCoeffCache = {};
+end);
+
 function StatCompare_SpellStats_CheckTalents(talentids)
+	local cached = SC_TalentCoeffCache[talentids];
+	if (cached) then
+		local _, icon, _, _, rank = GetTalentInfo(cached.tab, cached.index);
+		if (icon == cached.icon and rank == cached.rank) then
+			return cached.value;
+		end
+	end
 	local numTabs = GetNumTalentTabs();
 	for t=1, numTabs do
 		local numTalents = GetNumTalents(t);
 		for i=1, numTalents do
 			local name,icon,x,y,rank,max = GetTalentInfo(t,i);
 			if(SC_Talents[talentids] and SC_Talents[talentids].texture == icon) then
-				return SC_Talents[talentids].rankratio[rank];
+				local value = SC_Talents[talentids].rankratio[rank];
+				SC_TalentCoeffCache[talentids] = { tab = t, index = i, icon = icon, rank = rank, value = value };
+				return value;
 			end
 		end
 	end

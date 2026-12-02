@@ -169,12 +169,20 @@ local spellFound, En_LoseControl_DebuffTexture, En_Debuff_Duration
 function En_LCPlayer_OnEvent()
 	spellFound = false
 	for i=1, 16 do
-		local texture = UnitDebuff("player", i)
-		En_LCTooltip:ClearLines()
-		En_LCTooltip:SetUnitDebuff("player", i)
-		local buffName = En_LCTooltipTextLeft1:GetText()
-		
-		if spellIds[buffName] then
+		-- A5: DLL-first name (SuperWoW UnitDebuff returns the spellID;
+		-- SpellInfo gives the name with no tooltip read), tooltip fallback;
+		-- stop at the first empty slot (debuff slots are contiguous).
+		local texture, _, _, spellID = UnitDebuff("player", i)
+		if not texture then break end
+		local buffName
+		if SpellInfo and spellID then buffName = SpellInfo(spellID) end
+		if not buffName then
+			En_LCTooltip:ClearLines()
+			En_LCTooltip:SetUnitDebuff("player", i)
+			buffName = En_LCTooltipTextLeft1:GetText()
+		end
+
+		if buffName and spellIds[buffName] then
 			spellFound = true
 			for j=0, 31 do
 				local buffTexture = GetPlayerBuffTexture(j)

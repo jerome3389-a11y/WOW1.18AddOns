@@ -83,6 +83,46 @@ function AQ_OnLoad()
 	tinsert(UISpecialFrames, "AtlasQuestOptionFrame")
 end
 
+-- A9: static quest indexes, built lazily once (AtlasQuest.data is static
+-- within a session). Declared before AtlasQuest_OnEvent so the handler can
+-- see them as locals. Title index stores LISTS: the same title can appear
+-- in two dungeons/factions. Both the raw title and the prefix-stripped
+-- title are indexed, using exactly the gsub from CheckCompletedQuests.
+local AtlasQuest_TitleIndex = nil
+local AtlasQuest_IdIndex = nil
+local function AtlasQuest_BuildIndex()
+	if AtlasQuest_TitleIndex then return end
+	AtlasQuest_TitleIndex = {}
+	AtlasQuest_IdIndex = {}
+	local function addTitle(title, pos)
+		if not title then return end
+		if not AtlasQuest_TitleIndex[title] then AtlasQuest_TitleIndex[title] = {} end
+		table.insert(AtlasQuest_TitleIndex[title], pos)
+	end
+	for k, v in pairs(AtlasQuest.data) do
+		for k2, v2 in pairs(AtlasQuest.data[k]) do
+			if type(AtlasQuest.data[k][k2]) == "table" then
+				for i = 1, getn(AtlasQuest.data[k][k2]) do
+					local q = AtlasQuest.data[k][k2][i]
+					if q then
+						local pos = { dungeon = k, faction = k2, index = i }
+						addTitle(q.title, pos)
+						local clean = gsub(q.title or "", "^[%(%)T*W*%d%.]+ ", "")
+						if clean ~= q.title then addTitle(clean, pos) end
+						if q.id then
+							local id = tonumber(q.id)
+							if id then
+								if not AtlasQuest_IdIndex[id] then AtlasQuest_IdIndex[id] = {} end
+								table.insert(AtlasQuest_IdIndex[id], pos)
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+end
+
 function AtlasQuest_OnEvent()
 	if ( event == "VARIABLES_LOADED" ) then
 		DEFAULT_CHAT_FRAME:AddMessage(L.ADDON_LOADED)
@@ -113,34 +153,26 @@ function AtlasQuest_OnEvent()
 	elseif ( event == "CHAT_MSG_SYSTEM" ) then
 		if ( strfind(arg1, SearchPattern ) ) then
 			local _, _, questName = strfind(arg1, SearchPattern)
-			for k, v in pairs(AtlasQuest.data) do
-				for k2, v2 in pairs(AtlasQuest.data[k]) do
-					if ( k2 == PlayerFaction ) then
-						for i = 1, getn(AtlasQuest.data[k][k2]) do
-							if ( AtlasQuest.data[k][k2][i].title == questName ) then
-								AtlasQuest_CharData[k][k2][i] = true
-								return
-							end
-						end
+			AtlasQuest_BuildIndex()
+			local positions = questName and AtlasQuest_TitleIndex[questName] or nil
+			if positions then
+				for _, pos in ipairs(positions) do
+					if pos.faction == PlayerFaction then
+						AtlasQuest_CharData[pos.dungeon][pos.faction][pos.index] = true
 					end
 				end
 			end
 		end
 	elseif ( event == "CHAT_MSG_ADDON" and arg1 == "TWQUEST" ) then
 		local completedQuests = AQ_Split(arg2, " ")
+		AtlasQuest_BuildIndex()
 		for _, id in pairs(completedQuests) do
 			id = tonumber(id)
 			if id then
-				for index, data in ipairs(AtlasQuest.data) do
-					for faction, quests in ipairs(data) do
-						if type(quests) == "table" then
-							for i = 1, getn(quests) do
-								if tonumber(quests[i].id) == id then
-									AtlasQuest_CharData[index][faction][i] = true
-									break
-								end
-							end
-						end
+				local positions = AtlasQuest_IdIndex[id]
+				if positions then
+					for _, pos in ipairs(positions) do
+						AtlasQuest_CharData[pos.dungeon][pos.faction][pos.index] = true
 					end
 				end
 			end
@@ -247,20 +279,14 @@ function AtlasQuest_CheckCompletedQuests()
 	for i = 1, GetNumQuestLogEntries() do
 		local questLogTitle, _, _, isHeader, _, isComplete = GetQuestLogTitle(i)
 		if ( questLogTitle and not isHeader and isComplete ) then
-			for k, v in pairs(AtlasQuest.data) do
-				for k2, v2 in pairs(AtlasQuest.data[k]) do
-					if ( k2 == PlayerFaction and AtlasQuest.data[k][k2] ) then
-						for j = 1, getn(AtlasQuest.data[k][k2]) do
-							local dataTitle = AtlasQuest.data[k][k2][j].title
-							if ( dataTitle ) then
-								local cleanTitle = gsub(dataTitle, "^[%(%)T*W*%d%.]+ ", "")
-								if ( dataTitle == questLogTitle or cleanTitle == questLogTitle ) then
-									if ( AtlasQuest_CharData[k] and AtlasQuest_CharData[k][k2] and not AtlasQuest_CharData[k][k2][j] ) then
-										AtlasQuest_CharData[k][k2][j] = true
-										marked = true
-									end
-								end
-							end
+			AtlasQuest_BuildIndex()
+			local positions = AtlasQuest_TitleIndex[questLogTitle]
+			if positions then
+				for _, pos in ipairs(positions) do
+					if pos.faction == PlayerFaction then
+						if ( AtlasQuest_CharData[pos.dungeon] and AtlasQuest_CharData[pos.dungeon][pos.faction] and not AtlasQuest_CharData[pos.dungeon][pos.faction][pos.index] ) then
+							AtlasQuest_CharData[pos.dungeon][pos.faction][pos.index] = true
+							marked = true
 						end
 					end
 				end

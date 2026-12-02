@@ -79,6 +79,21 @@ local function zGetHexColor(color)
 		return string.format("%2x%2x%2x",color.r*255,color.g*255,color.b*255)
 	end
 end
+-- A38: faction name -> standingId, built once on first use (same traversal
+-- as before, header rows skipped); rebuilt on UPDATE_FACTION.
+local zFactionStandingCache = nil
+local function zGetFactionStanding(label)
+	if not zFactionStandingCache then
+		zFactionStandingCache = {}
+		for i = 1, GetNumFactions() do
+			local name, _, standingId, _, _, _, _, _, isHeader = GetFactionInfo(i)
+			if isHeader == nil and name then
+				zFactionStandingCache[name] = standingId
+			end
+		end
+	end
+	return label and zFactionStandingCache[label] or nil
+end
 local function zGetUnitFaction(unit)
 	local id = UnitReaction(unit, "player")
 	if not id then return "" end
@@ -88,13 +103,9 @@ local function zGetUnitFaction(unit)
 			label = getglobal("GameTooltipTextLeft"..i):GetText()
 			if label and label ~= PVP_ENABLED then break end
 		end
-		local name, standingId, isHeader
-		for i = 1, GetNumFactions() do
-			name, _, standingId, _, _, _, _,_, isHeader, _, _ = GetFactionInfo(i)
-			if isHeader == nil and name == label then
-				id = standingId
-				break
-			end
+		local standingId = zGetFactionStanding(label)
+		if standingId then
+			id = standingId
 		end
 	end
 	local ret = GetText("FACTION_STANDING_LABEL"..id, UnitSex("player"))
@@ -148,6 +159,8 @@ function zTipFormat(unit)
 	local unitRace = UnitRace(unit)
 	local ctype = UnitCreatureType(unit)
 	local unitGuild = GetGuildInfo(unit)
+	local playerGuild = unitGuild
+	if unit ~= "player" then playerGuild = GetGuildInfo("player") end
 	
 	--~ 尸体，排除猎人假死
 	local bdead = UnitHealth(unit) <= 0 and (not isplayer or UnitIsDeadOrGhost(unit))
@@ -373,7 +386,7 @@ function zTipFormat(unit)
 		end
 	end
 --~ 标记本工会为亮色
-	if isplayer and unitGuild == GetGuildInfo("player") then
+	if isplayer and unitGuild == playerGuild then
 		GameTooltipTextLeft2:SetTextColor(0.9, 0.5, 0.9)
 	end
 	
@@ -650,17 +663,20 @@ function TinyTip_SetUnit(this,unit,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10)
 	GameTooltip.unit = unit
 end
 
-local function OnEvent()	
+local function OnEvent()
 	if _G.event == "UPDATE_MOUSEOVER_UNIT" then
 		if UnitExists("mouseover") then
 			if GameTooltip.SetUnit then GameTooltip:SetUnit("mouseover") end
 		end
+	elseif _G.event == "UPDATE_FACTION" then
+		zFactionStandingCache = nil
 	end
 end
 
 EventFrame = _G.CreateFrame("Frame", "TinyTipEventFrame", GameTooltip)
 EventFrame:SetScript("OnEvent", OnEvent)
 EventFrame:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
+EventFrame:RegisterEvent("UPDATE_FACTION")
 
 if GameTooltip.SetUnit and GameTooltip.SetUnit ~= _G.TinyTip_SetUnit then
 	GameTooltip.SetUnit = _G.TinyTip_SetUnit

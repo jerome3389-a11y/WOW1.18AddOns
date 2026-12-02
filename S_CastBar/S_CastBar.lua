@@ -48,8 +48,31 @@ SpellToTicks = {
 	["精神鞭笞"]	= 3,
 }
 
+-- A43: spell name -> channel ticks memo (DBC data is static within a
+-- session; cleared on SPELLS_CHANGED / LEARNED_SPELL_IN_TAB, see the
+-- cache frame below). SpellToTicks table values take priority at the call
+-- site and are unaffected.
+local S_CastBar_TicksCache = {}
+-- B7: cast name -> item icon memo. Positive hits are permanent (same-name
+-- item icon never changes); negative results live in a separate table
+-- cleared on BAG_UPDATE, so a newly acquired item shows its icon.
+local S_CastBar_ItemIconCache = {}
+local S_CastBar_ItemIconNeg = {}
+local S_CastBar_CacheFrame = CreateFrame("Frame")
+S_CastBar_CacheFrame:RegisterEvent("SPELLS_CHANGED")
+S_CastBar_CacheFrame:RegisterEvent("LEARNED_SPELL_IN_TAB")
+S_CastBar_CacheFrame:RegisterEvent("BAG_UPDATE")
+S_CastBar_CacheFrame:SetScript("OnEvent", function()
+	if event == "BAG_UPDATE" then
+		S_CastBar_ItemIconNeg = {}
+	else
+		S_CastBar_TicksCache = {}
+	end
+end)
+
 -- Nampower：从 DBC 算引导法术跳数（持续时间/跳间隔），算不出返回 nil；effectAmplitude 是 nampower DBC_FIELDS.md 所列 SpellRec 数组字段（跳间隔）
 local function S_CastBar_GetTicks(spellName)
+	if S_CastBar_TicksCache[spellName] then return S_CastBar_TicksCache[spellName] end
 	if not GetSpellIdForName or not GetSpellDuration or not GetSpellRec then return nil end
 	local ok, spellId = pcall(GetSpellIdForName, spellName)
 	if not ok or not spellId or spellId == 0 then return nil end
@@ -63,7 +86,10 @@ local function S_CastBar_GetTicks(spellName)
 	end
 	if not amp or amp <= 0 then return nil end
 	local n = math.floor(ms / amp + 0.5)
-	if n > 0 then return n end
+	if n > 0 then
+		S_CastBar_TicksCache[spellName] = n
+		return n
+	end
 	return nil
 end
 		
@@ -229,25 +255,36 @@ hooksecurefunc("CastingBarFrame_OnEvent", function()
 		-- 查不到时扫背包：背包数据是本地的，格子贴图直接取，不依赖物品查询。
 		if not S_icon then
 			local castName = InCasting_SpellName or GetBarText
-			local itemIcon = ninth(GetItemInfo(castName))
-			if itemIcon and itemIcon ~= "" then
-				S_icon = itemIcon
+			if castName and S_CastBar_ItemIconCache[castName] then
+				S_icon = S_CastBar_ItemIconCache[castName]
+			elseif castName and S_CastBar_ItemIconNeg[castName] then
+				-- B7: negative result cached this bag state; BAG_UPDATE clears it.
 			elseif castName then
-				for bag = 0, 4 do
-					for slot = 1, GetContainerNumSlots(bag) do
-						local link = GetContainerItemLink(bag, slot)
-						if link then
-							local _, _, bagItemName = string.find(link, "%[(.-)%]")
-							if bagItemName == castName then
-								local texture = GetContainerItemInfo(bag, slot)
-								if texture then
-									S_icon = texture
-									break
+				local itemIcon = ninth(GetItemInfo(castName))
+				if itemIcon and itemIcon ~= "" then
+					S_icon = itemIcon
+				else
+					for bag = 0, 4 do
+						for slot = 1, GetContainerNumSlots(bag) do
+							local link = GetContainerItemLink(bag, slot)
+							if link then
+								local _, _, bagItemName = string.find(link, "%[(.-)%]")
+								if bagItemName == castName then
+									local texture = GetContainerItemInfo(bag, slot)
+									if texture then
+										S_icon = texture
+										break
+									end
 								end
 							end
 						end
+						if S_icon then break end
 					end
-					if S_icon then break end
+				end
+				if S_icon then
+					S_CastBar_ItemIconCache[castName] = S_icon
+				else
+					S_CastBar_ItemIconNeg[castName] = true
 				end
 			end
 		end

@@ -37,7 +37,7 @@ function TurtleMail:init()
 
   -- Register events
   self.update_frame:SetScript( "OnEvent", function() self[ event ]() end )
-  for _, event in { "ADDON_LOADED", "PLAYER_LOGIN", "UI_ERROR_MESSAGE", "CURSOR_UPDATE", "BAG_UPDATE", "MAIL_SHOW", "MAIL_CLOSED", "MAIL_SEND_SUCCESS", "MAIL_INBOX_UPDATE" } do
+  for _, event in { "ADDON_LOADED", "PLAYER_LOGIN", "UI_ERROR_MESSAGE", "CURSOR_UPDATE", "BAG_UPDATE", "MAIL_SHOW", "MAIL_CLOSED", "MAIL_SEND_SUCCESS", "MAIL_INBOX_UPDATE", "FRIENDLIST_UPDATE", "GUILD_ROSTER_UPDATE" } do
     self.update_frame:RegisterEvent( event )
   end
 
@@ -91,13 +91,16 @@ function TurtleMail.slash_command( args )
     if args == "clear sent" then
       m.info( L[ "Sent log cleared." ] )
       m.api.TurtleMail_Log[ "Sent" ] = {}
+      m.log_filter_cache = nil
     elseif args == "clear received" then
       m.info( L[ "Received log cleared." ] )
       m.api.TurtleMail_Log[ "Received" ] = {}
+      m.log_filter_cache = nil
     elseif args == "clear names" then
       m.info( L[ "Recipient autocomplete names have been cleared." ] )
       local key = m.api.GetCVar( "realmName" ) .. "|" .. m.api.UnitFactionGroup( "player" )
       m.api.TurtleMail_AutoCompleteNames[ key ] = {}
+      m.autocomplete_cache = nil
     end
   end
 
@@ -295,6 +298,15 @@ function TurtleMail.MAIL_SEND_SUCCESS()
   end
 end
 
+-- A26: friend/guild changes invalidate the autocomplete candidate cache.
+function TurtleMail.FRIENDLIST_UPDATE()
+  m.autocomplete_cache = nil
+end
+
+function TurtleMail.GUILD_ROSTER_UPDATE()
+  m.autocomplete_cache = nil
+end
+
 -- 主题匹配回退：中文客户端的拍卖行发件人不是英文名，按邮件主题判定
 -- （与 log.add 的 5 个 AUCTION_*_MAIL_SUBJECT 模式一致；名表保留，OR 关系，只增不减）
 local function is_auction_mail_subject( subject )
@@ -336,6 +348,7 @@ end
 function TurtleMail.add_auto_complete_name( name )
   local key = m.api.GetCVar( "realmName" ) .. "|" .. m.api.UnitFactionGroup( "player" )
   m.api.TurtleMail_AutoCompleteNames[ key ][ name ] = m.api.GetTime()
+  m.autocomplete_cache = nil
 end
 
 function TurtleMail.inbox_load()
@@ -1166,29 +1179,45 @@ do
     table.setn( matches, 0 )
     index = nil
 
-    local autoCompleteNames = {}
-    for name, time in m.api.TurtleMail_AutoCompleteNames[ m.api.GetCVar "realmName" .. "|" .. m.api.UnitFactionGroup "player" ] do
-      table.insert( autoCompleteNames, { name = name, time = time } )
-    end
-    table.sort( autoCompleteNames, function( a, b ) return b.time < a.time end )
-
-    local ignore = { [ m.api.UnitName "player" ] = true }
-    local function process( name )
-      if name then
-        if not ignore[ name ] and string.find( string.upper( name ), string.upper( input ), nil, true ) == 1 then
-          table.insert( matches, name )
-        end
-        ignore[ name ] = true
+    -- A26: the merged ordered deduped candidate list is cached on the
+    -- module table (the do-block locals are invisible to the writers, so
+    -- the cache cannot live in the block). Per keystroke only the prefix
+    -- filter below runs; the list is built once and dropped when names,
+    -- friends or the guild roster change. Build order and dedup are the
+    -- same as before: auto-complete names (time desc), friends, guild.
+    if not m.autocomplete_cache then
+      local autoCompleteNames = {}
+      for name, time in m.api.TurtleMail_AutoCompleteNames[ m.api.GetCVar "realmName" .. "|" .. m.api.UnitFactionGroup "player" ] do
+        table.insert( autoCompleteNames, { name = name, time = time } )
       end
+      table.sort( autoCompleteNames, function( a, b ) return b.time < a.time end )
+
+      local candidates = {}
+      local ignore = { [ m.api.UnitName "player" ] = true }
+      local function process( name )
+        if name then
+          if not ignore[ name ] then
+            table.insert( candidates, name )
+          end
+          ignore[ name ] = true
+        end
+      end
+      for _, t in autoCompleteNames do
+        process( t.name )
+      end
+      for i = 1, m.api.GetNumFriends() do
+        process( m.api.GetFriendInfo( i ) )
+      end
+      for i = 1, m.api.GetNumGuildMembers( true ) do
+        process( m.api.GetGuildRosterInfo( i ) )
+      end
+      m.autocomplete_cache = candidates
     end
-    for _, t in autoCompleteNames do
-      process( t.name )
-    end
-    for i = 1, m.api.GetNumFriends() do
-      process( m.api.GetFriendInfo( i ) )
-    end
-    for i = 1, m.api.GetNumGuildMembers( true ) do
-      process( m.api.GetGuildRosterInfo( i ) )
+    local upperInput = string.upper( input )
+    for _, name in ipairs( m.autocomplete_cache ) do
+      if string.find( string.upper( name ), upperInput, 1, true ) == 1 then
+        table.insert( matches, name )
+      end
     end
 
     ---@diagnostic disable-next-line: undefined-field
@@ -1442,6 +1471,61 @@ end
 ---| "Sent"
 ---| "Received"
 
+-- A27: the log-filter predicate and its cache key, shared by log.populate
+-- and log.add. The key covers every input the predicate reads (log type,
+-- all filter flags, filter player, adjusted start/end), so a cached
+-- filtered list is only reused when all of them are unchanged.
+local function log_filter_predicate( item, filters, start_time, end_time )
+  local ret =
+      (filters.Money and item.money and item.money > 0 and (not item.cod or item.cod == 0) and not item.ah)
+      or
+      (filters.COD and item.cod and item.cod > 0)
+      or
+      (filters.Other and (not item.cod or item.cod == 0) and not item.ah and not item.returned and (not item.money or item.money == 0))
+      or
+      (filters.Returned and item.returned)
+      or
+      (filters.AH and filters.AHWon and item.ah == "Won")
+      or
+      (filters.AH and filters.AHSold and item.ah == "Sold")
+      or
+      (filters.AH and filters.AHCancelled and item.ah == "Removed")
+      or
+      (filters.AH and filters.AHOutbid and item.ah == "Outbid")
+      or
+      (filters.AH and filters.AHExpired and item.ah == "Expired")
+
+  if m.filter_player then
+    ret = ret and item.participant == m.filter_player
+  end
+  if start_time then
+    ret = ret and item.timestamp >= start_time
+  end
+  if end_time then
+    ret = ret and item.timestamp <= end_time
+  end
+
+  return ret
+end
+
+local function log_filter_context( log_type )
+  local filters = m.api.TurtleMail_Log[ "Settings" ][ log_type .. "Filters" ] or {}
+  local start_time = m[ log_type .. "_start_time" ]
+  local end_time = m[ log_type .. "_end_time" ]
+  if start_time then start_time = start_time - 43200 end
+  if end_time then end_time = end_time + 43140 end
+  return filters, start_time, end_time
+end
+
+local function log_filter_key( log_type, filters, start_time, end_time )
+  return log_type .. "|"
+    .. tostring( filters.Money ) .. "|" .. tostring( filters.COD ) .. "|" .. tostring( filters.Other ) .. "|"
+    .. tostring( filters.Returned ) .. "|" .. tostring( filters.AH ) .. "|" .. tostring( filters.AHWon ) .. "|"
+    .. tostring( filters.AHSold ) .. "|" .. tostring( filters.AHCancelled ) .. "|" .. tostring( filters.AHOutbid ) .. "|"
+    .. tostring( filters.AHExpired ) .. "|" .. tostring( m.filter_player ) .. "|"
+    .. tostring( start_time ) .. "|" .. tostring( end_time )
+end
+
 ---@param log_type LogType
 ---@param state table
 function TurtleMail.log.add( log_type, state )
@@ -1481,50 +1565,36 @@ function TurtleMail.log.add( log_type, state )
   end
 
   table.insert( m.api.TurtleMail_Log[ log_type ], data )
+
+  -- A27: keep the cached filtered list in sync when the new entry belongs
+  -- to it (same log type, same filter key, predicate matches). Otherwise
+  -- the next populate re-filters because the key no longer matches.
+  if m.log_filter_cache then
+    local filters, start_time, end_time = log_filter_context( log_type )
+    if m.log_filter_cache.key == log_filter_key( log_type, filters, start_time, end_time ) and log_filter_predicate( data, filters, start_time, end_time ) then
+      table.insert( m.log_filter_cache.list, data )
+    end
+  end
 end
 
 ---@param log_type LogType
 ---@param index number?
 function TurtleMail.log.populate( log_type, index )
   m.current_log_type = log_type
-  local filters = m.api.TurtleMail_Log[ "Settings" ][ log_type .. "Filters" ] or {}
-  local start_time = m[ log_type .. "_start_time" ]
-  local end_time = m[ log_type .. "_end_time" ]
-  if start_time then start_time = start_time - 43200 end
-  if end_time then end_time = end_time + 43140 end
-
-  local log = m.filter( m.api.TurtleMail_Log[ log_type ], function( item )
-    local ret =
-        (filters.Money and item.money and item.money > 0 and (not item.cod or item.cod == 0) and not item.ah)
-        or
-        (filters.COD and item.cod and item.cod > 0)
-        or
-        (filters.Other and (not item.cod or item.cod == 0) and not item.ah and not item.returned and (not item.money or item.money == 0))
-        or
-        (filters.Returned and item.returned)
-        or
-        (filters.AH and filters.AHWon and item.ah == "Won")
-        or
-        (filters.AH and filters.AHSold and item.ah == "Sold")
-        or
-        (filters.AH and filters.AHCancelled and item.ah == "Removed")
-        or
-        (filters.AH and filters.AHOutbid and item.ah == "Outbid")
-        or
-        (filters.AH and filters.AHExpired and item.ah == "Expired")
-
-    if m.filter_player then
-      ret = ret and item.participant == m.filter_player
-    end
-    if start_time then
-      ret = ret and item.timestamp >= start_time
-    end
-    if end_time then
-      ret = ret and item.timestamp <= end_time
-    end
-
-    return ret
-  end )
+  -- A27: the filtered list is cached on the module table under the key
+  -- built from every input the predicate reads; a re-filter only happens
+  -- when one of those inputs changes.
+  local filters, start_time, end_time = log_filter_context( log_type )
+  local filter_key = log_filter_key( log_type, filters, start_time, end_time )
+  local log
+  if m.log_filter_cache and m.log_filter_cache.key == filter_key then
+    log = m.log_filter_cache.list
+  else
+    log = m.filter( m.api.TurtleMail_Log[ log_type ], function( item )
+      return log_filter_predicate( item, filters, start_time, end_time )
+    end )
+    m.log_filter_cache = { key = filter_key, list = log }
+  end
 
   m.api.TurtleMailLogStartTimeText:SetText( start_time and date( L[ "date_format" ], start_time ) or "" )
   m.api.TurtleMailLogEndTimeText:SetText( end_time and date( L[ "date_format" ], end_time ) or "" )

@@ -479,6 +479,17 @@ BuyEmAll.specialBagItems = {
     enchanting = "11083 16204 11137 11176 10940 11174 10938 11135 11175 16202 11134 16203 10998 11082 10939 11084 14343 11139 10978 11177 14344 11138 11178",
 }
 
+-- A35: herb/enchanting ID sets built once at load (static data, never
+-- expires); IsSpecialBagItem below is then O(1) instead of re-parsing
+-- the two ID strings on every click.
+BuyEmAll.specialBagSets = { herb = {}, enchanting = {} };
+for curID in string.gfind(BuyEmAll.specialBagItems.herb, "%d+") do
+	BuyEmAll.specialBagSets.herb[tonumber(curID)] = true;
+end
+for curID in string.gfind(BuyEmAll.specialBagItems.enchanting, "%d+") do
+	BuyEmAll.specialBagSets.enchanting[tonumber(curID)] = true;
+end
+
 
 
 
@@ -486,10 +497,10 @@ BuyEmAll.specialBagItems = {
 Determine whether an item is an herb or enchanting material
 ]]
 function BuyEmAll:IsSpecialBagItem(bagType, itemID)
-    for curID in string.gfind(self.specialBagItems[bagType], "%d+") do
-        if itemID == curID then return true end
-    end
-    return false
+    if (not itemID) then return false end
+    local set = self.specialBagSets and self.specialBagSets[bagType];
+    if (not set) then return false end
+    return set[tonumber(itemID)] == true;
 end
 
 
@@ -539,9 +550,9 @@ function BuyEmAll:FreeBagSpace(itemLink)
             elseif bagSubType == "Ammo Pouch" and itemSubType ~= "Bullet" or
                    bagSubType == "Quiver" and itemSubType ~= "Arrow" or
                    bagSubType == "Herb Bag"
-                        and not self:IsSpecialBagItem("herb") or
+                        and not self:IsSpecialBagItem("herb", itemID) or
                    bagSubType == "Enchanting Bag"
-                        and not self:IsSpecialBagItem("enchanting") then
+                        and not self:IsSpecialBagItem("enchanting", itemID) then
                 doBag = false
             end
         end

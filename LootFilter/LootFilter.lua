@@ -8,6 +8,7 @@ LotFilter_Options = LotFilter_Options or {
 
 local slashCmdLoaded = false
 local lookupCache = {} -- 哈希缓存表，避免高频遍历数组和正则匹配
+local LotFilter_GreyCache = {} -- A34: itemID -> true/false，只存 GetItemInfo 返回了品质的结果
 
 -- 同步 DQB 数组到哈希缓存表（O(1) 极速查询）
 local function RebuildCache()
@@ -56,8 +57,18 @@ function itemIsInList(itemLink)
     if LotFilter_Options["自动丢灰装"] then
         local _, _, itemID = string.find(itemLink, "item:(%d+)")
         if itemID then
-            local _, _, quality = GetItemInfo(tonumber(itemID))
-            if quality == 0 then
+            -- A34: 品质是物品 ID 的固有属性，永不过期；GetItemInfo 返回
+            -- nil（客户端物品库未缓存）时不存，避免把真灰装永久漏判。
+            local id = tonumber(itemID)
+            local isGrey = LotFilter_GreyCache[id]
+            if isGrey == nil then
+                local _, _, quality = GetItemInfo(id)
+                if quality ~= nil then
+                    isGrey = (quality == 0)
+                    LotFilter_GreyCache[id] = isGrey
+                end
+            end
+            if isGrey then
                 return true
             end
         end

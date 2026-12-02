@@ -18,11 +18,35 @@ local function strtrim(s)
 	return (string.gsub(s, "^%s*(.-)%s*$", "%1"))
 end
 
+-- A10: lazy itemID -> lower(name) table (only filled when GetItemInfo
+-- returns a real name; unknown items are looked up again next search) and
+-- a search-result cache keyed by lower(search text) + PartialMatching.
+-- Item names are static client data, so neither needs expiry; results only
+-- change when the AtlasLoot database itself changes (addon reload).
+local itemNameLowerCache = {}
+local searchResultCache = {}
+
 function AtlasLoot:Search(Text)
 	if not Text then return end
 	Text = strtrim(Text);
 	if Text == "" then return end
 	local text = string.lower(Text);
+	local cacheKey = text .. "|" .. tostring(AtlasLootCharDB.PartialMatching);
+	local cachedResult = searchResultCache[cacheKey];
+	if cachedResult then
+		local hit = {};
+		for i, v in ipairs(cachedResult) do hit[i] = v end
+		AtlasLootCharDB["SearchResult"] = hit;
+		AtlasLootCharDB.LastSearchedText = Text;
+		if getn(hit) == 0 then
+			DEFAULT_CHAT_FRAME:AddMessage(RED..AL["AtlasLoot"]..": "..WHITE..AL["No match found for"].." \""..Text.."\".");
+		else
+			currentPage = 1;
+			SearchResult = AtlasLoot_CategorizeWishList(hit);
+			AtlasLoot_ShowItemsFrame("SearchResult", "SearchResultPage1", string.format((AL["Search Result: %s"]), AtlasLootCharDB.LastSearchedText or ""), AtlasLoot_AnchorPoint);
+		end
+		return;
+	end
 	local search = function(dataSource)
 		if dataSource == "AtlasLootFallback" then return end
 		local partial = AtlasLootCharDB.PartialMatching;
@@ -32,13 +56,24 @@ function AtlasLoot:Search(Text)
                     if type(v[1]) ~= "table" then
                         -- item
                         if type(v[1]) == "number" and v[1] > 0 then
-                            local itemName = GetItemInfo(v[1]);
-                            if not itemName then itemName = gsub(v[3], "=q%d=", "") end
+                            local rawName = GetItemInfo(v[1]);
+                            local itemName, lowerName;
+                            if rawName then
+                                lowerName = itemNameLowerCache[v[1]];
+                                if not lowerName then
+                                    lowerName = string.lower(rawName);
+                                    itemNameLowerCache[v[1]] = lowerName;
+                                end
+                                itemName = rawName;
+                            else
+                                itemName = gsub(v[3], "=q%d=", "");
+                                lowerName = string.lower(itemName);
+                            end
                             local found;
                             if partial then
-                                found = string.find(string.lower(itemName), text);
+                                found = string.find(lowerName, text);
                             else
-                                found = string.lower(itemName) == text;
+                                found = lowerName == text;
                             end
                             if found then
                                 local _, _, quality = string.find(v[3], "=q(%d)=");
@@ -91,7 +126,10 @@ function AtlasLoot:Search(Text)
 	AtlasLootCharDB["SearchResult"] = {};
 	AtlasLootCharDB.LastSearchedText = Text;
 	for dataSource in pairs(AtlasLoot_Data) do search(dataSource) end
-	
+	local stored = {};
+	for i, v in ipairs(AtlasLootCharDB["SearchResult"]) do stored[i] = v end
+	searchResultCache[cacheKey] = stored;
+
 	if getn(AtlasLootCharDB["SearchResult"]) == 0 then
 		DEFAULT_CHAT_FRAME:AddMessage(RED..AL["AtlasLoot"]..": "..WHITE..AL["No match found for"].." \""..Text.."\".");
 	else

@@ -144,6 +144,41 @@ function MI2B_GetTimeOffset(t, format) --format can be minutes, hours or days
 end
 
 
+-- B3: filtered-list cache. Key = every filter input (see
+-- MI2B_BrowseFilterKey: all search-box texts with the same visibility
+-- gating the filters use, MI2BSave.perchar) + the MobInfoDB version
+-- (MI2_DBVersion in MobInfo2.lua, bumped at every Store call). The cached
+-- table IS MI2BrowseTable, which the SortBy* functions sort in place, so
+-- the refresh tail (SortByLevel + scrollbar) runs on both paths. The
+-- mob/item totals are only recomputed on a miss: they cannot change while
+-- the version is unchanged.
+local MI2B_BrowseCacheKey = nil
+local MI2B_BrowseCacheList = nil
+local MI2B_BrowseCacheOnePastEnd = nil
+
+local function MI2B_BrowseFilterKey()
+	local function text(frame)
+		if (not frame or not frame:IsVisible()) then return "" end
+		return frame:GetText() or ""
+	end
+	-- SearchMobValue / SearchLocation read their boxes without a
+	-- visibility gate; the key mirrors that (plain GetText, nil-safe).
+	local gl = MI2B_BrowseMobValueG and MI2B_BrowseMobValueG:GetText() or ""
+	local sv = MI2B_BrowseMobValueS and MI2B_BrowseMobValueS:GetText() or ""
+	local cp = MI2B_BrowseMobValueC and MI2B_BrowseMobValueC:GetText() or ""
+	local loc = MI2B_BrowseLocation and MI2B_BrowseLocation:GetText() or ""
+	return table.concat({
+		text(MI2B_BrowseName),
+		text(MI2B_BrowseMinLevel), text(MI2B_BrowseMaxLevel),
+		text(MI2B_BrowseXP), text(MI2B_BrowseKills),
+		gl, sv, cp,
+		text(MI2B_BrowseItemName),
+		loc,
+		tostring(MI2BSave and MI2BSave.perchar),
+		tostring(MI2_DBVersion or 0),
+	}, "|")
+end
+
 --/script MI2B_RefreshBrowseList();
 function MI2B_RefreshBrowseList()
 	if (not MI2_DB_VERSION or not MobInfoDB) then
@@ -154,6 +189,13 @@ function MI2B_RefreshBrowseList()
 	end
 
 	ShowUIPanel(MI2B_BrowseFrame, 1);
+	local filterKey = MI2B_BrowseFilterKey()
+	if (MI2B_BrowseCacheKey == filterKey and MI2B_BrowseCacheList) then
+		MI2BrowseTable = MI2B_BrowseCacheList;
+		MI2BrowseTable.onePastEnd = MI2B_BrowseCacheOnePastEnd;
+		MI2B_SortByLevel( 1 );
+		return;
+	end
 	MI2BrowseTable = {};
 	local iNew = 1;
 	local mobDbSize = 0
@@ -179,6 +221,9 @@ function MI2B_RefreshBrowseList()
 	--first sorts by last seen
 	--table.sort(MI2BrowseTable, MI2B_LastSeenComparison);
 	MI2BrowseTable.onePastEnd = iNew;
+	MI2B_BrowseCacheKey = filterKey;
+	MI2B_BrowseCacheList = MI2BrowseTable;
+	MI2B_BrowseCacheOnePastEnd = iNew;
 	MI2B_SortByLevel( 1 );
 end
 

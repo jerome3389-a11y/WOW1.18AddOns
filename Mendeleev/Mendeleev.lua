@@ -85,6 +85,8 @@ function Mendeleev:OnInitialize()
 
 	self.link = ""
 	self.TT = {}
+	self.tooltipCache = {}
+	self.tooltipCacheCount = 0
 	self.linkcache = {}
 	setmetatable(self.linkcache, {__mode = "k"})
 
@@ -92,6 +94,13 @@ function Mendeleev:OnInitialize()
 	self.PTTrade = PTTradeskillsEmbed:GetInstance("1")
 
 	self:BuildOptions()
+	-- A3: tradeskill scan (PTTradeskillsDB) adds newly learned recipes, which
+	-- changes GetRecepieUse results, so the tooltip cache must be cleared
+	-- whenever the profession window opens or updates.
+	self:RegisterEvent("TRADE_SKILL_SHOW", "ClearTooltipCache")
+	self:RegisterEvent("CRAFT_SHOW", "ClearTooltipCache")
+	self:RegisterEvent("TRADE_SKILL_UPDATE", "ClearTooltipCache")
+	self:RegisterEvent("CRAFT_UPDATE", "ClearTooltipCache")
 	self:RegisterChatCommand({"/mend", "/mendeleev"}, self.options)
 end
 
@@ -118,6 +127,27 @@ function Mendeleev:DrawTooltip(frame)
 		end
 	end
 	frame:Show()
+end
+
+-- A3: tooltip result cache, keyed by itemID + every profile switch that
+-- affects the displayed lines. Cleared on /mend toggle change and on
+-- tradeskill/craft window scan (see OnInitialize). Cap 200 entries: when
+-- full the whole table is dropped (no LRU).
+function Mendeleev:ClearTooltipCache()
+	self.tooltipCache = {}
+	self.tooltipCacheCount = 0
+end
+
+function Mendeleev:GetTooltipCacheKey(id)
+	local key = tostring(id)
+	for _, v in ipairs(MendeleevLocals.infosets) do
+		key = key .. "|" .. tostring(self.db.profile[v.setindex])
+	end
+	for _, v in ipairs(MendeleevLocals.custominfosets) do
+		key = key .. "|" .. tostring(self.db.profile[v])
+	end
+	key = key .. "|" .. tostring(self.db.profile.crafting) .. "|" .. tostring(self.db.profile.stacksize) .. "|" .. tostring(self.db.profile.itemid) .. "|" .. tostring(self.db.profile.ilevel)
+	return key
 end
 
 function Mendeleev:DisplayTooltip(tooltip, code, lcode, qty, hooker)
@@ -150,7 +180,24 @@ function Mendeleev:ParseTooltip(frame,link,id)
 		self.TT = {}
 	end
 
+	local cacheKey = self:GetTooltipCacheKey(id)
+	local cached = self.tooltipCache and self.tooltipCache[cacheKey]
+	if cached then
+		self.TT = cached
+		self:DrawTooltip(frame)
+		return
+	end
+
 	Mendeleev:DoTooltip(frame,link,id)
+
+	if self.tooltipCache then
+		if self.tooltipCacheCount >= 200 then
+			self.tooltipCache = {}
+			self.tooltipCacheCount = 0
+		end
+		self.tooltipCache[cacheKey] = self.TT
+		self.tooltipCacheCount = self.tooltipCacheCount + 1
+	end
 
 	self:DrawTooltip(frame)
 end
@@ -351,7 +398,7 @@ function Mendeleev:BuildOptions()
 			desc = v.name,
 			type = "toggle",
 			get  = function() return not self.db.profile[key] end,
-			set  = function(val) self.db.profile[key] = not val end,
+			set  = function(val) self.db.profile[key] = not val; self.tooltipCache = {}; self.tooltipCacheCount = 0 end,
 		}
 	end
 
@@ -362,7 +409,7 @@ function Mendeleev:BuildOptions()
 			desc = key,
 			type = "toggle",
 			get  = function() return not self.db.profile[key] end,
-			set  = function(val) self.db.profile[key] = not val end,
+			set  = function(val) self.db.profile[key] = not val; self.tooltipCache = {}; self.tooltipCacheCount = 0 end,
 		}
 	end
 end

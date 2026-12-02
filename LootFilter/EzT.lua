@@ -422,6 +422,9 @@ local auto_clams  = {
 	15874,  -- Soft-shelled Clam
 	9276,  -- Pirate's Footlocker (LibItem-enUS-1.0.lua:5330 核实，海盗的手提箱)
 }
+-- A34: hash set built once from auto_clams (static data, never changes).
+local clamSet = {};
+for index = 1, table.getn(auto_clams) do clamSet[auto_clams[index]] = true; end
 
 -- 拾取分类改按物品 ID（LibItem-enUS-1.0.lua 核实），ID 拿不到时才用名字子串回退（覆盖无链接的 Turtle 自定义物品）：
 -- 中文子串只对中文客户端有效，且“硬币”会误伤其它硬币（如 50015 Bloody Coin）；ID 与语言无关
@@ -468,23 +471,13 @@ else
 	end
 end
 
-function ExtractLinkID(link)
-	-- 不用 select()：Lua 5.0 原生没有 select，它是 !Libs 的垫片（!MyLib/api/luaAPI.lua:35），本插件不依赖 !Libs
-	local _, _, id = string.find(link, "Hitem:(.+):%d+:%d+:%d+%\124")
-	return tonumber(id)
-end
-
 function IsClam(link)
-	-- Perf: plain find beats ExtractLinkID's pattern find with captures
-	-- (5x per link, once per clam ID). "Hitem:<id>:" matches the id once
-	-- per link; the trailing colon keeps 5523 from matching 55230.
-	local index
-	for index = 1, table.getn(auto_clams) do
-		if string.find(link, "Hitem:"..auto_clams[index]..":", 1, true) then
-			return true
-		end
-	end
-	return false
+	-- A34: one ID parse + hash lookup, instead of up to 5 plain finds.
+	-- "Hitem:<id>:" matches the id once per link; the trailing colon
+	-- keeps 5523 from matching 55230.
+	local _, _, id = string.find(link, "Hitem:(%d+):");
+	if (not id) then return false; end
+	return clamSet[tonumber(id)] == true;
 end
 
 

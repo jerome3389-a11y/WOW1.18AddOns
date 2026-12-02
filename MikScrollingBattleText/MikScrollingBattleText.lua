@@ -115,6 +115,19 @@ ICON_CACHE["effet inferno"] =					"Interface\\Icons\\spell_fire_incinerate"
 -- Cache des spells dont l'icone n'a pas été trouvée
 NO_ICON_CACHE = {}
 
+-- B1: item negatives ("item" source) are dropped when bags or spells change.
+-- Buff negatives ("buff" source) expire by a 10 s TTL at the query site
+-- below; a buff can land at any time, so neither source is cached for the
+-- whole login. The values are { src = "buff"|"item", t = GetTime() }.
+local MSBT_NoIconFrame = CreateFrame("Frame")
+MSBT_NoIconFrame:RegisterEvent("BAG_UPDATE")
+MSBT_NoIconFrame:RegisterEvent("LEARNED_SPELL_IN_TAB")
+MSBT_NoIconFrame:SetScript("OnEvent", function()
+	for k, v in pairs(NO_ICON_CACHE) do
+		if type(v) == "table" and v.src == "item" then NO_ICON_CACHE[k] = nil end
+	end
+end)
+
 -- Babble-Spell pour les icones des spells de classe
 local BS = AceLibrary("Babble-Spell-2.2")
 
@@ -1657,8 +1670,21 @@ function MikSBT.AddAnimation(animationEvent)
 			 end
 		 end
 	 end
-	 if ICON_CACHE[strlower(name)] then
-		texture = ICON_CACHE[strlower(name)]
+	 -- B1: negative icon cache, split by source. A "buff" negative only
+	 -- means "no such buff right now" and expires after 10 s; an "item"
+	 -- negative ("no Babble icon and nothing in the bags") lives until the
+	 -- frame above clears it on BAG_UPDATE / LEARNED_SPELL_IN_TAB.
+	 local negKey = strlower(name)
+	 local neg = NO_ICON_CACHE[negKey]
+	 if neg and type(neg) == "table" and neg.src == "buff" and GetTime() - neg.t > 10 then
+		neg = nil
+		NO_ICON_CACHE[negKey] = nil
+	 end
+	 if neg then
+		-- Negative result still valid: skip the FindBuff/FindItemIcon scan,
+		-- keeping whatever texture is already set (event/DLL icon).
+	 elseif ICON_CACHE[negKey] then
+		texture = ICON_CACHE[negKey]
 	 elseif not texture then
 		-- Perf: each lookup below is called once and its result reused.
 		-- FindBuff scans all buffs/debuffs (tooltip fallback without
@@ -1677,18 +1703,22 @@ function MikSBT.AddAnimation(animationEvent)
 				texture = icon
 			else
 				texture = nil
-				NO_ICON_CACHE[strlower(name)] = 1
+				NO_ICON_CACHE[strlower(name)] = { src = "buff", t = GetTime() }
 			end
-		elseif BS:GetSpellIcon(name) then
-			texture = BS:GetSpellIcon(name)
 		else
-			local itemTexture = MikSBT.FindItemIcon(name)
-			if itemTexture then
-				texture = itemTexture
-				ICON_CACHE[strlower(name)] = itemTexture
+			-- B1: call BS:GetSpellIcon once and reuse the result.
+			local spellIcon = BS:GetSpellIcon(name)
+			if spellIcon then
+				texture = spellIcon
 			else
-				texture = nil
-				NO_ICON_CACHE[strlower(name)] = 1
+				local itemTexture = MikSBT.FindItemIcon(name)
+				if itemTexture then
+					texture = itemTexture
+					ICON_CACHE[strlower(name)] = itemTexture
+				else
+					texture = nil
+					NO_ICON_CACHE[strlower(name)] = { src = "item", t = GetTime() }
+				end
 			end
 		end
 	 end
@@ -1773,9 +1803,11 @@ function MikSBT.FindItemIcon(item)
 				if ( item == string.lower(ItemLinkToName(link))) then
 					bag, slot = i, j;
 					texture, count = GetContainerItemInfo(i,j);
+					break;
 				end
 			end
 		end
+		if (texture) then break end
 	end
 	return texture;
 end

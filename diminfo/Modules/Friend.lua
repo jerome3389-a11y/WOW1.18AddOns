@@ -14,25 +14,52 @@ local function GetNumberFriends()
 end
 
 -- 在线人数	
-local function OnEvent()
-	local onlineF = GetNumberFriends()
-	Text:SetText(FRIENDS..onlineF)
-end
-
--- 鼠标提示
-diminfo_Friend:SetScript("OnEnter", function()
+-- A39: friend/guild tooltip cache. OnEnter re-read the friends list and
+-- the whole guild roster on every hover; the values are now fetched once
+-- per RefreshFriendCache call. OnEnter refreshes at most once per 60 s
+-- (staleness fallback); the event handler refreshes on every roster event.
+local friendCache = nil
+local friendCacheTime = 0
+local function RefreshFriendCache()
 	local onlineF, numF = GetNumberFriends()
 	local guildName, guildRank = GetGuildInfo("player")
 	local guildonline, guildtotal = 0, GetNumGuildMembers(true)
 	local guildMotD = GetGuildRosterMOTD()
 	local guildinfotext = GetGuildInfoText()
-	
-	for i = 0, guildtotal do 
-		local guildconnected = select(9, GetGuildRosterInfo(i)) 
-		if guildconnected then 
-			guildonline = guildonline + 1 
-		end 
+
+	for i = 0, guildtotal do
+		local guildconnected = select(9, GetGuildRosterInfo(i))
+		if guildconnected then
+			guildonline = guildonline + 1
+		end
 	end
+
+	friendCache = {
+		onlineF = onlineF, numF = numF,
+		guildName = guildName, guildRank = guildRank,
+		guildonline = guildonline, guildtotal = guildtotal,
+		guildMotD = guildMotD, guildinfotext = guildinfotext,
+	}
+	friendCacheTime = time()
+	return friendCache
+end
+
+local function OnEvent()
+	RefreshFriendCache()
+	Text:SetText(FRIENDS..friendCache.onlineF)
+end
+
+-- 鼠标提示
+diminfo_Friend:SetScript("OnEnter", function()
+	if not friendCache or time() - friendCacheTime >= 60 then RefreshFriendCache() end
+	local onlineF = friendCache.onlineF
+	local numF = friendCache.numF
+	local guildName = friendCache.guildName
+	local guildRank = friendCache.guildRank
+	local guildonline = friendCache.guildonline
+	local guildtotal = friendCache.guildtotal
+	local guildMotD = friendCache.guildMotD
+	local guildinfotext = friendCache.guildinfotext
 	
 	GameTooltip:SetOwner(this, "ANCHOR_BOTTOMRIGHT", 0, -10)	
 	GameTooltip:ClearLines()
@@ -83,4 +110,5 @@ end)
 
 diminfo_Friend:RegisterEvent("PLAYER_ENTERING_WORLD")
 diminfo_Friend:RegisterEvent("FRIENDLIST_UPDATE")
+diminfo_Friend:RegisterEvent("GUILD_ROSTER_UPDATE")
 diminfo_Friend:SetScript("OnEvent", OnEvent)

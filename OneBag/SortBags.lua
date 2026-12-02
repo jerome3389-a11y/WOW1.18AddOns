@@ -4,6 +4,19 @@ setfenv(1, setmetatable(_M, {__index=_G}))
 
 CreateFrame('GameTooltip', 'SortBagsTooltip', nil, 'GameTooltipTemplate')
 
+-- A22: tooltip-derived item properties, keyed by the full item link
+-- (enchant/suffix included). Static properties never change; charges are
+-- the only mutable part, and any charge change fires BAG_UPDATE, which
+-- clears the cache. Caveat: two stacks of one charge-item with different
+-- charges in a single sort pass share the first stack's value (sort
+-- order only, the items themselves are untouched).
+SortBags_TooltipInfoCache = {};
+local SortBags_CacheFrame = CreateFrame("Frame");
+SortBags_CacheFrame:RegisterEvent("BAG_UPDATE");
+SortBags_CacheFrame:SetScript("OnEvent", function()
+	SortBags_TooltipInfoCache = {};
+end);
+
 local CONTAINERS
 
 function _G.Clean_Up(containers, reverse)
@@ -291,7 +304,11 @@ end
 local chargesPattern = '^' .. gsub(gsub(ITEM_SPELL_CHARGES_P1, '%%d', '(%%d+)'), '%%%d+%$d', '(%%d+)') .. '$'
 local tooltipTextLines = {}
 
-function TooltipInfo(container, position)
+function TooltipInfo(container, position, link)
+	local cached = link and SortBags_TooltipInfoCache[link];
+	if (cached) then
+		return cached[1], cached[2], cached[3], cached[4], cached[5], cached[6];
+	end
 
 	SortBagsTooltip:SetOwner(UIParent, 'ANCHOR_NONE')
 	SortBagsTooltip:ClearLines()
@@ -324,7 +341,9 @@ function TooltipInfo(container, position)
 		end
 	end
 
-	return charges or 1, usable, soulbound, quest, conjured, mount
+	local result = { charges or 1, usable, soulbound, quest, conjured, mount };
+	if (link) then SortBags_TooltipInfoCache[link] = result; end
+	return result[1], result[2], result[3], result[4], result[5], result[6];
 end
 
 function Sort()
@@ -483,7 +502,7 @@ function Item(container, position)
 		itemID = tonumber(itemID)
 		local _, _, quality, _, type, subType, stack, invType = GetItemInfo(itemID)
 		if not quality then return end
-		local charges, usable, soulbound, quest, conjured, mount = TooltipInfo(container, position)
+		local charges, usable, soulbound, quest, conjured, mount = TooltipInfo(container, position, link)
 
 		local sortKey = {}
 

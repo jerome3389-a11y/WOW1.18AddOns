@@ -20,6 +20,19 @@ SCCN_PURGEWEEKS = 4;
 	if( not SCCN_selfhighlightmsg )  then SCCN_selfhighlightmsg = 1; end;
 	if( not SCCN_SHOWLEVEL )  then SCCN_SHOWLEVEL = 1; end;
 	if( not SCCN_Highlight_Text ) then SCCN_Highlight_Text = {}; end;
+-- A36: cached lowercase highlight words + self-highlight patterns +
+-- minute timestamp. Rebuilt only when the words change (Highlight form
+-- SAVE) or the player name becomes known; the per-message path only
+-- reads them.
+local SCCN_HighlightLower = {};
+local SCCN_SelfPat, SCCN_SelfPatLower, SCCN_SelfPatName;
+local SCCN_TimestampStr, SCCN_TimestampNext = nil, 0;
+function SCCN_RebuildHighlightCache()
+	for i = 1, 3 do
+		local w = SCCN_Highlight_Text and SCCN_Highlight_Text[i];
+		SCCN_HighlightLower[i] = w and string.lower(w) or nil;
+	end
+end
 	if( not SCCN_Highlight ) then SCCN_Highlight = 0; end;
 	if( not SCCN_AutoBGMap ) then SCCN_AutoBGMap = 0; end;
 	----------------------------- 以下新增 -----------------------------------
@@ -55,25 +68,28 @@ SCCN_PURGEWEEKS = 4;
 	if( not SCCN_NOFADE ) then SCCN_NOFADE = 0; end;
 	if( not SCCN_disablewhocheck ) then SCCN_disablewhocheck = 1; end;
 
+	-- A36 fix: this table is used as a SET (SCCN_IGNORE_HNAMES[temp] ~= 1
+	-- at the two highlight sites); as an array every lookup returned nil
+	-- and no word was ever skipped.
 	SCCN_IGNORE_HNAMES = {
-	"ist",
-	"with",
-	"duel",
-	"gm",
-	"fight",
-	"unkown",
-	"stimme",
-	"won",
-	"core",
-	"done",
-	"quest",
-	"general",
-    "defense",
-    "party",
-    "raid",
-    "battleground",
-    "gruppe",
-    "gilde"     
+	["ist"] = 1,
+	["with"] = 1,
+	["duel"] = 1,
+	["gm"] = 1,
+	["fight"] = 1,
+	["unkown"] = 1,
+	["stimme"] = 1,
+	["won"] = 1,
+	["core"] = 1,
+	["done"] = 1,
+	["quest"] = 1,
+	["general"] = 1,
+	["defense"] = 1,
+	["party"] = 1,
+	["raid"] = 1,
+	["battleground"] = 1,
+	["gruppe"] = 1,
+	["gilde"] = 1,
 	}
 	
 	
@@ -188,6 +204,7 @@ end
 
 function solColorChatNicks_OnEvent(event)
  if strsub(event, 1, 16) == "VARIABLES_LOADED" then
+		SCCN_RebuildHighlightCache();
 		-- Fade controll
 		if SCCN_NOFADE == 1 then
 			SCCNnofade();
@@ -438,6 +455,12 @@ function S_AddMessage(this,text,r,g,b,id)
 		-- 玩家名一次会话不变：先取好，下面的逐词循环和自己高亮不再每词调 UnitName("player")
 		local playerName = UnitName("player")
 		local playerNameLower = playerName and string.lower(playerName)
+		-- A36: self-highlight patterns built once per player name.
+		if (playerName and SCCN_SelfPatName ~= playerName) then
+			SCCN_SelfPatName = playerName;
+			SCCN_SelfPat = "[^:^%[]("..playerName..")";
+			SCCN_SelfPatLower = "[^:^%[]("..playerNameLower..")";
+		end
 		-- Check to Ignore / Hide spam of GEM and CTRA / CastParty
 		-- this:ORG_AddMessage(text,r,g,b,id);
 		local SkipMessage = false;
@@ -558,8 +581,8 @@ function S_AddMessage(this,text,r,g,b,id)
 			if( arg8 ~= 3 and arg8 ~= 4 ) then
 				if( arg2 ~= nil and arg2 ~= playerName and playerName ~= nil and string.len(text) >= string.len(playerName) ) then
 					if string.find(string.lower(text), playerNameLower) then
-						text = string.gsub(text, "[^:^%[]".."("..playerName..")" , " "..COLOR["YELLOW"]..">"..COLOR["RED"].." %1 "..COLOR["YELLOW"].."<|r");
-						text = string.gsub(text, "[^:^%[]".."("..playerNameLower..")" , " "..COLOR["YELLOW"]..">"..COLOR["RED"].." %1 "..COLOR["YELLOW"].."<|r");
+						text = string.gsub(text, SCCN_SelfPat , " "..COLOR["YELLOW"]..">"..COLOR["RED"].." %1 "..COLOR["YELLOW"].."<|r");
+						text = string.gsub(text, SCCN_SelfPatLower , " "..COLOR["YELLOW"]..">"..COLOR["RED"].." %1 "..COLOR["YELLOW"].."<|r");
 						-- On Screen Msg
 						if( SCCN_selfhighlightmsg == 1 ) then
 							if SCCNOnScreenMessage ~= text then
@@ -576,9 +599,9 @@ function S_AddMessage(this,text,r,g,b,id)
 
 		-- Custom Highlight /SCCN highlight
 		SCCN_Custom_Highlighted = false;
-		if SCCN_Custom_Highlighted == false then text = SCCN_CustomHighlightProcessor(text,SCCN_Highlight_Text[1]); end;
-		if SCCN_Custom_Highlighted == false then text = SCCN_CustomHighlightProcessor(text,SCCN_Highlight_Text[2]); end;
-		if SCCN_Custom_Highlighted == false then text = SCCN_CustomHighlightProcessor(text,SCCN_Highlight_Text[3]); end;
+		if SCCN_Custom_Highlighted == false then text = SCCN_CustomHighlightProcessor(text,SCCN_Highlight_Text[1],1); end;
+		if SCCN_Custom_Highlighted == false then text = SCCN_CustomHighlightProcessor(text,SCCN_Highlight_Text[2],2); end;
+		if SCCN_Custom_Highlighted == false then text = SCCN_CustomHighlightProcessor(text,SCCN_Highlight_Text[3],3); end;
 			
 		-- color nick's
 		if this.solColorChatNicks_Name and string.len(this.solColorChatNicks_Name) > 2 and text ~= nil and arg2 ~= nil then
@@ -614,7 +637,12 @@ function S_AddMessage(this,text,r,g,b,id)
 		this.solColorChatNicks_Name = nil;
 		-- Timestamp
 		if( SCCN_timestamp == 1 and text ~= nil ) then
-			local time = date("%H:%M");
+			-- A36: minute cache; date() runs once per wall-clock minute.
+			if (time() >= SCCN_TimestampNext) then
+				SCCN_TimestampStr = date("%H:%M");
+				SCCN_TimestampNext = time() + (60 - tonumber(date("%S")));
+			end
+			local time = SCCN_TimestampStr;
 			timestamp = "|Hezc:"..UnlinkMessage(text).."|h["..time.."]|h ";
 			text = "|CFF33CCFF"..timestamp.."|r"..text;
 		end
@@ -668,15 +696,17 @@ function UnlinkMessage(linkedmessage)
 	return message;
 end
 
-function SCCN_CustomHighlightProcessor(text,SCCN_Custom_Highlight_Word)
+function SCCN_CustomHighlightProcessor(text,SCCN_Custom_Highlight_Word,wordIndex)
 	if SCCN_Custom_Highlight_Word and text and SCCN_Highlight == 1 then
+		-- A36: lowercased word from the cache (rebuilt on SAVE / login).
+		local wordLower = (wordIndex and SCCN_HighlightLower[wordIndex]) or string.lower(SCCN_Custom_Highlight_Word);
 		if ( string.len(text) >= string.len(SCCN_Custom_Highlight_Word) and string.len(SCCN_Custom_Highlight_Word) > 2 ) then 
-			if ( string.find(string.lower(text),string.lower(SCCN_Custom_Highlight_Word)) or string.find(text,SCCN_Custom_Highlight_Word) ) then
+			if ( string.find(string.lower(text),wordLower) or string.find(text,SCCN_Custom_Highlight_Word) ) then
 			-- NO CTRA and NO DMSYNC
 				if( text ~= string.gsub(text, "([^:^%[]"..SCCN_Custom_Highlight_Word..")" , "")) then
 					text = string.gsub(text, "([^:^%[])"..SCCN_Custom_Highlight_Word, "%1"..COLOR["YELLOW"]..">|r"..COLOR["RED"]..SCCN_Custom_Highlight_Word.."|r"..COLOR["YELLOW"].."<|r");
 				else
-					text = string.gsub(text, "([^:^%[])"..string.lower(SCCN_Custom_Highlight_Word), "%1"..COLOR["YELLOW"]..">|r"..COLOR["RED"]..string.lower(SCCN_Custom_Highlight_Word).."|r"..COLOR["YELLOW"].."<|r");
+					text = string.gsub(text, "([^:^%[])"..wordLower, "%1"..COLOR["YELLOW"]..">|r"..COLOR["RED"]..wordLower.."|r"..COLOR["YELLOW"].."<|r");
 				end
 				-- On Screen Msg
 				if( SCCN_selfhighlightmsg == 1 ) then

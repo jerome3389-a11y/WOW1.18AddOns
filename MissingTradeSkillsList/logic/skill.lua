@@ -2,6 +2,32 @@
 -- Contains all functions for a skill of a profession --
 --------------------------------------------------------
 
+-- A7: static per-profession indexes (skills + levels), built lazily once.
+-- MTSL_DATA is static within a session, so the indexes never expire.
+-- Skills take priority over levels, matching the old "try levels if nil"
+-- fallback order.
+local skillIndexById = {}
+local skillIndexByItemId = {}
+local function BuildSkillIndexes(profession_name)
+    local byId, byItem = {}, {}
+    local function add(list)
+        if list then
+            for _, skill in pairs(list) do
+                if skill.id ~= nil and byId[skill.id] == nil then byId[skill.id] = skill end
+                if skill.items then
+                    for _, itemId in pairs(skill.items) do
+                        if byItem[itemId] == nil then byItem[itemId] = skill end
+                    end
+                end
+            end
+        end
+    end
+    add(MTSL_DATA["skills"][profession_name])
+    add(MTSL_DATA["levels"][profession_name])
+    skillIndexById[profession_name] = byId
+    skillIndexByItemId[profession_name] = byItem
+end
+
 MTSL_LOGIC_SKILL = {
     ----------------------------------------------------------------------------------------
     -- Checks if a skill is available in this content phase
@@ -178,12 +204,8 @@ MTSL_LOGIC_SKILL = {
     -- returns          Array       The skills
     ------------------------------------------------------------------------------------------------
     GetSkillForProfessionByItemId = function(self, item_id, profession_name)
-        local skill = MTSL_TOOLS:GetItemFromArrayByKeyArrayValue(MTSL_DATA["skills"][profession_name], "items", item_id)
-        -- try a level if nil
-        if skill == nil then
-            skill = MTSL_TOOLS:GetItemFromArrayByKeyArrayValue(MTSL_DATA["levels"][profession_name], "items", item_id)
-        end
-        return skill
+        if skillIndexByItemId[profession_name] == nil then BuildSkillIndexes(profession_name) end
+        return skillIndexByItemId[profession_name][item_id]
     end,
 
     ------------------------------------------------------------------------------------------------
@@ -195,12 +217,8 @@ MTSL_LOGIC_SKILL = {
     -- returns          Skill       The skill
     ------------------------------------------------------------------------------------------------
     GetSkillForProfessionById = function(self, skill_id, profession_name)
-        local skill = MTSL_TOOLS:GetItemFromArrayByKeyValue(MTSL_DATA["skills"][profession_name], "id", skill_id)
-        -- try a level if nil
-        if skill == nil then
-            skill = MTSL_TOOLS:GetItemFromArrayByKeyValue(MTSL_DATA["levels"][profession_name], "id", skill_id)
-        end
-        return skill
+        if skillIndexById[profession_name] == nil then BuildSkillIndexes(profession_name) end
+        return skillIndexById[profession_name][skill_id]
     end,
 
     ------------------------------------------------------------------------------------------------
@@ -213,11 +231,7 @@ MTSL_LOGIC_SKILL = {
     ------------------------------------------------------------------------------------------------
     GetSourcesForSkillForProfessionById = function(self, skill_id, profession_name)
         local source_types = {}
-        local skill = MTSL_TOOLS:GetItemFromArrayByKeyValue(MTSL_DATA["skills"][profession_name], "id", skill_id)
-        -- try a level if nil
-        if skill == nil then
-            skill = MTSL_TOOLS:GetItemFromArrayByKeyValue(MTSL_DATA["levels"][profession_name], "id", skill_id)
-        end
+        local skill = self:GetSkillForProfessionById(skill_id, profession_name)
         if skill then
             if skill.quests then
                 table.insert(source_types, "quest")
@@ -272,11 +286,7 @@ MTSL_LOGIC_SKILL = {
     ----------------------------------------------------------------------------------------
     GetClassesOnlyForSkill = function(self, skill_id, profession_name)
         local classes = {}
-        local skill = MTSL_TOOLS:GetItemFromArrayByKeyValue(MTSL_DATA["skills"][profession_name], "id", skill_id)
-        -- try a level if nil
-        if skill == nil then
-            skill = MTSL_TOOLS:GetItemFromArrayByKeyValue(MTSL_DATA["levels"][profession_name], "id", skill_id)
-        end
+        local skill = self:GetSkillForProfessionById(skill_id, profession_name)
         if skill then
             self:AddClassesToList(skill, classes)
             -- if learned from item, determine the source types based on the item source
@@ -399,11 +409,7 @@ MTSL_LOGIC_SKILL = {
             factions[fid] = 0
         end
 
-        local skill = MTSL_TOOLS:GetItemFromArrayByKeyValue(MTSL_DATA["skills"][profession_name], "id", skill_id)
-        -- try a level if nil
-        if skill == nil then
-            skill = MTSL_TOOLS:GetItemFromArrayByKeyValue(MTSL_DATA["levels"][profession_name], "id", skill_id)
-        end
+        local skill = self:GetSkillForProfessionById(skill_id, profession_name)
         -- if we find the skill of the profession, search for factions
         if skill then
             -- loop trainers

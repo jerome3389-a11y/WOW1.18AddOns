@@ -199,6 +199,16 @@ local function NormalizeName(name)
     return string.lower(name)
 end
 
+-- A28: per-contact caches. lastTimeCache maps a box key to its last
+-- message time (the UpdateContactList comparator called getLastTime per
+-- comparison, each doing two full pairs counts). sortedMsgsCache maps a
+-- normalized sender to the time-descending message list ShowChatFor builds
+-- (display takes the first 40; the per-line date parse stays). Both are
+-- dropped for a contact when a message arrives for it or its history is
+-- deleted.
+local lastTimeCache = {}
+local sortedMsgsCache = {}
+
 -- 显示联系人聊天记录
 local function ShowChatFor(sender)
     if not sender then return end
@@ -208,26 +218,30 @@ local function ShowChatFor(sender)
         UpdateUnreadBubble()
     end
 
-    local msgs = {}
-    local box = SimpleWhisper_Box and SimpleWhisper_Box[normSender]
-    if type(box) == "table" then
-        for i = 1, tableLength(box) do
-            local v = box[i]
-            if v and v.msg and v.msg ~= "" then
-                table.insert(msgs, {
-                    time = v.time,
-                    from = v.from,
-                    msg = v.msg,
-                    who = sender
-                })
+    local msgs = sortedMsgsCache[normSender]
+    if not msgs then
+        msgs = {}
+        local box = SimpleWhisper_Box and SimpleWhisper_Box[normSender]
+        if type(box) == "table" then
+            for i = 1, tableLength(box) do
+                local v = box[i]
+                if v and v.msg and v.msg ~= "" then
+                    table.insert(msgs, {
+                        time = v.time,
+                        from = v.from,
+                        msg = v.msg,
+                        who = sender
+                    })
+                end
             end
         end
-    end
 
-    -- 按完整时间倒序排序（最新的在前）
-    table.sort(msgs, function(a, b)
-        return (a.time or "") > (b.time or "")
-    end)
+        -- 按完整时间倒序排序（最新的在前）
+        table.sort(msgs, function(a, b)
+            return (a.time or "") > (b.time or "")
+        end)
+        sortedMsgsCache[normSender] = msgs
+    end
 
     -- 只显示最近40条消息
     local maxDisplay = 40
@@ -340,12 +354,15 @@ local function UpdateContactList()
         -- 按最近消息时间排序
         table.sort(senders, function(a, b)
             local function getLastTime(sender)
+                if lastTimeCache[sender] ~= nil then return lastTimeCache[sender] end
                 local box = SimpleWhisper_Box[sender]
+                local t = ""
                 if type(box) == "table" and tableLength(box) > 0 then
                     local last = box[tableLength(box)]
-                    return last and last.time or ""
+                    t = (last and last.time) or ""
                 end
-                return ""
+                lastTimeCache[sender] = t
+                return t
             end
             return getLastTime(b) < getLastTime(a)
         end)
@@ -491,6 +508,10 @@ local function SimpleWhisper_OnEvent()
             to = UnitName("player")
         })
 
+        -- A28: the new message invalidates this contact's caches.
+        lastTimeCache[sender] = nil
+        sortedMsgsCache[sender] = nil
+
         -- 新消息播放提示音
         PlaySoundFile("Interface\\AddOns\\SimpleWhisper\\sucai\\Notify.ogg")
 
@@ -523,6 +544,10 @@ local function SimpleWhisper_OnEvent()
                 from = "me",
                 to = target
             })
+
+            -- A28: the new message invalidates this contact's caches.
+            lastTimeCache[normTarget] = nil
+            sortedMsgsCache[normTarget] = nil
             
             -- 如果窗口打开，刷新联系人列表
             if boxFrame:IsShown() then
@@ -564,6 +589,9 @@ StaticPopupDialogs["SIMPLEWHISPER_CONFIRM_CLEAR"] = {
         for k in pairs(SimpleWhisper_Box) do
             if NormalizeName(k) == normTarget then
                 SimpleWhisper_Box[k] = nil
+                -- A28: the deleted contact's caches go with its history.
+                lastTimeCache[k] = nil
+                sortedMsgsCache[NormalizeName(k)] = nil
                 found = true
                 break
             end

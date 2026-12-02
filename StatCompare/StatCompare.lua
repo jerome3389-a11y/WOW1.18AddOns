@@ -331,6 +331,9 @@ function StatCompare_Register(register)
 		this:RegisterEvent("PLAYER_ENTERING_WORLD");
 		this:RegisterEvent("UNIT_NAME_UPDATE");
 		this:RegisterEvent("PLAYER_AURAS_CHANGED")
+		-- A17: bag/equipment changes stale the single-item scan cache.
+		this:RegisterEvent("BAG_UPDATE");
+		this:RegisterEvent("PLAYER_EQUIPMENT_CHANGED");
 	else	
 		this:UnregisterEvent("PLAYER_ENTERING_WORLD");
 		this:UnregisterEvent("UNIT_INVENTORY_CHANGED");
@@ -338,6 +341,8 @@ function StatCompare_Register(register)
 		this:UnregisterEvent("PLAYER_ENTERING_WORLD");
 		this:UnregisterEvent("UNIT_NAME_UPDATE");
 		this:UnregisterEvent("PLAYER_AURAS_CHANGED")
+		this:UnregisterEvent("BAG_UPDATE");
+		this:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED");
 	end
 end
 
@@ -415,10 +420,17 @@ function StatCompare_OnEvent()
 		end
 		StatCompare_ItemCollection = StatCompare_SaveVar["ItemCollection"];
 		StatCompare_BuildItemCache();
+		-- B9: adopt the persisted single-item scan cache (StatCompare_ScanCacheDB).
+		StatScanner_AdoptPersistedCache();
 		StatCompare_OnLoad();
 		if(StatCompareOptFrame and StatCompareOptFrame:IsVisible()) then
 			StatCompareOptFrame:Hide();
 		end
+	end
+
+	if (event == "BAG_UPDATE" or event == "PLAYER_EQUIPMENT_CHANGED") then
+		-- A17: equipped/bag contents changed; single-item parse cache is stale.
+		if (StatScanner_ClearScanCache) then StatScanner_ClearScanCache(); end
 	end
 
 	if ((event == "PLAYER_ENTERING_WORLD" or event=="UNIT_NAME_UPDATE") and StatCompare_enable) then
@@ -1031,6 +1043,10 @@ function StatCompare_GeneralEditFrame_Save()
 		if (s~="") then
 			table.insert(StatCompare_ItemCollection,1,s);
 			table.insert(StatCompare_ItemCache,1,s);
+			-- A19: drop this item's cached info so the next filter
+			-- rebuild reads it fresh.
+			local _,_,_,cacheKey,_ = string.find(s,"|(.-)|H(.-)|(.-)|h|r");
+			if (cacheKey) then SC_ItemInfoCache[cacheKey] = nil; end
 		end
 	end
 	StatCompare_ItemCollection_ScrollFrame_Update();
@@ -1054,6 +1070,9 @@ StaticPopupDialogs["StatCompare_DelItem"] = {
 };
 function StatCompare_DeleteItem(sItem)
 	if sItem=="" then return; end
+	-- A19: drop this item's cached info.
+	local _,_,_,cacheKey,_ = string.find(sItem,"|(.-)|H(.-)|(.-)|h|r");
+	if (cacheKey) then SC_ItemInfoCache[cacheKey] = nil; end
 	for i=1, getn(StatCompare_ItemCollection) do
 		if(sItem==StatCompare_ItemCollection[i]) then
 			table.remove(StatCompare_ItemCollection,i);
@@ -1177,6 +1196,11 @@ function StatCompare_ItemTypeDropDown_OnClick()
 	StatCompare_ItemCollection_ScrollFrame_Update();
 end
 ----------------------------------------------------------------------------------------------
+-- A19: item string -> {rarity, type, subtype} for the collection filter.
+-- Item info is static; only non-nil GetItemInfo results are stored, and
+-- entries are dropped when their item is added or deleted (see below).
+SC_ItemInfoCache = {};
+
 function StatCompare_BuildItemCache()
 	StatCompare_ItemCache={};
 	local rarityFilter=StatCompare_ItemRarity_DROPDOWN_LIST[UIDropDownMenu_GetSelectedID(StatCompare_ItemRarityDropDown)].value;
@@ -1190,8 +1214,18 @@ function StatCompare_BuildItemCache()
 	for i=1,getn(StatCompare_ItemCollection) do
 		local _,_,_,sItem,_=string.find(StatCompare_ItemCollection[i],"|(.-)|H(.-)|(.-)|h|r");
 		if(sItem) then
-			local _,_,iRarity,_,sType,sSubType,_ = GetItemInfo(sItem);
-			if (not iRarity) then
+			local info = SC_ItemInfoCache[sItem];
+			if (not info) then
+				local _,_,iRarity,_,sType,sSubType,_ = GetItemInfo(sItem);
+				if (iRarity) then
+					info = { iRarity, sType, sSubType };
+					SC_ItemInfoCache[sItem] = info;
+				end
+			end
+			local iRarity, sType, sSubType;
+			if (info) then
+				iRarity, sType, sSubType = info[1], info[2], info[3];
+			else
 				iRarity = -1;
 			end
 			if (iRarity>=rarityFilter) then

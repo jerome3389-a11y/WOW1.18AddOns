@@ -112,6 +112,7 @@ function MI2_StartDropRateConversion()
 						if not MI2_ItemNameTable[drItemID] then
 							MI2_ItemNameTable[drItemID] = index.."/"..(drQuality + 1)
 						end
+						MI2_UpdateItemNameLower(drItemID)
 					end
 
 					drdb[mobName][index] = nil

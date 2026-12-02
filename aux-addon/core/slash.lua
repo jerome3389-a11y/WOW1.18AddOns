@@ -56,6 +56,12 @@ function SlashCmdList.AUX(command)
         aux.account_data.item_ids = {}
         aux.account_data.auctionable_items = {}
         aux.print('Item cache cleared.')
+    elseif arguments[1] == 'clear' and arguments[2] == 'merchant' and arguments[3] == 'cache' then
+        -- A33: '/aux clear item cache' does not cover merchant_sell, so
+        -- this is the separate clearing entry for it; the next
+        -- MERCHANT_SHOW re-scans the missing IDs.
+        aux.account_data.merchant_sell = {}
+        aux.print('Merchant sell cache cleared.')
     elseif arguments[1] == 'populate' and arguments[2] == 'wdb' then
 	    info.populate_wdb()
 	elseif arguments[1] == 'sharing' then
