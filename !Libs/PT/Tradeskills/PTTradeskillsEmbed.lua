@@ -103,7 +103,13 @@ function lib:LibActivate(stub, oldLib, oldList)
 		self.quals, self.tradedata, self.eventframe = oldLib.quals, oldLib.tradedata, oldLib.eventframe
 		else
 		self.quals = {trivial = 0, easy = 1, medium = 2, optimal = 3, difficult = 4}
-		self.tradedata = {}
+		-- Cache: tradedata persists across sessions via SavedVariables (PTTradeskillsDB,
+		-- declared in !Libs.toc). Restore it if present; otherwise start empty and
+		-- bind the global so later scans save automatically on logout/reload.
+		-- The scan (TRADE_SKILL_SHOW/CRAFT_SHOW) adds newly learned recipes each
+		-- time the profession window opens, so the cache stays current.
+		if type(PTTradeskillsDB) ~= "table" then PTTradeskillsDB = {} end
+		self.tradedata = PTTradeskillsDB
 		
 		self.eventframe = CreateFrame("Frame")
 		self.eventframe.master = self
