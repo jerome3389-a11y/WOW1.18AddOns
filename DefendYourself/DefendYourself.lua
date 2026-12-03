@@ -533,7 +533,7 @@ function DefendYourself_buff()
 	-- tooltip read per cell, every frame.
 	local buffNames = {};
 	local j = 1;
-	local texture, _, _, spellID = UnitBuff("player", j);
+	local texture, _, spellID = UnitBuff("player", j);
 	while texture do
 		local msg;
 		if SpellInfo and spellID then msg = SpellInfo(spellID); end
@@ -548,7 +548,7 @@ function DefendYourself_buff()
 				DYVar.mount = true;
 		end
 		j = j + 1;
-		texture, _, _, spellID = UnitBuff("player", j);
+		texture, _, spellID = UnitBuff("player", j);
 	end
 	for i = 1, getn(DefendYourself_selfbuff), 1 do
 		if buffNames[DefendYourself_selfbuff[i]] then

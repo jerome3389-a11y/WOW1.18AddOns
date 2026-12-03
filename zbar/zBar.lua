@@ -243,10 +243,9 @@ function zBarFrame_OnEvent()
 		-- 的登录页。
 		-- 三重保障:(1)登录时无条件置 1;(2)置 1 后逐个刷新主条 12 个
 		-- 按钮,不依赖 ChangeActionBarPage 的函数体是否重算按钮;
-		-- (3)姿态系统加载后一次性再纠:UPDATE_SHAPESHIFT_FORMS 在 PEW
-		-- 之后才触发,暴雪按姿态重算页码会把错值 2 写回来,2 秒定时
-		-- 复查抓不住这个点;改成事件驱动,姿态第一次加载即纠一次,
-		-- 仅战斗姿态/无姿态时强制 1,防御/狂暴不碰。纠完即注销。
+		-- (3)登录后 5 秒内持续守卫:一次性的监听抓不住页码被改回 2 的
+		-- 时机(实测手动切页一次后才正常),改成双事件加轮询,仅战斗
+		-- 姿态/无姿态时强制 1,防御/狂暴不碰。5 秒后注销。
 		-- 逐个刷新主条 12 个按钮:1.12 的 ActionButton_Update 读 this
 		-- (它就是按钮的 OnShow 处理函数,调用时不带参数),把按钮当
 		-- 参数传进去会被忽略,反而按 this(zBarFrame)去刷新;所以轮流
@@ -264,20 +263,38 @@ function zBarFrame_OnEvent()
 		end
 		ChangeActionBarPage()
 		refreshMainBar()
-		-- 姿态系统加载后一次性再纠:只跑一次,纠完即注销。UPDATE_SHAPESHIFT_FORMS
-		-- 在 PEW 之后触发,暴雪按姿态重算页码;若此时页码又不是 1 且当前是
-		-- 战斗姿态(1)/无姿态(0),再置 1 并刷新。防御(2)/狂暴(3)不碰。
+		-- 姿态系统加载后持续再纠:一次性的监听抓不住页码被写回 2 的
+		-- 时机(实测手动切页一次后才正常,说明登录后仍有一步把
+		-- 页码写回 2)。改成登录后 5 秒内持续守卫:监听
+		-- UPDATE_SHAPESHIFT_FORMS 与 UPDATE_SHAPESHIFT_FORM(单数,姿态切换才触发)
+		-- 两个事件,外加每 0.25 秒轮询一次;只要当前是战斗姿态(1)/
+		-- 无姿态(0)且页码不是 1,就置 1 并刷新。防御(2)/狂暴(3)不碰。
+		-- 5 秒后注销,不再干预玩家手动切页。
 		local stanceFix = CreateFrame("Frame")
-		stanceFix:RegisterEvent("UPDATE_SHAPESHIFT_FORMS")
-		stanceFix:SetScript("OnEvent", function()
-			stanceFix:UnregisterAllEvents()
-			stanceFix:SetScript("OnEvent", nil)
-			stanceFix:Hide()
+		local fixElapsed, fixLeft = 0, 5
+		local function zBarFixPage()
 			local form = GetShapeshiftForm()
 			if ( form == 0 or form == 1 ) and ( CURRENT_ACTIONBAR_PAGE ~= 1 ) then
 				CURRENT_ACTIONBAR_PAGE = 1
 				ChangeActionBarPage()
 				refreshMainBar()
+			end
+		end
+		stanceFix:RegisterEvent("UPDATE_SHAPESHIFT_FORMS")
+		stanceFix:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+		stanceFix:SetScript("OnEvent", zBarFixPage)
+		stanceFix:SetScript("OnUpdate", function(elapsed)
+			fixElapsed = fixElapsed + elapsed
+			if fixElapsed >= 0.25 then
+				fixElapsed = 0
+				zBarFixPage()
+			end
+			fixLeft = fixLeft - elapsed
+			if fixLeft <= 0 then
+				stanceFix:UnregisterAllEvents()
+				stanceFix:SetScript("OnEvent", nil)
+				stanceFix:SetScript("OnUpdate", nil)
+				stanceFix:Hide()
 			end
 		end)
 		stanceFix:Show()
