@@ -107,13 +107,8 @@ function TextStatusBar_UpdateTextString(sb)
 		local percent = max > 0 and floor(cur/max*100) or 0
 
 		if sb:GetName() == "TargetFrameHealthBar" then
-			if MobHealth3 and MobHealth3.GetUnitHealth then
+			if MobHealthFrame then
 				cur, max = MobHealth3:GetUnitHealth(sb.unit, UnitHealth(sb.unit), UnitHealthMax(sb.unit))
-			elseif MobHealth_GetTargetCurHP and MobHealth_GetTargetMaxHP then
-				local estCur, estMax = MobHealth_GetTargetCurHP(), MobHealth_GetTargetMaxHP()
-				if estCur and estMax then
-					cur, max = estCur, estMax
-				end
 			end
 		end
 

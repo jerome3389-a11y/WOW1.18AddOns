@@ -4,21 +4,21 @@ En_FramesPoint:SetScript("OnEvent", function() EUF_Frame_DefaultPoint() end)
 PetFrame:SetFrameStrata("LOW")
 
 --定位各个头像的位置
-local _,_,_,x = PlayerFrame:GetPoint()
+local _,_,_,x,y = PlayerFrame:GetPoint()
 
 function EUF_Frame_DefaultPoint()
 	PlayerFrame:ClearAllPoints()
 	PlayerFrame:SetPoint("BOTTOM", "UIParent", "BOTTOM", -172, 240)
 	PetFrame:ClearAllPoints()
-	PetFrame:SetPoint("TOPLEFT","PlayerFrame","BOTTOMLEFT", x + 80, -2)
+	PetFrame:SetPoint("TOPLEFT","PlayerFrame","BOTTOMLEFT", x + 80, y + 30)
 	PetFrameHealthBarText:ClearAllPoints()
 	PetFrameHealthBarText:SetPoint("CENTER","PetFrameHealthBar","CENTER", 0, 2)
 	PetFrameManaBarText:ClearAllPoints()
 	PetFrameManaBarText:SetPoint("CENTER","PetFrameManaBar","CENTER", 0, -2)
 	TargetFrame:ClearAllPoints()
-	TargetFrame:SetPoint("LEFT", "PlayerFrame", "RIGHT", x + 130, 1)
+	TargetFrame:SetPoint("LEFT", "PlayerFrame", "RIGHT", x + 130, y + 5)
 	TargetofTargetFrame:ClearAllPoints()
-	TargetofTargetFrame:SetPoint("TOPRIGHT", "TargetFrame", "BOTTOMRIGHT", -2, -2)
+	TargetofTargetFrame:SetPoint("TOPLEFT", "TargetFrame", "BOTTOM", x + 38, y + 32)
 end
 
 --移动框架,战斗状态禁止移动

@@ -34,7 +34,7 @@ end
 
 --目标的目标debuff大小、位置
 for i = 1,4 do getglobal("TargetofTargetFrameDebuff"..i):SetScale(1.5) end
-TargetofTargetFrameDebuff1:SetPoint("TOPLEFT", "TargetofTargetFrame", "BOTTOMLEFT", 0, -2);
+TargetofTargetFrameDebuff1:SetPoint("TOPLEFT", "TargetofTargetFrame", "BOTTOMRIGHT", 2, 30);
 
 --小队的Buffs/Debuffs
 for i = 1, 4 do
