@@ -63,13 +63,25 @@ function En_UFI_Frame()
 	TargetDeadText:ClearAllPoints()
 	TargetDeadText:SetPoint("CENTER", "TargetFrameHealthBar", "CENTER", 0, -5)
 		--血量
+	-- 1.18:原版暴雪的 TargetFrameHealthBarText 在加载时若已显示(目标已选),
+	-- 同名新建字串不会把它藏起来,新旧两个数字重叠。先存下原版
+	-- 字串,新建后若不是同一对象就把它隐藏。1.12 下原版加载时
+	-- 无目标、本身就是隐藏的,这步是空操作。
+	local origTargetHealthText = TargetFrameHealthBarText
 	TargetFrameHealthBar.TextString = TargetFrameStatusTexts:CreateFontString("TargetFrameHealthBarText", "OVERLAY", "TextStatusBarText")
+	if origTargetHealthText and origTargetHealthText ~= TargetFrameHealthBar.TextString then
+		origTargetHealthText:Hide()
+	end
 	TargetFrameHealthBar.TextString:SetPoint("RIGHT", "TargetFrameHealthBar", "RIGHT", -5, -5)
 		--血量百分比
 	TargetFrameHealthBarTextLeft = TargetFrameStatusTexts:CreateFontString("TargetFrameHealthBarTextLeft", "OVERLAY", "TextStatusBarText")
 	TargetFrameHealthBarTextLeft:SetPoint("LEFT", "TargetFrameHealthBar", "LEFT", 5, -5)
 		--蓝量
+	local origTargetManaText = TargetFrameManaBarText
 	TargetFrameManaBar.TextString = TargetFrameStatusTexts:CreateFontString("TargetFrameManaBarText", "OVERLAY", "TextStatusBarText")
+	if origTargetManaText and origTargetManaText ~= TargetFrameManaBar.TextString then
+		origTargetManaText:Hide()
+	end
 	TargetFrameManaBar.TextString:SetPoint("RIGHT", "TargetFrameHealthBar", "RIGHT", -5, -20)
 		--蓝量百分比
 	TargetFrameManaBarTextLeft = TargetFrameStatusTexts:CreateFontString("TargetFrameManaBarTextLeft", "OVERLAY", "TextStatusBarText")
